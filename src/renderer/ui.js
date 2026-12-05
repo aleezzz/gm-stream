@@ -12,19 +12,20 @@
     preview: { x: 30, y: 18, w: 40, h: 52 }
   };
   const THEMES = {
-    escuro: { label: 'Escuro', colors: { bg: '#17181d', panel: '#20222a', line: '#30333f', text: '#e8e6e1', muted: '#8d91a3', accent: '#a393ff', ok: '#5fd39a', warn: '#e8b64f', bad: '#ee6b6e', btn: '#2b2e3a' } },
-    claro: { label: 'Claro', colors: { bg: '#eef0f4', panel: '#ffffff', line: '#d5d9e2', text: '#1d2330', muted: '#667085', accent: '#6d4aff', ok: '#1a9e63', warn: '#b7791f', bad: '#d6393d', btn: '#f1f3f8' } },
-    meianoite: { label: 'Meia-noite', colors: { bg: '#0b1220', panel: '#121c30', line: '#22304d', text: '#e6edf7', muted: '#8a9bb8', accent: '#4cc2ff', ok: '#4fd6a0', warn: '#f0c05a', bad: '#ff6b7a', btn: '#1a2742' } },
-    rosa: { label: 'Rosa', colors: { bg: '#1c1520', panel: '#271c2d', line: '#3d2c47', text: '#f4e9f7', muted: '#a68fb0', accent: '#ff7ac6', ok: '#6fe3a8', warn: '#f2c15c', bad: '#ff6b6b', btn: '#34243c' } },
-    contraste: { label: 'Alto contraste', colors: { bg: '#000000', panel: '#0d0d0d', line: '#6b6b6b', text: '#ffffff', muted: '#c2c2c2', accent: '#ffd400', ok: '#3dff9a', warn: '#ffb020', bad: '#ff5252', btn: '#1c1c1c' } }
+    neon: { label: 'Neon Arcade', font: 'Inter', head: 'Space Grotesk', colors: { bg: '#060a18', panel: '#0d1430', line: '#22305e', text: '#eaf2ff', muted: '#9fb1dc', accent: '#22d3ee', accent2: '#f9a8d4', ok: '#4ade80', warn: '#fbbf24', bad: '#fb7185', btn: '#141d40' } },
+    escuro: { label: 'Escuro', colors: { bg: '#17181d', panel: '#20222a', line: '#30333f', text: '#e8e6e1', muted: '#8d91a3', accent: '#a393ff', accent2: '#c4b8ff', ok: '#5fd39a', warn: '#e8b64f', bad: '#ee6b6e', btn: '#2b2e3a' } },
+    claro: { label: 'Claro', colors: { bg: '#eef0f4', panel: '#ffffff', line: '#d5d9e2', text: '#1d2330', muted: '#667085', accent: '#6d4aff', accent2: '#5b3fe0', ok: '#1a9e63', warn: '#b7791f', bad: '#d6393d', btn: '#f1f3f8' } },
+    meianoite: { label: 'Meia-noite', colors: { bg: '#0b1220', panel: '#121c30', line: '#22304d', text: '#e6edf7', muted: '#8a9bb8', accent: '#4cc2ff', accent2: '#9ad8ff', ok: '#4fd6a0', warn: '#f0c05a', bad: '#ff6b7a', btn: '#1a2742' } },
+    rosa: { label: 'Rosa', colors: { bg: '#1c1520', panel: '#271c2d', line: '#3d2c47', text: '#f4e9f7', muted: '#a68fb0', accent: '#ff7ac6', accent2: '#ffd1ec', ok: '#6fe3a8', warn: '#f2c15c', bad: '#ff6b6b', btn: '#34243c' } },
+    contraste: { label: 'Alto contraste', colors: { bg: '#000000', panel: '#0d0d0d', line: '#6b6b6b', text: '#ffffff', muted: '#c2c2c2', accent: '#ffd400', accent2: '#3dff9a', ok: '#3dff9a', warn: '#ffb020', bad: '#ff5252', btn: '#1c1c1c' } }
   };
-  const COLOR_LABELS = { bg: 'Fundo', panel: 'Painéis', line: 'Bordas', text: 'Texto', muted: 'Texto secundário', accent: 'Destaque', ok: 'Sucesso', warn: 'Aviso', bad: 'Erro', btn: 'Botões' };
+  const COLOR_LABELS = { bg: 'Fundo', panel: 'Painéis', line: 'Bordas', text: 'Texto', muted: 'Texto secundário', accent: 'Destaque', accent2: 'Destaque 2 (nomes e capa)', ok: 'Sucesso', warn: 'Aviso', bad: 'Erro', btn: 'Botões' };
   const SYSTEM_FONTS = [
     'Segoe UI', 'Bahnschrift', 'Arial', 'Arial Black', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Calibri', 'Candara', 'Corbel', 'Cambria', 'Constantia',
     'Century Gothic', 'Franklin Gothic Medium', 'Gill Sans MT', 'Lucida Sans Unicode', 'Palatino Linotype', 'Georgia', 'Impact', 'Consolas',
     'Courier New', 'Comic Sans MS', 'Segoe Print',
     // fontes populares: só aparecem se já estiverem instaladas no Windows
-    'Montserrat', 'Poppins', 'Roboto', 'Open Sans', 'Inter', 'Lato', 'Raleway', 'Nunito', 'Oswald', 'Bebas Neue', 'Orbitron', 'Rajdhani', 'Ubuntu'
+    'Space Grotesk', 'Montserrat', 'Poppins', 'Roboto', 'Open Sans', 'Inter', 'Lato', 'Raleway', 'Nunito', 'Oswald', 'Bebas Neue', 'Orbitron', 'Rajdhani', 'Ubuntu'
   ];
   const MIN_W = 180, MIN_H = 110, GRID = 8;
 
@@ -46,7 +47,7 @@
   const num = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
   const pc = v => Math.round(v * 10000) / 100;
   const defaults = () => ({
-    colors: clone(THEMES.escuro.colors), font: 'Segoe UI',
+    colors: clone(THEMES.neon.colors), font: 'Inter', head: 'Space Grotesk', neonApplied: true, prev: null,
     sizes: { base: 14, chat: 14, events: 14, redemptions: 14, music: 14, playlists: 14, obs: 14, scenes: 14, preview: 14 },
     layout: clone(DEFAULT_LAYOUT), hidden: {}, profiles: { active: '', list: [] }, links: [], snap: true, magnet: true
   });
@@ -107,13 +108,18 @@
     saved = saved || {};
     const colors = {};
     for (const k of Object.keys(d.colors)) colors[k] = /^#[0-9a-f]{6}$/i.test((saved.colors || {})[k]) ? saved.colors[k] : d.colors[k];
+    if (saved.colors && !/^#[0-9a-f]{6}$/i.test(saved.colors.accent2 || '')) colors.accent2 = colors.accent;   // tema salvo antes do Destaque 2
+    const okFont = f => /^[\p{L}\p{N} .()_-]{1,60}$/u.test(f || '');
+    let prev = null;
+    if (saved.prev && saved.prev.colors) { prev = { colors: {}, font: okFont(saved.prev.font) ? saved.prev.font : d.font, head: okFont(saved.prev.head) ? saved.prev.head : '' }; for (const k of Object.keys(d.colors)) prev.colors[k] = /^#[0-9a-f]{6}$/i.test(saved.prev.colors[k]) ? saved.prev.colors[k] : colors[k]; }
     const sizes = {};
     for (const k of Object.keys(d.sizes)) sizes[k] = num((saved.sizes || {})[k], k === 'base' ? 11 : 10, k === 'base' ? 22 : 28, d.sizes[k]);
     const links = normLinks(saved.links);
     registerLinks(links);
     const { layout, hidden } = normLayout(saved.layout, saved.hidden, d, true);
     const profiles = normProfiles(saved.profiles, d);
-    return { colors, font: /^[\p{L}\p{N} .()_-]{1,60}$/u.test(saved.font || '') ? saved.font : d.font, sizes, layout, hidden, profiles, links, snap: saved.snap !== false, magnet: saved.magnet !== false };
+    const fresh = !saved.colors;   // primeira vez (sem tema salvo): já começa no Neon Arcade
+    return { neonApplied: fresh || !!saved.neonApplied, prev, head: fresh ? d.head : (okFont(saved.head) ? saved.head : ''), colors, font: okFont(saved.font) ? saved.font : d.font, sizes, layout, hidden, profiles, links, snap: saved.snap !== false, magnet: saved.magnet !== false };
   }
   let ui = defaults();
   const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { syncActive(); api.invoke('ui:save', ui); }, 400); };
@@ -129,6 +135,8 @@
     for (const [k, v] of Object.entries(ui.colors)) r.setProperty('--' + k, v);
     r.setProperty('--onaccent', lum(ui.colors.accent) > 0.4 ? '#111111' : '#ffffff');
     r.setProperty('--font', `"${ui.font}", "Segoe UI", system-ui, sans-serif`);
+    r.setProperty('--head', `"${ui.head || ui.font}", "${ui.font}", "Segoe UI", system-ui, sans-serif`);
+    r.setProperty('--onaccent2', lum(ui.colors.accent2 || ui.colors.accent) > 0.4 ? '#111111' : '#ffffff');
     r.colorScheme = lum(ui.colors.bg) > 0.4 ? 'light' : 'dark';
     document.body.style.fontSize = ui.sizes.base + 'px';
     document.querySelectorAll('.panel').forEach(p => { const z = ui.sizes[p.dataset.panel]; if (z) p.style.fontSize = z + 'px'; });
@@ -278,11 +286,19 @@
     for (const th of Object.values(THEMES)) {
       button(themes, th.label, () => {
         ui.colors = clone(th.colors);
+        if (th.font) { ui.font = th.font; ui.head = th.head || ''; if (![...sel.options].some(o => o.value === ui.font)) { const o = el('option', '', ui.font); o.value = ui.font; sel.appendChild(o); } sel.value = ui.font; }
+        else ui.head = '';
         for (const [k, i] of Object.entries(colorInputs)) i.value = ui.colors[k];
         applyTheme(); scheduleSave();
       });
     }
     g.appendChild(themes);
+    if (ui.prev) {
+      const back = el('button', '', 'Voltar ao meu tema anterior'); back.type = 'button';
+      back.title = 'As cores e a fonte que você usava antes do Neon Arcade';
+      back.onclick = () => { ui.colors = clone(ui.prev.colors); ui.font = ui.prev.font; ui.head = ui.prev.head || ''; for (const [k, i] of Object.entries(colorInputs)) i.value = ui.colors[k]; sel.value = ui.font; applyTheme(); scheduleSave(); };
+      g.appendChild(back);
+    }
 
     g = group('Cores');
     const grid = el('div', 'colorgrid');
@@ -549,6 +565,12 @@
     await loadFonts();
     const { data } = await api.invoke('cfg:get');
     ui = merge(data && data.ui);
+    if (!ui.neonApplied) {   // atualização 0.58: o tema Neon Arcade entra uma vez; o tema de antes fica guardado em Personalizar
+      ui.prev = { colors: clone(ui.colors), font: ui.font, head: ui.head || '' };
+      ui.colors = clone(THEMES.neon.colors); ui.font = THEMES.neon.font; ui.head = THEMES.neon.head; ui.neonApplied = true;
+      scheduleSave();
+      setTimeout(() => toast('Tema novo: Neon Arcade. Para voltar ao seu tema de antes: Personalização > Personalizar > "Voltar ao meu tema anterior".', 'info'), 1500);
+    }
     fillLayout(ui.layout, ui.hidden);
     ensureProfiles();
     buildLinks();
