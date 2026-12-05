@@ -13,3 +13,7 @@ bin/*.dll
 *.env
 config.json
 secrets*.json
+
+# Arquivo de contexto do Claude: fica só no PC, nunca no repositório
+CONTEXTO-CLAUDE.md
+GM Stream - contexto*.md
