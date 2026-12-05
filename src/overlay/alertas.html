@@ -50,6 +50,9 @@
     }
     for (const [id, r] of recs) if (!keep.has(id)) { r.el.remove(); recs.delete(id); }
   }
+  // Prévia dentro do GM (tela Alertas por link): recebe as posições na hora, enquanto arrasta, sem esperar salvar.
+  const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
+  if (PREVIEW) addEventListener('message', e => { const d = e.data; if (d && d.type === 'gm-alerts-preview' && Array.isArray(d.items)) apply(d.items); });
   const load = () => fetch('/alertas.json', { cache: 'no-store' }).then(r => r.json()).then(apply).catch(() => {});
   function connect() {
     const es = new EventSource('/events');
@@ -57,7 +60,7 @@
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.type === 'hello') { if (!VERSION.startsWith('__') && m.version !== VERSION) return location.reload(); load(); }
       else if (m.type === 'alertwidgets') load();
-      else if (m.type === 'gmalert') { if (gma && m.target === 'alertas') gma.play(m); }
+      else if (m.type === 'gmalert') { if (gma && m.target === 'alertas' && !PREVIEW) gma.play(m); }   // na prévia do GM não repete o alerta (e a voz)
       else if (m.type === 'gmalert-skip') { if (gma) gma.skip(m.id); }
     };
     es.onerror = () => { es.close(); setTimeout(connect, 2000); };
