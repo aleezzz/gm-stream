@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>GM Stream - Espectadores</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #fff; --acc: #a393ff; font-size: min(34vh, 9vw); display: flex; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: .32em; padding: .14em .55em .14em .16em; border-radius: 999px; white-space: nowrap;
+    background: linear-gradient(180deg, rgba(34,30,52,.82), rgba(14,12,24,.82)); border: .03em solid rgba(255,255,255,.14);
+    box-shadow: 0 .1em .35em rgba(0,0,0,.45), inset 0 .02em 0 rgba(255,255,255,.12); transition: opacity .4s, transform .4s; }
+  body.hide .pill { opacity: 0; transform: translateY(.2em) scale(.96); }
+  .plats { display: flex; align-items: center; }
+  .b { display: flex; align-items: center; gap: .18em; height: 1.15em; min-width: 1.15em; box-sizing: border-box; padding: 0 .3em 0 0; margin-right: .12em; border-radius: 999px; background: var(--c); color: var(--t, #fff);
+    font-size: .52em; font-weight: 800; animation: pop .35s ease-out both; box-shadow: 0 .06em .18em rgba(0,0,0,.35); }
+  .b .l { width: 2.1em; height: 2.1em; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.18); font-size: .62em; letter-spacing: -.02em; }
+  .b .c { font-size: .95em; font-variant-numeric: tabular-nums; }
+  .b:not(.num) { padding: 0; }
+  .b:not(.num) .l { background: none; width: 2.2em; height: 2.2em; font-size: .7em; }
+  .eye { width: .62em; height: .62em; flex: none; opacity: .85; margin-left: .05em; }
+  .n { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; text-shadow: 0 .03em .1em rgba(0,0,0,.55); min-width: .6em; text-align: right; }
+  .lab { font-size: .3em; text-transform: uppercase; letter-spacing: .12em; opacity: .7; align-self: flex-end; margin-bottom: .55em; }
+  .dot { width: .2em; height: .2em; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 .35em #ff4d5e; animation: blink 1.6s ease-in-out infinite; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes blink { 50% { opacity: .35; } }
+</style></head>
+<body class="hide">
+<div class="pill"><span class="plats"></span><span class="dot"></span><svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="n">0</span><span class="lab">assistindo</span></div>
+<script>
+(() => {
+  // Parâmetros na URL:
+  //   ?separar=1   mostra o número de cada plataforma dentro da etiqueta dela
+  //   ?plat=twitch,youtube,kick   quais plataformas contar
+  //   ?offline=1   mostra 0 mesmo sem ninguém ao vivo
+  //   ?olho=0 (sem o ícone do olho) · ?rotulo=0 (sem a palavra "assistindo") · ?ponto=0 (sem a bolinha vermelha)
+  //   ?color=#fff · ?accent=#a393ff · ?font=Nome · ?bg=rgba(0,0,0,.6) (troca o fundo)
+  const P = new URLSearchParams(location.search);
+  const css = (k, v) => { if (v && /^[\w#%(),.\s\-"']{1,60}$/.test(v)) document.body.style.setProperty(k, v); };
+  if (P.get('color')) document.body.style.color = P.get('color');
+  css('--acc', P.get('accent'));
+  if (P.get('font')) document.body.style.fontFamily = `"${P.get('font').replace(/["\\]/g, '')}", "Segoe UI", sans-serif`;
+  const pill = document.querySelector('.pill');
+  if (P.get('bg')) pill.style.background = P.get('bg');
+  if (P.get('olho') === '0') pill.querySelector('.eye').style.display = 'none';
+  if (P.get('rotulo') === '0') pill.querySelector('.lab').style.display = 'none';
+  if (P.get('ponto') === '0') pill.querySelector('.dot').style.display = 'none';
+  const PL = { twitch: { name: 'Twitch', c: '#9146ff', l: 'T' }, youtube: { name: 'YouTube', c: '#e62117', l: 'Y' }, kick: { name: 'Kick', c: '#53fc18', l: 'K', t: '#0a0a0a' } };
+  const want = (P.get('plat') || 'twitch,youtube,kick').split(',').filter(k => PL[k]);
+  const split = P.get('separar') === '1', showIdle = P.get('offline') === '1';
+  const n = pill.querySelector('.n'), plats = pill.querySelector('.plats');
+  const fmt = x => Math.round(x).toLocaleString('pt-BR');
+  let shown = 0, target = 0, raf = 0, sig = '';
+  const tween = () => {   // o número sobe/desce suave até o valor novo
+    cancelAnimationFrame(raf);
+    const from = shown, t0 = performance.now(), dur = 600;
+    const step = now => { const k = Math.min(1, (now - t0) / dur); shown = from + (target - from) * (1 - Math.pow(1 - k, 3)); n.textContent = fmt(shown); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  function badges(s, on) {
+    const key = on.join(',') + (split ? on.map(k => s[k]).join(',') : '');
+    if (key === sig) return; sig = key;
+    plats.textContent = '';
+    on.forEach(k => {
+      const d = document.createElement('span'); d.className = 'b' + (split ? ' num' : ''); d.title = PL[k].name;
+      d.style.setProperty('--c', PL[k].c); if (PL[k].t) d.style.setProperty('--t', PL[k].t);
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = PL[k].l; d.appendChild(l);
+      if (split) { const c = document.createElement('span'); c.className = 'c'; c.textContent = fmt(s[k]); d.appendChild(c); }
+      plats.appendChild(d);
+    });
+  }
+  async function tick() {
+    try {
+      const s = await (await fetch('/viewers.json', { cache: 'no-store' })).json();
+      const on = want.filter(k => s[k] != null);
+      if (!on.length && !showIdle) { document.body.classList.add('hide'); return; }
+      badges(s, on);
+      target = on.reduce((a, k) => a + s[k], 0);
+      if (Math.round(shown) !== target) tween();
+      document.body.classList.remove('hide');
+    } catch { /* GM fechado: mantém o último número */ }
+  }
+  tick(); setInterval(tick, 3000);
+})();
+</script></body></html>

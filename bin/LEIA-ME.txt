@@ -1,0 +1,3 @@
+Coloque aqui yt-dlp.exe e mpv.exe (opcional).
+Se ja estiverem instalados no PATH do Windows, esta pasta pode ficar vazia.
+Tudo que estiver aqui e embutido no executavel ao rodar "npm run dist".

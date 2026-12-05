@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>GM Stream Overlay</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+  #canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+  .layer { position: absolute; overflow: hidden; }
+  .layer > .ci { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  .layer iframe { width: 100%; height: 100%; border: 0; background: transparent; }
+  .layer video { width: 100%; height: 100%; object-fit: fill; }
+  .layer .sc { width: 100%; height: 100%; box-sizing: border-box; padding: .55em .85em; border-radius: .6em; display: flex; flex-direction: column; justify-content: center; gap: .22em; overflow: hidden; }
+  .sc .sc-t { font-weight: 700; font-size: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc .sc-by { font-size: .8em; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc .sc-bar { height: .32em; border-radius: .2em; background: rgba(255,255,255,.22); overflow: hidden; margin-top: .15em; }
+  .sc .sc-bar i { display: block; height: 100%; width: 0; background: var(--acc, #a393ff); border-radius: inherit; }
+  .sc .sc-tm { display: flex; justify-content: space-between; font-size: .72em; opacity: .75; font-variant-numeric: tabular-nums; }
+  .sc .sc-n { font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+  .sc .sc-n b { color: var(--acc, #a393ff); font-weight: 700; }
+  .layer img { width: 100%; height: 100%; object-fit: contain; }
+  .layer .txt { width: 100%; height: 100%; display: flex; align-items: center; box-sizing: border-box; padding: 0 .3em; white-space: pre-wrap; word-break: break-word; line-height: 1.2; }
+  #alert { position: absolute; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; opacity: 0; transition: opacity .35s; pointer-events: none; }
+  #alert.on { opacity: 1; }
+  #aimg { max-width: 80%; max-height: 70%; display: none; }
+  #atxt { color: #fff; font-size: 44px; font-weight: 700; text-align: center; max-width: 90%; word-break: break-word; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div id="alert"><img id="aimg" alt=""><div id="atxt"></div></div>
+</div>
+<script src="/chatbox.js"></script>
+<script src="/transitions.js"></script>
+<script src="/frames.js"></script>
+<script src="/alertbox.js"></script>
+<script>
+  const canvas = document.getElementById('canvas');
+  const VERSION = '__VERSION__';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function info(what, name) { fetch('/report', { method: 'POST', body: JSON.stringify({ info: true, what, name: String(name || '').slice(0, 80) }) }).catch(() => {}); }
+  function report(what, url, name) {   // o GM Stream mostra isso como aviso no app
+    fetch('/report', { method: 'POST', body: JSON.stringify({ what, url: String(url || '').slice(0, 300), name: String(name || '').slice(0, 80) }) }).catch(() => {});
+  }
+
+  // A tela do OBS é tratada como 1920x1080 e escalada para caber na fonte Navegador.
+  function fit() { canvas.style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+  addEventListener('resize', fit); fit();
+
+  // Fontes que o usuário adicionou no GM Stream
+  fetch('/fonts.json').then(r => r.json()).then(list => list.forEach(f => {
+    new FontFace(f.family, `url(/fonts/${encodeURIComponent(f.file)})`, { weight: f.weight, style: f.style })
+      .load().then(face => document.fonts.add(face)).catch(() => {});
+  })).catch(() => {});
+
+  // ---- Cena: camadas (links, imagens, textos, música tocando) ----
+  const layers = new Map();   // id -> { el, type, sig, txt, layer, timer }
+  let np = { title: '', user: '', duration: 0, pos: 0, paused: false, next: null, at: 0 };
+
+  function build(l, sig) {
+    const el = document.createElement('div');
+    el.className = 'layer';
+    const box = document.createElement('div');   // conteúdo dentro da janela de corte (corte feito no editor com Alt + borda)
+    box.className = 'ci';
+    el.appendChild(box);
+    const rec = { el, box, type: l.type, sig, timer: null };
+    if (l.type === 'web') {
+      if (/^https?:\/\//i.test(l.url || '')) {
+        const f = document.createElement('iframe');
+        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+        f.allow = 'autoplay';
+        f.src = l.url;
+        box.appendChild(f);
+        if (l.refresh > 0) rec.timer = setInterval(() => { f.src = l.url; }, l.refresh * 1000);
+      }
+    } else if (l.type === 'chat') {
+      if (window.GMChat) rec.chat = window.GMChat.mount(box, l.style);
+    } else if (l.type === 'songcard') {
+      box.innerHTML = '<div class="sc"><div class="sc-t"></div><div class="sc-by"></div><div class="sc-bar"><i></i></div><div class="sc-tm"><span class="a"></span><span class="b"></span></div><div class="sc-n"></div></div>';
+      rec.sc = box.firstChild;
+    } else if (l.type === 'video') {
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+      v.src = l.src || '';
+      v.addEventListener('canplay', () => v.play().catch(() => {}));
+      box.appendChild(v);
+    } else if (l.type === 'image') {
+      const i = document.createElement('img');
+      i.src = l.src || '';
+      box.appendChild(i);
+    } else {
+      rec.txt = document.createElement('div');
+      rec.txt.className = 'txt';
+      box.appendChild(rec.txt);
+    }
+    return rec;
+  }
+  function renderText(rec) {
+    const l = rec.layer;
+    let text = l.text || '';
+    if (l.type === 'nowplaying') {
+      rec.el.style.visibility = np.title ? 'visible' : 'hidden';
+      text = text.replace(/\{title\}/g, np.title).replace(/\{user\}/g, np.user);
+    }
+    rec.txt.textContent = text;
+  }
+  const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function renderCard(rec) {
+    const l = rec.layer, sc = rec.sc, q = s => sc.querySelector(s);
+    if (!l) return;
+    const on = !!np.title;
+    rec.el.style.visibility = (!on && l.hideIdle !== false) ? 'hidden' : 'visible';
+    q('.sc-t').textContent = on ? np.title : 'Nada tocando';
+    q('.sc-by').textContent = on ? (np.fromPlaylist ? 'Da playlist' : 'Pedida por ' + np.user) : '';
+    q('.sc-by').style.display = on && l.showBy !== false ? '' : 'none';
+    const pos = on ? Math.min(np.duration || Infinity, np.paused ? np.pos : np.pos + (performance.now() - np.at) / 1000) : 0;
+    q('.sc-bar').style.display = q('.sc-tm').style.display = on && np.duration && l.showBar !== false ? '' : 'none';
+    q('.sc-bar i').style.width = np.duration ? Math.min(100, pos / np.duration * 100) + '%' : '0%';
+    q('.a').textContent = mmss(pos); q('.b').textContent = mmss(np.duration);
+    const n = q('.sc-n');
+    n.style.display = on && np.next && l.showNext !== false ? '' : 'none';
+    if (on && np.next) { n.textContent = ''; const b = document.createElement('b'); b.textContent = 'Próxima: '; n.append(b, np.next.title + (np.next.fromPlaylist || !np.next.user ? '' : '  (' + np.next.user + ')')); }
+  }
+  setInterval(() => layers.forEach(rec => { if (rec.type === 'songcard') renderCard(rec); }), 250);
+  function update(rec, l, z) {
+    const s = rec.el.style;
+    s.left = l.x + '%'; s.top = l.y + '%'; s.width = l.w + '%'; s.height = l.h + '%';
+    const c = l.crop || {}, cl = +c.l || 0, ct = +c.t || 0, cr = +c.r || 0, cb = +c.b || 0;
+    const fw = Math.max(0.05, 1 - cl - cr), fh = Math.max(0.05, 1 - ct - cb), bs = rec.box.style;
+    bs.left = (-cl / fw * 100) + '%'; bs.top = (-ct / fh * 100) + '%'; bs.width = (100 / fw) + '%'; bs.height = (100 / fh) + '%';
+    s.opacity = (l.opacity == null ? 100 : l.opacity) / 100;
+    s.zIndex = z + 1;
+    if (rec.chat) {
+      const k = JSON.stringify(l.style || {});
+      if (rec.styleKey !== k) { rec.styleKey = k; rec.chat.setStyle(l.style); }
+    }
+    if (rec.sc) {
+      rec.layer = l;
+      const t = rec.el.style;
+      t.color = l.color; t.fontSize = l.size + 'px'; t.fontFamily = `"${l.font}", "Segoe UI", sans-serif`; t.setProperty('--acc', l.accent);
+      rec.sc.style.background = l.bg || 'rgba(0,0,0,.62)';
+      renderCard(rec);
+    }
+    if (rec.txt) {
+      rec.layer = l;
+      const t = rec.txt.style;
+      t.color = l.color; t.background = l.bg || 'transparent'; t.fontSize = l.size + 'px';
+      t.fontFamily = `"${l.font}", "Segoe UI", sans-serif`;
+      t.fontWeight = l.bold ? '700' : '400';
+      t.justifyContent = { left: 'flex-start', center: 'center', right: 'flex-end' }[l.align] || 'flex-start';
+      t.textAlign = l.align;
+      renderText(rec);
+    }
+  }
+  function drop(id, rec) { clearInterval(rec.timer); rec.el.remove(); layers.delete(id); }
+  // Cada cena fica numa "stage" própria (camada inteira 1920x1080); as camadas de "Todas as cenas" ficam numa stage fixa
+  // por cima. Na troca de cena, a stage antiga e a nova são animadas pela transição (transitions.js).
+  const alertEl = document.getElementById('alert');
+  function mkStage(before) { const d = document.createElement('div'); d.className = 'stage'; canvas.insertBefore(d, before || alertEl); return d; }
+  let gstage = mkStage(), stage = mkStage(gstage), curKey = null, running = null;
+  function place(msg, target) {
+    const seen = new Set();
+    msg.layers.forEach((l, i) => {
+      seen.add(l.id);
+      const sig = l.type === 'web' ? `${l.url}|${l.refresh}` : (l.type === 'image' || l.type === 'video') ? l.src : '';
+      let rec = layers.get(l.id);
+      if (rec && (rec.type !== l.type || rec.sig !== sig)) { drop(l.id, rec); rec = null; }   // só recria o iframe se o link mudou
+      if (!rec) { rec = build(l, sig); layers.set(l.id, rec); }
+      const parent = l.g ? gstage : target;
+      if (rec.el.parentNode !== parent) parent.appendChild(rec.el);
+      update(rec, l, i);
+    });
+    return [...layers].filter(([id]) => !seen.has(id));   // camadas que sobraram (da cena anterior)
+  }
+  function applyScene(msg) {
+    const key = msg.id || msg.name;
+    const t = msg.transition || { type: 'cut' };
+    const change = curKey !== null && key !== curKey && t.type !== 'cut' && window.GMTrans;
+    curKey = key;
+    if (running) { running.finish(); running = null; }   // troca nova no meio de uma transição: termina a anterior na hora
+    if (!change) { place(msg, stage).forEach(([id, rec]) => drop(id, rec)); return; }
+    const old = stage, nu = mkStage(gstage);
+    stage = nu;
+    const left = place(msg, nu);
+    const tr = window.GMTrans.run(canvas, old, nu, t, null, t.videoUrl || '');
+    running = tr;
+    // só apaga o que ficou na cena antiga (uma troca rápida pode ter levado a camada para a cena nova)
+    tr.onDone = () => { left.forEach(([id, rec]) => { if (layers.get(id) === rec && rec.el.parentNode === old) drop(id, rec); }); old.remove(); if (running === tr) running = null; };
+  }
+  function setNowPlaying(m) {
+    np = { title: m.title || '', user: m.user || '', fromPlaylist: !!m.fromPlaylist, duration: Number(m.duration) || 0, pos: Number(m.pos) || 0, paused: !!m.paused, next: m.next || null, at: performance.now() };
+    layers.forEach(rec => { if (rec.type === 'nowplaying') renderText(rec); else if (rec.type === 'songcard') renderCard(rec); });
+  }
+
+  // ---- Alertas das recompensas (sempre por cima de tudo) ----
+  const aq = [];
+  let busy = false;
+  const astage = document.getElementById('alert'), aimg = document.getElementById('aimg'), atxt = document.getElementById('atxt');
+  async function fadeOut(au) {
+    const v = au.volume;
+    for (let i = 1; i <= 8; i++) { au.volume = Math.max(0, v * (1 - i / 8)); await wait(50); }
+    au.pause();
+  }
+  async function playAlert(a) {
+    aimg.style.display = a.image ? 'block' : 'none';
+    if (a.image) aimg.src = a.image;
+    atxt.textContent = a.text || '';   // textContent: o texto do espectador nunca vira HTML
+    astage.classList.add('on');
+    info('alerta da recompensa recebido pelo overlay', a.text);
+    let au = null;
+    if (a.sound) {
+      au = new Audio(a.sound);
+      au.volume = Math.min(1, Math.max(0, (a.volume == null ? 80 : a.volume) / 100));
+      au.play().catch(() => {});
+    }
+    await wait((a.duration || 6) * 1000);
+    if (au) await fadeOut(au);
+    astage.classList.remove('on');
+    await wait(450);
+  }
+  async function loop() {
+    if (busy) return;
+    busy = true;
+    try { while (aq.length) { try { await playAlert(aq.shift()); } catch { astage.classList.remove('on'); } } }
+    finally { busy = false; }
+  }
+
+  // ---- Alertas do GM (follow, sub, re-sub...), por cima de tudo ----
+  const gma = window.GMAlertBox ? window.GMAlertBox.create(canvas) : null;
+
+  let es = null, lastMsg = Date.now();
+  const seen = new Set();
+  function connect() {
+    if (es) { try { es.close(); } catch {} }
+    lastMsg = Date.now();
+    es = new EventSource('/events');
+    es.onmessage = handle;
+    es.onerror = () => { try { es.close(); } catch {} setTimeout(connect, 2000); };
+  }
+  function handle(e) {
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }
+    lastMsg = Date.now();
+    if (m.type === 'ping') return;
+    if (m.mid) {   // confirma o recebimento ao GM Stream e ignora repetidas
+      fetch('/ack?mid=' + encodeURIComponent(m.mid)).catch(() => {});
+      if (seen.has(m.mid)) return;
+      seen.add(m.mid);
+    }
+    if (m.type === 'hello') { if (!VERSION.startsWith('__') && m.version !== VERSION) location.reload(); return; }
+    if (m.type === 'scene') applyScene(m);
+    else if (m.type === 'nowplaying') setNowPlaying(m);
+    else if (m.type === 'alert') { aq.push(m); loop(); }
+    else if (m.type === 'gmalert') { if (gma && m.target !== 'alertas') gma.play(m); }
+    else if (m.type === 'gmalert-skip') { if (gma) gma.skip(m.id); }
+    else if (m.type === 'chat') layers.forEach(rec => { if (rec.chat) rec.chat.add(m); });
+    else if (m.type === 'chat-delete') layers.forEach(rec => { if (rec.chat) rec.chat.remove(m); });
+    else if (m.type === 'chat-clear') layers.forEach(rec => { if (rec.chat) rec.chat.clear(); });
+  }
+  connect();
+  setInterval(() => { if (Date.now() - lastMsg > 15000) connect(); }, 5000);   // sem sinal por 15 s: reconecta
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Isolada da janela principal: o reconhecedor (Vosk/WebAssembly) precisa de eval, então ele roda aqui, sem acesso ao resto do GM. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'">
+<title>GM Stream - voz</title>
+</head>
+<body>
+<script src="/voz/vosk.js"></script>
+<script src="/voz/engine.js"></script>
+</body>
+</html>

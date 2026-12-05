@@ -1,0 +1,15 @@
+# Dependências e builds (gerados de novo com npm install / electron-builder)
+node_modules/
+dist/
+*.log
+
+# Programas de terceiros da pasta bin (o mpv.exe tem 121 MB, acima do limite de 100 MB do GitHub).
+# Coloque mpv.exe e d3dcompiler_43.dll em bin/ antes de gerar o instalador (veja bin/LEIA-ME.txt).
+bin/*.exe
+bin/*.dll
+
+# Nunca subir logins, tokens ou configurações pessoais
+.env
+*.env
+config.json
+secrets*.json

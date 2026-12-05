@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>GM Stream - Alertas</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  .w { position: absolute; overflow: hidden; }
+  #gma { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; z-index: 10; }
+  .w iframe { position: absolute; left: 0; top: 0; border: 0; background: transparent; transform-origin: 0 0; }
+  body.debug .w { outline: 3px solid #ff2d95; background: rgba(255,45,149,.12); }
+  body.debug .w b { position: absolute; left: 0; top: 0; z-index: 2; font: 700 16px sans-serif; color: #fff; background: #ff2d95; padding: 2px 6px; }
+</style></head>
+<body>
+<div id="gma"></div>
+<script src="/frames.js"></script>
+<script src="/alertbox.js"></script>
+<script>
+(() => {
+  const VERSION = '__VERSION__';
+  const recs = new Map();
+  if (new URLSearchParams(location.search).get('debug') === '1') document.body.classList.add('debug');   // contornos para ver onde cada alerta está
+  let last = [];
+  const pc = v => Math.max(-50, Math.min(200, Number(v) || 0)) + '%';
+  function apply(items) {
+    last = items;
+    const keep = new Set();
+    for (const w of items) {
+      if (!w.on || !/^https?:\/\//i.test(w.url || '')) continue;
+      keep.add(w.id);
+      let r = recs.get(w.id);
+      if (r && r.url !== w.url) { r.el.remove(); recs.delete(w.id); r = null; }   // só recarrega o alerta se o link mudou
+      if (!r) {
+        const el = document.createElement('div'); el.className = 'w';
+        const f = document.createElement('iframe');
+        // Sem "sandbox" e sem enviar o endereço de origem: alguns widgets (Streamlabs) respondem "Page not found" quando carregados com essas restrições.
+        f.referrerPolicy = 'no-referrer';
+        f.allow = 'autoplay; fullscreen'; f.src = w.url;
+        el.appendChild(f); document.body.appendChild(el);
+        r = { el, url: w.url }; recs.set(w.id, r);
+      }
+      r.el.style.left = pc(w.x); r.el.style.top = pc(w.y); r.el.style.width = pc(w.w); r.el.style.height = pc(w.h);
+      // A página do alerta é desenhada maior/menor (zoom) e deslocada, como o recorte do OBS: serve para encostar o conteúdo no canto.
+      const z = Math.max(0.2, Math.min(4, (Number(w.z) || 100) / 100)), W = innerWidth, H = innerHeight;
+      const f = r.el.firstChild;
+      // Corte (Alt + borda no editor): a página inteira tem o tamanho de antes do corte e é deslocada para a parte que sobrou.
+      const c = w.crop || {}, cl = +c.l || 0, ct = +c.t || 0, cr = +c.r || 0, cb = +c.b || 0;
+      const FW = w.w / Math.max(0.05, 1 - cl - cr) / 100 * W, FH = w.h / Math.max(0.05, 1 - ct - cb) / 100 * H;
+      f.style.width = (FW / z) + 'px'; f.style.height = (FH / z) + 'px';
+      f.style.transform = `translate(${(Number(w.ox) || 0) / 1920 * W - cl * FW}px, ${(Number(w.oy) || 0) / 1080 * H - ct * FH}px) scale(${z})`;
+      if (!r.tag && document.body.classList.contains('debug')) { r.tag = document.createElement('b'); r.el.appendChild(r.tag); }
+      if (r.tag) r.tag.textContent = `${w.name}  X${Math.round(w.x * 19.2)} Y${Math.round(w.y * 10.8)} ${Math.round(w.w * 19.2)}x${Math.round(w.h * 10.8)}`;
+    }
+    for (const [id, r] of recs) if (!keep.has(id)) { r.el.remove(); recs.delete(id); }
+  }
+  const load = () => fetch('/alertas.json', { cache: 'no-store' }).then(r => r.json()).then(apply).catch(() => {});
+  function connect() {
+    const es = new EventSource('/events');
+    es.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === 'hello') { if (!VERSION.startsWith('__') && m.version !== VERSION) return location.reload(); load(); }
+      else if (m.type === 'alertwidgets') load();
+      else if (m.type === 'gmalert') { if (gma && m.target === 'alertas') gma.play(m); }
+      else if (m.type === 'gmalert-skip') { if (gma) gma.skip(m.id); }
+    };
+    es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+  }
+  // Alertas do GM (quando a saída escolhida é este link): área de 1920x1080 ajustada ao tamanho da fonte do OBS.
+  const gmaHost = document.getElementById('gma');
+  const gma = window.GMAlertBox ? window.GMAlertBox.create(gmaHost) : null;
+  const fit = () => { gmaHost.style.transform = `scale(${innerWidth / 1920}, ${innerHeight / 1080})`; };
+  fit(); addEventListener('resize', fit);
+  fetch('/fonts.json').then(r => r.json()).then(l => l.forEach(f => new FontFace(f.family, 'url(/fonts/' + encodeURIComponent(f.file) + ')', { weight: f.weight, style: f.style }).load().then(x => document.fonts.add(x)).catch(() => {}))).catch(() => {});
+  addEventListener('resize', () => apply(last));
+  load(); connect();
+})();
+</script></body></html>

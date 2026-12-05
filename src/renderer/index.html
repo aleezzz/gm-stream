@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: http://127.0.0.1:* https://static-cdn.jtvnw.net https://cdn.betterttv.net https://cdn.frankerfacez.com https://*.frankerfacez.com; media-src 'self' http://127.0.0.1:*; frame-src https: http://127.0.0.1:*; child-src https: http://127.0.0.1:*">
+  <title>GM Stream</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+  <nav id="side" class="collapsed">
+    <button type="button" id="side-toggle" class="nav" title="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="label">Menu</span></button>
+    <button type="button" id="btn-clip" class="nav primary" title="Criar clipe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><span class="label">Criar clipe</span></button>
+    <button type="button" id="open-channel" class="nav" title="Painel Twitch (anúncios, título, enquetes...)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3H3v13h5v4l4-4h9z"/><path d="M8 8h8M8 11h5"/></svg><span class="label">Painel Twitch</span></button>
+    <button type="button" id="open-clips" class="nav" title="Clipes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="label">Clipes</span></button>
+    <button type="button" id="open-deck" class="nav" title="Stream Deck"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="label">Stream Deck</span></button>
+    <button type="button" id="open-voice" class="nav" title="Comandos de voz"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span class="label">Comandos de voz</span></button>
+    <button type="button" id="open-summary" class="nav" title="Resumo das lives"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="label">Resumo das lives</span></button>
+    <button type="button" id="open-studio" class="nav" title="Estúdio de telas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span class="label">Estúdio de telas</span></button>
+    <button type="button" id="open-about" class="nav" title="Painéis do Sobre da Twitch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/></svg><span class="label">Sobre do canal</span></button>
+    <button type="button" id="open-ytlive" class="nav" title="Preparar a live no YouTube"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span class="label">Live no YouTube</span></button>
+    <button type="button" id="open-rewards" class="nav" title="Recompensas"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/></svg><span class="label">Recompensas</span></button>
+    <button type="button" id="open-ui" class="nav" title="Personalizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="label">Personalizar</span></button>
+    <button type="button" id="open-gma" class="nav" title="Alertas do GM (follow, sub, re-sub com voz...)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg><span class="label">Alertas do GM</span></button>
+    <button type="button" id="open-alerts" class="nav" title="Alertas por link"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="label">Alertas</span></button>
+    <button type="button" id="open-bot" class="nav" title="Bot do GM"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M9 17.5h6M2 13v3M22 13v3"/></svg><span class="label">Bot do GM</span></button>
+    <button type="button" id="open-panels" class="nav" title="Painéis (fechar e reabrir)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></svg><span class="label">Painéis</span><span id="panels-badge" class="badge" hidden></span></button>
+    <button type="button" id="btn-layout" class="nav" title="Editar layout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 12h12"/></svg><span class="label">Editar layout</span></button>
+    <div class="sp"></div>
+    <button type="button" id="open-setup" class="nav" title="Primeiros passos (guia)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span class="label">Primeiros passos</span></button>
+    <button type="button" id="open-settings" class="nav" title="Configurações"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="label">Configurações</span></button>
+  </nav>
+  <div id="content">
+  <header>
+    <h1><img src="logo.png" class="logo" alt="" width="40" height="40"> GM Stream <span class="by">por Aleezzz</span></h1>
+    <div class="pills">
+      <span class="pill" id="st-twitch">Twitch</span>
+      <span class="pill" id="st-live">Offline</span>
+      <button type="button" class="pill pill-btn" id="st-viewers" hidden></button>
+      <span class="pill" id="st-streamlabs">Streamlabs</span>
+      <span class="pill" id="st-streamelements">StreamElements</span>
+      <span class="pill" id="st-spotify">Spotify</span>
+      <span class="pill" id="st-youtube" hidden>YouTube</span>
+      <span class="pill" id="st-kick" hidden>Kick</span>
+      <span class="pill" id="st-tiktok" hidden>TikTok</span>
+    </div>
+    <div class="profile-box" title="Perfil de layout">
+      <select id="profile-sel" aria-label="Perfil de layout"></select>
+      <button type="button" id="profile-manage" title="Gerenciar perfis">Perfis</button>
+      <button type="button" id="open-news" title="Novidades da atualização">Novidades<span id="news-dot" class="news-dot" hidden></span></button>
+    </div>
+  </header>
+
+  <main id="board">
+    <div id="board-empty" class="board-empty" hidden><p>Todos os painéis estão fechados.</p><button type="button" id="board-empty-open" class="primary">Abrir painéis</button></div>
+    <section class="panel" data-panel="chat">
+      <div class="phead">
+        <h2>Chat</h2>
+        <div class="row"><button type="button" id="btn-clear">Limpar chat</button><button type="button" id="btn-mod">Moderação</button></div>
+      </div>
+      <div class="chat-tools" id="chat-tools">
+        <div class="row chat-chips" id="chat-chips" role="group" aria-label="Mostrar mensagens de"></div>
+        <input id="chat-find" type="search" placeholder="Buscar no chat" autocomplete="off" aria-label="Buscar no chat">
+        <label class="check chat-emotes" title="Mostra emotes da Twitch, BetterTTV e FrankerFaceZ no chat"><input type="checkbox" id="chat-emotes"> Emotes</label>
+      </div>
+      <div class="scroll" id="chat"><p class="empty">Conecte a Twitch em Configurações para ver o chat.</p></div>
+      <form id="chat-form"><input id="chat-input" placeholder="Enviar mensagem (ou comando /ban, /timeout...)" autocomplete="off"><button>Enviar</button></form>
+    </section>
+
+    <section class="panel" data-panel="events">
+      <div class="phead"><h2>Alertas</h2></div>
+      <div class="scroll" id="events"><p class="empty">Follows, subs, bits, raids e doações aparecem aqui.</p></div>
+    </section>
+
+    <section class="panel" data-panel="redemptions">
+      <div class="phead"><h2>Resgates pendentes</h2></div>
+      <div class="scroll" id="redemptions"><p class="empty">Nenhum resgate pendente.</p></div>
+    </section>
+
+    <section class="panel" data-panel="music">
+      <div class="phead"><h2>Song request</h2></div>
+      <div id="now" class="now"><p class="empty">Nada tocando.</p></div>
+      <div class="controls">
+        <button id="btn-prev" type="button" title="Música anterior (depois de 5 segundos, volta ao começo da atual)">Anterior</button>
+        <button id="btn-pause">Pausar</button>
+        <button id="btn-skip">Pular</button>
+        <button id="btn-playlists" type="button">Playlists</button>
+        <button id="btn-music-url" type="button" title="Link separado só do card da música, para um browser source próprio no OBS">Link do overlay</button>
+      </div>
+      <div class="volrow">
+        <span class="volico" aria-hidden="true">🔊</span>
+        <input type="range" id="volume" min="0" max="100" aria-label="Volume">
+        <output id="volume-val">0%</output>
+      </div>
+      <label class="check media-keys"><input type="checkbox" id="sr-mediakeys"> Usar as teclas de mídia do teclado <span id="sr-mediakeys-msg" class="bad"></span></label>
+      <div id="pl-status" class="muted"></div>
+      <div class="scroll" id="queue"></div>
+    </section>
+
+    <section class="panel" data-panel="playlists">
+      <div class="phead"><h2>Playlists</h2><button id="plp-manage" type="button">Gerenciar</button></div>
+      <div class="plp-opts">
+        <label class="check"><input type="checkbox" id="plp-auto"> Tocar sozinha quando a fila esvaziar</label>
+        <label class="check"><input type="checkbox" id="plp-shuffle"> Aleatória</label>
+      </div>
+      <div class="scroll" id="plp-list"></div>
+    </section>
+    <section class="panel" data-panel="obs">
+      <div class="phead"><h2>Controle do OBS</h2><span id="obs-dot" class="obs-dot" title="Desconectado"></span><button id="open-fx" type="button" title="Melhorar a voz e a câmera, e verificar a live">🎚️ Som e imagem</button><button id="obs-config" type="button">Configurar</button></div>
+      <div class="scroll" id="obs-body"></div>
+    </section>
+    <section class="panel" data-panel="preview">
+      <div class="phead"><h2>Retorno do OBS</h2><span id="pv-dot" class="obs-dot" title="Parado"></span><select id="pv-dev" title="Câmera virtual do OBS"></select><button id="pv-go" type="button">Ligar</button></div>
+      <div class="pv-box"><video id="pv-video" autoplay muted playsinline></video><p id="pv-msg" class="muted"></p></div>
+    </section>
+    <section class="panel" data-panel="scenes">
+      <div class="phead"><h2>Cenas (OBS)</h2></div>
+      <div class="row wrap">
+        <button type="button" id="btn-scenes-edit">Editar cenas</button>
+        <button type="button" id="btn-obs-copy">Copiar link do OBS</button>
+        <button type="button" id="btn-obs-open">Abrir no navegador</button>
+      </div>
+      <div id="obs-status" class="muted"></div>
+      <div id="scene-list"></div>
+      <div class="scroll" id="scene-layers"></div>
+    </section>
+  </main>
+  </div>
+</div>
+
+  <div id="toasts"></div>
+
+  <dialog id="settings">
+    <form method="dialog" id="settings-form">
+      <h2>Configurações</h2>
+      <fieldset>
+        <legend>Twitch</legend>
+        <button type="button" class="help-btn" data-help="twitch">? Como obter</button>
+        <label>Client ID (app do tipo Public)<input name="twitchClientId"></label>
+        <div class="row"><button type="button" id="twitch-login">Conectar Twitch</button><button type="button" id="twitch-logout">Desconectar</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Streamlabs</legend>
+        <button type="button" class="help-btn" data-help="streamlabs">? Como obter</button>
+        <label>Socket API Token<input name="streamlabsToken" type="password"></label>
+      </fieldset>
+      <fieldset>
+        <legend>StreamElements</legend>
+        <button type="button" class="help-btn" data-help="streamelements">? Como obter</button>
+        <label>JWT Token<input name="streamelementsToken" type="password"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Chat do YouTube (só leitura)</legend>
+        <button type="button" class="help-btn" data-help="youtube">? Como obter</button>
+        <label>Chave de API (YouTube Data API v3)<input name="youtubeApiKey" type="password"></label>
+        <label>Link da live ou @canal<input name="youtubeLive" placeholder="https://youtube.com/watch?v=... ou @seucanal"></label>
+        <div class="row"><button type="button" data-reconnect="youtube">Reconectar YouTube</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Chat do Kick (só leitura)</legend>
+        <button type="button" class="help-btn" data-help="kick">? Como obter</button>
+        <label>Seu canal no Kick<input name="kickChannel" placeholder="seucanal"></label>
+        <label>Número do chatroom (só se o automático falhar)<input name="kickChatroomId" inputmode="numeric"></label>
+        <div class="row"><button type="button" data-reconnect="kick">Reconectar Kick</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Chat do TikTok (só leitura, experimental)</legend>
+        <button type="button" class="help-btn" data-help="tiktok">? Como obter</button>
+        <label>Seu @ no TikTok<input name="tiktokUser" placeholder="@seuusuario"></label>
+        <div class="row"><button type="button" data-reconnect="tiktok">Reconectar TikTok</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Spotify</legend>
+        <button type="button" class="help-btn" data-help="spotify">? Como obter</button>
+        <label>Client ID<input name="spotifyClientId"></label>
+        <div class="row"><button type="button" id="spotify-login">Conectar Spotify</button><button type="button" id="spotify-logout">Desconectar</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Pedidos de música</legend>
+        <button type="button" class="help-btn" data-help="songs">? Dicas e comandos</button>
+        <label>Fonte padrão para buscas
+          <select name="srProvider"><option value="youtube">YouTube</option><option value="spotify">Spotify</option><option value="deezer">Deezer (toca pelo YouTube)</option></select>
+        </label>
+        <label class="check"><input name="srOnly" type="checkbox"> Aceitar pedidos só dessa fonte (bloqueia as outras)</label>
+        <label class="check"><input name="srFastMode" type="checkbox"> Modo rápido (mantém o player aberto e troca de música quase sem pausa)</label>
+        <label>Prefixo dos comandos<input name="srPrefix" maxlength="2"></label>
+        <label>Máximo de músicas por pessoa<input name="srMaxPerUser" type="number" min="1"></label>
+        <label>Duração máxima (minutos, 0 = sem limite)<input name="srMaxMinutes" type="number" min="0"></label>
+        <label>Palavras bloqueadas (separadas por vírgula)<input name="blacklist"></label>
+        <label class="check"><input name="srChatEnabled" type="checkbox"> Aceitar !sr no chat</label>
+        <label>Custo da recompensa (pontos)<input name="srRewardCost" type="number" min="1"></label>
+        <label class="check"><input name="srLivepix" type="checkbox"> Aceitar pedidos por doação no LivePix (o nome da música vai na mensagem da doação)</label>
+        <label>Valor mínimo da doação para pedir música (R$)<input name="srLivepixMin" type="number" min="0" step="0.5"></label>
+        <label class="check"><input name="srDonationOnly" type="checkbox"> Pedidos só por doação (bloqueia o !sr e a recompensa de pontos)</label>
+        <details class="livepix-steps" open>
+          <summary>Como conectar o LivePix (passo a passo)</summary>
+          <ol class="muted">
+            <li>Entre no site do LivePix com a sua conta e abra <b>Configurações</b>, depois <b>API</b>.</li>
+            <li>Crie um aplicativo novo: dê um nome (por exemplo "GM Stream"). Se ele pedir as permissões, marque a de <b>ler mensagens</b> (messages:read).</li>
+            <li>Copie o <b>Client ID</b> e a <b>Client Secret</b> (a chave secreta) que o LivePix mostrar.</li>
+            <li>Cole aqui embaixo: o Client ID em "ID do cliente" e a chave em "segredo do cliente".</li>
+            <li>Marque <b>Aceitar pedidos por doação no LivePix</b> (acima) e clique em <b>Salvar</b> no fim das Configurações.</li>
+            <li>Veja a linha de estado abaixo dos campos: deve ficar <b>"LivePix: conectado"</b>.</li>
+          </ol>
+          <p class="muted">A mensagem da doação aceita até 32 caracteres, então quem doa escreve o nome da música (ex.: "artista música"), não o link.</p>
+        </details>
+        <label>LivePix: ID do cliente<input name="livepixClientId" autocomplete="off"></label>
+        <label>LivePix: segredo do cliente<input name="livepixClientSecret" type="password" autocomplete="off"></label>
+        <p class="muted" id="livepix-status">LivePix desligado.</p>
+        <div class="row"><button type="button" id="create-reward">Criar recompensa "Song Request"</button></div>
+      </fieldset>
+      <fieldset id="viewers-box">
+        <legend>Contador de espectadores (OBS)</legend>
+        <p class="muted">Mostra quantas pessoas assistem (Twitch + YouTube + Kick). No OBS: Fontes, +, Navegador, cole este endereço, largura 400 e altura 100. Para ver o número de cada plataforma, acrescente <code>?separar=1</code> no fim. No GM, clique no chip "Assistindo" no topo para esconder o número.</p>
+        <div class="row"><input id="viewers-url" readonly><button type="button" id="copy-viewers-url">Copiar</button></div>
+      </fieldset>
+      <fieldset id="support-box">
+        <legend>Apoie o projeto</legend>
+        <p class="muted">O GM Stream é gratuito. Se quiser ajudar a manter o projeto, você pode apoiar com qualquer valor pelo LivePix. Aponte a câmera do celular para o QR code ou use o botão.</p>
+        <canvas id="support-qr" class="support-qr" width="220" height="220" aria-label="QR code do LivePix"></canvas>
+        <div class="row"><button type="button" id="support-open">Abrir o LivePix</button><button type="button" id="support-copy">Copiar link</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Backup e ferramentas</legend>
+        <button type="button" class="help-btn" data-help="backup">? Dicas</button>
+        <p class="muted">O backup guarda configurações, recompensas, imagens e sons. Os logins da Twitch e do Spotify são refeitos com um clique.</p>
+        <div class="row"><button type="button" id="backup-export">Exportar backup</button><button type="button" id="backup-import">Importar backup</button></div>
+        <div class="row"><button type="button" id="ytdlp-update">Atualizar yt-dlp</button><button type="button" id="bin-ytdlp" class="primary" hidden title="Baixa o yt-dlp do site oficial (GitHub do yt-dlp) para a pasta de programas do GM">Baixar yt-dlp</button><button type="button" id="bin-open" title="Coloque aqui o mpv.exe e o yt-dlp.exe: eles continuam no lugar depois de qualquer atualização do GM">Pasta do mpv e yt-dlp</button></div>
+        <p class="muted" id="bin-status"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Diagnóstico</legend>
+        <button type="button" class="help-btn" data-help="diag">? Como ler</button>
+        <div class="row"><button type="button" id="test-alerts">Testar alertas na tela</button><button type="button" id="test-clip">Testar criação de clipe (com a live no ar)</button></div>
+        <textarea id="clip-diag" rows="9" readonly hidden></textarea>
+        <ul id="subs-list" class="subs"><li class="muted">Conecte a Twitch para ver o status dos alertas.</li></ul>
+      </fieldset>
+      <div class="row end"><button value="cancel" formnovalidate>Fechar</button><button type="submit" id="save" class="primary" value="save">Salvar</button></div>
+    </form>
+  </dialog>
+  <dialog id="rewards-dlg">
+    <div class="stack">
+      <h2>Recompensas com som e imagem</h2>
+      <fieldset>
+        <legend>Overlay para o OBS</legend>
+        <button type="button" class="help-btn" data-help="obs">? Como configurar</button>
+        <p class="muted">No OBS: Fontes, botão +, Navegador. Cole esta URL e use largura 1920 e altura 1080.</p>
+        <div class="row"><input id="overlay-url" readonly><button type="button" id="copy-url">Copiar</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Suas recompensas</legend>
+        <div id="reward-list"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Recompensa</legend>
+        <button type="button" class="help-btn" data-help="reward">? Dicas</button>
+        <label>Título (até 45 caracteres)<input id="rw-title" maxlength="45"></label>
+        <div class="row">
+          <label>Custo (pontos)<input id="rw-cost" type="number" min="1"></label>
+          <label>Recarga global (segundos, 0 = sem)<input id="rw-cooldown" type="number" min="0"></label>
+        </div>
+        <label>Descrição para o espectador<input id="rw-prompt" maxlength="200"></label>
+        <label class="check"><input id="rw-input" type="checkbox"> Pedir um texto ao espectador</label>
+        <div class="filerow"><span class="lbl">Imagem</span><span class="name" id="rw-image-name">nenhum</span><button type="button" id="rw-image-pick">Escolher</button><button type="button" id="rw-image-clear">Remover</button></div>
+        <div class="filerow"><span class="lbl">Som</span><span class="name" id="rw-sound-name">nenhum</span><button type="button" id="rw-sound-pick">Escolher</button><button type="button" id="rw-sound-clear">Remover</button></div>
+        <div class="row">
+          <label>Tempo na tela (segundos)<input id="rw-duration" type="number" min="1" max="60"></label>
+          <label>Volume do som<input id="rw-volume" type="range" min="0" max="100"></label>
+        </div>
+        <label>Texto na tela (use {user}, {reward} e {input})<input id="rw-text" maxlength="200"></label>
+      </fieldset>
+      <div class="row end">
+        <button type="button" id="rw-delete" hidden>Excluir</button>
+        <button type="button" id="rw-new">Nova</button>
+        <button type="button" id="rw-import">Importar do canal</button>
+        <button type="button" id="rw-test">Testar no overlay</button>
+        <button type="button" id="rw-save" class="primary">Salvar na Twitch</button>
+        <button type="button" id="rw-close">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="mod-dlg">
+    <div class="stack">
+      <h2>Moderação do chat</h2>
+      <fieldset>
+        <legend>Modos do chat</legend>
+        <button type="button" class="help-btn" data-help="mod">? Dicas e comandos</button>
+        <label class="check"><input type="checkbox" id="m-slow"> Modo lento <input type="number" id="m-slow-v" class="mini" min="3" max="120" value="30"> segundos</label>
+        <label class="check"><input type="checkbox" id="m-followers"> Somente seguidores há <input type="number" id="m-followers-v" class="mini" min="0" value="0"> minutos (0 = qualquer seguidor)</label>
+        <label class="check"><input type="checkbox" id="m-subs"> Somente inscritos</label>
+        <label class="check"><input type="checkbox" id="m-emote"> Somente emotes</label>
+        <label class="check"><input type="checkbox" id="m-unique"> Mensagens únicas (sem repetição)</label>
+        <label class="check"><input type="checkbox" id="m-shield"> Shield Mode (proteção contra ondas de spam e ódio)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Ação em um usuário</legend>
+        <div class="row">
+          <label>Usuário<input id="m-user" placeholder="nome do usuário"></label>
+          <label>Duração do timeout
+            <select id="m-dur"><option value="60">1 minuto</option><option value="600" selected>10 minutos</option><option value="3600">1 hora</option><option value="86400">1 dia</option><option value="604800">1 semana</option><option value="1209600">2 semanas</option></select>
+          </label>
+        </div>
+        <label>Motivo (opcional; obrigatório para Avisar)<input id="m-reason" maxlength="500"></label>
+        <div class="row wrap">
+          <button type="button" data-act="timeout">Timeout</button>
+          <button type="button" data-act="ban" class="danger">Banir</button>
+          <button type="button" data-act="unban">Desbanir</button>
+          <button type="button" data-act="warn">Avisar</button>
+          <button type="button" data-act="shoutout">Shoutout</button>
+          <button type="button" data-act="mod">Dar mod</button>
+          <button type="button" data-act="unmod">Tirar mod</button>
+          <button type="button" data-act="vip">Dar VIP</button>
+          <button type="button" data-act="unvip">Tirar VIP</button>
+          <button type="button" data-act="raid">Fazer raid</button>
+          <button type="button" data-act="unraid">Cancelar raid</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Chat e canal</legend>
+        <div class="row">
+          <input id="m-announce" maxlength="500" placeholder="Anúncio no chat">
+          <select id="m-color"><option value="primary">Cor do canal</option><option value="blue">Azul</option><option value="green">Verde</option><option value="orange">Laranja</option><option value="purple">Roxo</option></select>
+          <button type="button" id="m-announce-send">Enviar</button>
+        </div>
+        <div class="row wrap">
+          <button type="button" id="m-clear" class="danger">Limpar chat</button>
+          <select id="m-ad"><option value="30">30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option><option value="150">150 s</option><option value="180">180 s</option></select>
+          <button type="button" id="m-commercial">Rodar comercial</button>
+        </div>
+      </fieldset>
+      <div class="row end"><button type="button" id="m-close">Fechar</button></div>
+    </div>
+  </dialog>
+  <dialog id="ui-dlg"><div class="stack" id="ui-body"></div></dialog>
+  <script src="app.js"></script>
+  <dialog id="pl-dlg">
+    <div class="sc-wrap">
+      <div class="sc-head"><h2>Playlists do song request</h2><button type="button" id="pl-close">Fechar</button></div>
+      <div id="pl-help"></div>
+      <div class="studio-grid">
+        <div class="studio-left" id="pl-left"></div>
+        <div class="studio-right" id="pl-right"></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="about-dlg">
+    <div class="sc-wrap">
+      <div class="sc-head"><h2>Painéis do Sobre da Twitch</h2><button type="button" id="about-close">Fechar</button></div>
+      <div id="about-help"></div>
+      <div class="studio-grid">
+        <div class="studio-left" id="about-left"></div>
+        <div class="studio-right">
+          <canvas id="about-canvas" class="about-canvas" width="640" height="256"></canvas>
+          <div class="row wrap">
+            <button type="button" id="about-export" class="primary">Baixar PNG</button>
+            <button type="button" id="about-all">Baixar todos os modelos</button>
+            <button type="button" id="about-copy">Copiar o texto de baixo</button>
+          </div>
+          <p class="muted" id="about-text-prev"></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="yt-dlg">
+    <div class="sc-wrap">
+      <div class="sc-head"><h2>Abrir live no YouTube</h2><button type="button" id="yt-close">Fechar</button></div>
+      <div id="yt-help"></div>
+      <div id="yt-body" class="yt-body"></div>
+    </div>
+  </dialog>
+  <dialog id="setup-dlg">
+    <div class="sc-wrap setup-wrap">
+      <div class="sc-head"><h2>Primeiros passos</h2><button type="button" id="setup-close">Fechar</button></div>
+      <div id="setup-dots" class="setup-dots"></div>
+      <div id="setup-body" class="setup-body"></div>
+      <div class="setup-foot"><button type="button" id="setup-prev">Voltar</button><span class="sp"></span><button type="button" id="setup-skip">Pular esta etapa</button><button type="button" id="setup-next" class="primary">Começar</button></div>
+    </div>
+  </dialog>
+  <dialog id="studio-dlg">
+    <div class="sc-wrap">
+      <div class="sc-head"><h2>Estúdio de telas para o OBS</h2><button type="button" id="studio-close">Fechar</button></div>
+      <div id="studio-help"></div>
+      <div class="studio-grid">
+        <div class="studio-left" id="studio-left"></div>
+        <div class="studio-right">
+          <canvas id="studio-canvas" class="studio-canvas" width="1920" height="1080"></canvas>
+          <div class="row wrap">
+            <button type="button" id="studio-export" class="primary">Baixar PNG</button>
+            <button type="button" id="studio-scene">Adicionar à cena atual</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="deck-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Stream Deck</h2><button type="button" id="deck-close">Fechar</button></div>
+      <div id="deck-help"></div>
+      <div class="scroll" id="deck-list"></div>
+      <div class="row"><button type="button" id="deck-new">Gerar nova senha</button></div>
+      <h3 class="subh">Atalhos de teclado</h3>
+      <p class="muted">Para controles que só apertam teclas ou abrem o navegador (como o Rise Mode Controller). Escolha a ação, clique no campo e aperte a combinação (com Ctrl, Alt ou Shift, ou uma tecla F). No controle, use a ação "Hotkey" com a mesma combinação.</p>
+      <div class="row wrap"><select id="hk-action"></select><input id="hk-param" placeholder="Valor" hidden><input id="hk-key" readonly placeholder="Clique e aperte as teclas"><button type="button" id="hk-add">Adicionar atalho</button></div>
+      <div id="hk-list" class="stack"></div>
+    </div>
+  </dialog>
+  <dialog id="news-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Novidades <span id="news-ver" class="muted"></span></h2><button type="button" id="news-close">Fechar</button></div>
+      <div id="news-body" class="stack"></div>
+    </div>
+  </dialog>
+  <dialog id="profile-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Perfis de layout</h2><button type="button" id="profile-close">Fechar</button></div>
+      <p class="muted">Cada perfil guarda quais painéis ficam abertos e onde ficam. Ao trocar de perfil, tudo se reorganiza sozinho; o que você mexer na tela é salvo no perfil em uso. Também dá para trocar pelo Stream Deck.</p>
+      <div id="profile-list" class="plist"></div>
+      <div class="row end"><button type="button" id="profile-new" class="primary">Novo perfil (copia o layout atual)</button></div>
+    </div>
+  </dialog>
+  <dialog id="panels-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Painéis da tela</h2><button type="button" id="panels-close">Fechar</button></div>
+      <p class="muted">Feche o que você não usa e reabra quando quiser. Você também pode fechar um painel pelo × no título dele.</p>
+      <div id="panels-list" class="plist"></div>
+      <h3 class="subh">Painel de link</h3>
+      <p class="muted">Mostra uma página da web dentro do GM, em tempo real. Por exemplo, o link do widget "Lista de eventos" da Streamlabs. Páginas que pedem login (como o painel do site) também funcionam: entre uma vez dentro do painel e o login fica salvo.</p>
+      <div class="row wrap"><input id="link-name" placeholder="Nome do painel" maxlength="30"><input id="link-url" placeholder="https://..."><button type="button" id="link-add">Criar painel</button></div>
+      <div class="row end"><button type="button" id="panels-all" class="primary">Reabrir todos</button></div>
+    </div>
+  </dialog>
+  <dialog id="gma-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Alertas do GM</h2><span id="gma-state" class="muted"></span><span class="sp"></span><button type="button" id="gma-pause">Pausar</button><button type="button" id="gma-skip">Pular</button><span id="gma-help"></span><button type="button" id="gma-close">Fechar</button></div>
+      <div id="gma-general" class="stack"></div>
+      <div class="gma-cols">
+        <div id="gma-types" class="gma-types"></div>
+        <div id="gma-type" class="stack"></div>
+      </div>
+      <div class="gma-cols2">
+        <div class="stack">
+          <div id="gma-prev" class="gma-prev"><div id="gma-host" class="gma-host"></div></div>
+          <p class="muted xf-help">Como no OBS: <b>arraste</b> para mover (encaixa nas bordas e no centro; <b>Ctrl</b> desliga) · <b>cantos</b> mudam o tamanho mantendo a proporção · <b>Shift</b> deixa livre · <b>bordas</b> esticam um lado.</p>
+          <h3 class="subh">Aparência (vale para todos)</h3>
+          <div id="gma-style" class="stack"></div>
+        </div>
+        <div class="stack">
+          <h3 class="subh">Voz que lê as mensagens</h3>
+          <div id="gma-voice" class="stack"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="alerts-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Alertas por link</h2><button type="button" id="alerts-close">Fechar</button></div>
+      <div class="row wrap"><button type="button" id="alerts-copy" class="primary">Copiar link do OBS</button><button type="button" id="alerts-debug" title="Link que mostra um contorno de cada alerta no OBS">Copiar link de teste</button><span id="alerts-help"></span></div>
+      <p class="muted">No OBS: Fonte > Navegador, cole o link, largura 1920 e altura 1080. Cole abaixo o link de cada alerta (Streamlabs, StreamElements...) e arraste o retângulo para onde ele deve aparecer na tela.</p>
+      <div class="row wrap"><input id="alerts-name" placeholder="Nome (ex.: Alertas de sub)" maxlength="40"><input id="alerts-url" placeholder="Cole o link do alerta (https://...)"><button type="button" id="alerts-add">Adicionar</button></div>
+      <div id="alerts-stage" class="alerts-stage"></div>
+      <div id="alerts-list" class="stack"></div>
+    </div>
+  </dialog>
+  <dialog id="bot-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Bot do GM</h2><span id="bot-state" class="muted"></span><button type="button" id="bot-close">Fechar</button></div>
+      <div id="bot-body" class="stack"></div>
+    </div>
+  </dialog>
+  <dialog id="tr-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2 id="tr-title">Transições</h2><span class="sp"></span><button type="button" id="tr-close">Cancelar</button><button type="button" id="tr-save" class="primary">Salvar</button></div>
+      <div class="tr-scope" id="tr-scope"></div>
+      <div class="tr-wrap">
+        <div class="stack">
+          <div id="tr-types" class="tr-types"></div>
+          <label>Duração <span id="tr-ms-v" class="muted"></span><input type="range" id="tr-ms" min="150" max="3000" step="50"></label>
+          <label data-for="slide push wipe bars">Direção<select id="tr-dir"><option value="left">Para a esquerda</option><option value="right">Para a direita</option><option value="up">Para cima</option><option value="down">Para baixo</option></select></label>
+          <div class="row" data-for="wipe bars glitch"><label>Cor 1<input type="color" id="tr-c1"></label><label data-for="wipe bars">Cor 2<input type="color" id="tr-c2"></label></div>
+          <div class="stack" data-for="stinger">
+            <div class="filerow"><span id="tr-video-name" class="name">Nenhum vídeo</span><button type="button" id="tr-video">Escolher vídeo</button></div>
+            <label>Momento da troca (quando o vídeo cobre a tela) <span id="tr-cut-v" class="muted"></span><input type="range" id="tr-cut" min="10" max="90" step="1"></label>
+            <label class="check"><input type="checkbox" id="tr-sound"> Tocar o som do vídeo</label>
+            <p class="muted">Stinger é um vídeo curto (WebM com fundo transparente ou MP4) que passa por cima da tela; a cena troca no momento escolhido. A duração é a do vídeo.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="tr-prev" id="tr-prev"></div>
+          <div class="row"><button type="button" id="tr-play">▶ Ver de novo</button><span class="muted">A prévia repete sozinha.</span></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="fx-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Som e imagem</h2><div class="fx-tabs"><button type="button" data-tab="voz" class="on">🎙️ Voz</button><button type="button" data-tab="cam">📷 Câmera</button><button type="button" data-tab="check">✅ Verificar a live</button></div><span class="sp"></span><button type="button" id="fx-close">Fechar</button></div>
+      <div id="fx-help"></div>
+      <p id="fx-off" class="muted" hidden>Conecte o OBS primeiro: painel OBS &gt; Configurar.</p>
+
+      <section class="fx-tab" data-tab="voz">
+        <div class="fx-cols">
+          <div class="stack">
+            <label>Microfone no OBS<select id="fx-mic"></select></label>
+            <div class="fx-meter"><div class="fx-bar"><i id="fx-lvl"></i><b id="fx-peak"></b><span class="fx-zone"></span></div><span id="fx-db" class="muted">-- dB</span></div>
+            <div class="muted fx-legend">Fale normalmente: o ideal é a barra ficar na faixa verde (de -20 a -9 dB) e nunca no vermelho.</div>
+            <div class="row"><button type="button" id="fx-cal" class="primary">🎯 Calibrar (10 s)</button><span id="fx-cal-msg" class="muted"></span></div>
+            <div id="fx-cal-res" class="fx-note" hidden></div>
+          </div>
+          <div class="stack">
+            <label>Remover ruído de fundo<select id="fx-noise"><option value="strong">Forte (RNNoise, recomendado)</option><option value="light">Leve (Speex)</option><option value="off">Desligado</option></select></label>
+            <label>Volume da voz (ganho) <span id="fx-gain-v" class="muted"></span><input type="range" id="fx-gain" min="-20" max="30" step="0.5"></label>
+            <label class="check"><input type="checkbox" id="fx-gate"> Noise gate (fecha o microfone quando você não fala)</label>
+            <label>Sensibilidade do noise gate <span id="fx-gate-v" class="muted"></span><input type="range" id="fx-gateopen" min="-70" max="-15" step="1"></label>
+            <label>Compressor (deixa o volume uniforme)<select id="fx-comp"><option value="light">Leve</option><option value="medium">Médio (recomendado)</option><option value="strong">Forte</option><option value="off">Desligado</option></select></label>
+            <label class="check"><input type="checkbox" id="fx-lim"> Limitador (impede estourar em gritos)</label>
+            <div class="row"><button type="button" id="fx-voice-apply" class="primary">Aplicar no OBS</button><button type="button" id="fx-voice-rm" class="danger">Remover filtros do GM</button></div>
+            <div id="fx-voice-st" class="muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="fx-tab" data-tab="cam" hidden>
+        <div class="fx-cols">
+          <div class="stack">
+            <label>Câmera no OBS<select id="fx-cam"></select></label>
+            <div class="fx-prev"><img id="fx-shot" alt=""><span id="fx-shot-msg" class="muted">Prévia ao vivo da câmera pelo OBS</span></div>
+          </div>
+          <div class="stack">
+            <div class="fx-presets"><button type="button" data-p="natural">Natural</button><button type="button" data-p="quente">Quente</button><button type="button" data-p="frio">Frio</button><button type="button" data-p="vibrante">Vibrante</button></div>
+            <label>Brilho <span class="muted" data-v="brightness"></span><input type="range" data-k="brightness" min="-0.5" max="0.5" step="0.01"></label>
+            <label>Contraste <span class="muted" data-v="contrast"></span><input type="range" data-k="contrast" min="-1" max="1" step="0.01"></label>
+            <label>Saturação (cores mais vivas) <span class="muted" data-v="saturation"></span><input type="range" data-k="saturation" min="-1" max="1" step="0.01"></label>
+            <label>Temperatura (frio ↔ quente) <span class="muted" data-v="temp"></span><input type="range" data-k="temp" min="-50" max="50" step="1"></label>
+            <label>Nitidez <span class="muted" data-v="sharp"></span><input type="range" data-k="sharp" min="0" max="0.5" step="0.01"></label>
+            <fieldset class="fx-effects">
+              <legend>Efeitos</legend>
+              <div class="row wrap"><label class="check"><input type="checkbox" id="fx-flipH"> Espelhar</label><label class="check"><input type="checkbox" id="fx-flipV"> De cabeça para baixo</label></div>
+              <label>Formato<select id="fx-shape"><option value="rect">Retangular</option><option value="round">Cantos arredondados</option><option value="circle">Círculo</option></select></label>
+              <label>Aproximar (enquadrar) <span class="muted" id="fx-zoom-v"></span><input type="range" id="fx-zoom" min="0" max="40" step="1"></label>
+              <label>Fundo<select id="fx-bg"><option value="none">Normal</option><option value="remove">Remover o fundo (IA, sem tela verde)</option><option value="blur">Desfocar o fundo (IA)</option><option value="green">Tela verde (chroma key)</option></select></label>
+              <label id="fx-bgs-row" hidden>Intensidade <span class="muted" id="fx-bgs-v"></span><input type="range" id="fx-bgs" min="0" max="1" step="0.05"></label>
+              <div id="fx-bg-note" class="fx-bgnote" hidden></div>
+            </fieldset>
+            <div class="row"><button type="button" id="fx-cam-rm" class="danger">Remover filtros do GM</button></div>
+            <div class="muted">Cada ajuste já vai para o OBS na hora. Dica: luz de frente faz mais diferença que qualquer filtro; nas propriedades da câmera no OBS, desligue a exposição automática e use 60 fps se ela aceitar.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="fx-tab" data-tab="check" hidden>
+        <div class="row"><button type="button" id="fx-check-run" class="primary">Verificar agora</button><span class="muted">Confere as configurações do OBS com o recomendado para a Twitch.</span></div>
+        <div id="fx-check"></div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="obs-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Conexão com o OBS</h2><button type="button" id="obs-close">Fechar</button></div>
+      <div id="obs-help"></div>
+      <p id="obs-status" class="muted"></p>
+      <label class="check"><input type="checkbox" id="obs-enabled"> Controlar o OBS pelo GM Stream</label>
+      <div class="row">
+        <label>Endereço<input id="obs-host" placeholder="127.0.0.1" autocomplete="off"></label>
+        <label>Porta<input id="obs-port" type="number" min="1" max="65535" placeholder="4455"></label>
+      </div>
+      <label>Senha do WebSocket (deixe em branco se não usa senha)<input id="obs-pass" type="password" autocomplete="off" placeholder="Senha"></label>
+      <div class="row end"><button type="button" id="obs-save" class="primary">Salvar e conectar</button></div>
+    </div>
+  </dialog>
+  <dialog id="ch-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Painel Twitch</h2><span id="ch-status" class="pill">Offline</span><span class="sp"></span><button type="button" id="ch-mod">Moderação completa</button><button type="button" id="ch-close">Fechar</button></div>
+      <div id="ch-help"></div>
+      <div class="ch-grid">
+        <fieldset class="ch-wide">
+          <legend>Anúncios</legend>
+          <div class="ch-big">
+            <button type="button" class="ch-ad primary" data-ad="30">Anúncio 30 s</button>
+            <button type="button" class="ch-ad primary" data-ad="60">Anúncio 60 s</button>
+            <button type="button" class="ch-ad" data-ad="90">90 s</button>
+            <button type="button" class="ch-ad" data-ad="120">120 s</button>
+            <button type="button" class="ch-ad" data-ad="180">180 s</button>
+          </div>
+          <div class="ch-adinfo">
+            <div class="info"><div id="ch-next" class="ch-next">Próximo anúncio automático: carregando...</div><div id="ch-adsub" class="muted"></div></div>
+            <button type="button" id="ch-snooze">Adiar 5 min</button>
+            <button type="button" id="ch-adrefresh" title="Atualizar">↻</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Título e categoria</legend>
+          <label>Título da live<input id="ch-title" maxlength="140" placeholder="Título que aparece na Twitch"></label>
+          <label>Categoria<input id="ch-game" placeholder="Digite para buscar (ex.: Minecraft, Just Chatting)" autocomplete="off"></label>
+          <div id="ch-games" class="ch-games" hidden></div>
+          <div class="muted" id="ch-game-cur"></div>
+          <label>Tags (separe por vírgula, até 10)<input id="ch-tags" placeholder="PortuguesBrasil, Gameplay"></label>
+          <div class="row"><button type="button" id="ch-save" class="primary">Salvar na Twitch</button><button type="button" id="ch-reload">Desfazer</button></div>
+          <div class="row ch-presets"><select id="ch-preset"><option value="">Modelos salvos...</option></select><button type="button" id="ch-preset-apply">Usar</button><button type="button" id="ch-preset-save">Salvar como modelo</button><button type="button" id="ch-preset-del" title="Apagar modelo">×</button></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Ações rápidas</legend>
+          <div class="ch-big">
+            <button type="button" id="ch-clip">Criar clipe</button>
+            <button type="button" id="ch-marker">Marcar momento</button>
+          </div>
+          <label>Descrição do marcador (opcional)<input id="ch-marker-txt" maxlength="140" placeholder="Ex.: jogada incrível"></label>
+          <div class="muted">O marcador aparece no VOD e no gerenciador de vídeos da Twitch, para achar o momento depois.</div>
+          <div class="ch-sub">Modos do chat (clique para ligar ou desligar)</div>
+          <div class="ch-toggles">
+            <button type="button" class="ch-tg" data-mode="slow">Lento 30 s</button>
+            <button type="button" class="ch-tg" data-mode="followers">Só seguidores</button>
+            <button type="button" class="ch-tg" data-mode="subs">Só inscritos</button>
+            <button type="button" class="ch-tg" data-mode="emote">Só emotes</button>
+            <button type="button" class="ch-tg" data-mode="unique">Sem repetição</button>
+            <button type="button" class="ch-tg" data-mode="shield">Shield Mode</button>
+          </div>
+          <div class="row"><input id="ch-ann" maxlength="500" placeholder="Anúncio destacado no chat"><select id="ch-ann-color"><option value="primary">Cor do canal</option><option value="blue">Azul</option><option value="green">Verde</option><option value="orange">Laranja</option><option value="purple">Roxo</option></select><button type="button" id="ch-ann-send">Enviar</button></div>
+          <div class="row"><input id="ch-user" placeholder="Canal (raid ou shoutout)"><button type="button" id="ch-raid">Raid</button><button type="button" id="ch-unraid">Cancelar raid</button><button type="button" id="ch-so">Shoutout</button></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Enquete</legend>
+          <div id="ch-poll-live"></div>
+          <div id="ch-poll-new">
+            <label>Pergunta (até 60 letras)<input id="ch-poll-q" maxlength="60" placeholder="Qual jogo na próxima live?"></label>
+            <div id="ch-poll-opts" class="ch-opts"></div>
+            <div class="row"><button type="button" id="ch-poll-add">+ opção</button><label class="ch-inl">Duração<select id="ch-poll-dur"><option value="60">1 min</option><option value="120" selected>2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="1800">30 min</option></select></label><button type="button" id="ch-poll-start" class="primary">Iniciar enquete</button></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Palpites (pontos do canal)</legend>
+          <div id="ch-pred-live"></div>
+          <div id="ch-pred-new">
+            <label>Pergunta (até 45 letras)<input id="ch-pred-q" maxlength="45" placeholder="Vou ganhar essa partida?"></label>
+            <div id="ch-pred-opts" class="ch-opts"></div>
+            <div class="row"><button type="button" id="ch-pred-add">+ resultado</button><label class="ch-inl">Aberto por<select id="ch-pred-win"><option value="60">1 min</option><option value="120" selected>2 min</option><option value="300">5 min</option><option value="600">10 min</option></select></label><button type="button" id="ch-pred-start" class="primary">Abrir palpite</button></div>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="voice-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Comandos de voz</h2><span class="sp"></span><button type="button" id="voice-close">Fechar</button></div>
+      <div id="voice-help"></div>
+      <div class="voice-top">
+        <label class="switch check"><input type="checkbox" id="voice-on"> Ligar comandos de voz</label>
+        <span id="voice-status" class="voice-status"></span>
+      </div>
+      <div class="row"><span id="voice-model" class="muted"></span><button type="button" id="voice-dl" class="primary">Baixar modelo de voz (31 MB)</button><button type="button" id="voice-import" title="Se você já baixou o vosk-model-small-pt-0.3.zip">Usar um .zip que já baixei</button></div>
+      <div class="voice-cols">
+        <div class="stack">
+          <label>Palavra-chave (fale antes de cada comando)<input id="voice-wake" maxlength="40" placeholder="computador"></label>
+          <label>Microfone<select id="voice-mic"></select></label>
+          <label>Confiança mínima <span id="voice-conf-v" class="muted"></span><input type="range" id="voice-conf" min="0.3" max="0.95" step="0.05"></label>
+          <label class="check"><input type="checkbox" id="voice-beep"> Bipe quando entender um comando</label>
+          <label class="check"><input type="checkbox" id="voice-scenes"> Cenas por voz ("cena" + nome da cena)</label>
+          <div id="voice-auto" class="voice-auto"></div>
+          <label class="check"><input type="checkbox" id="voice-free"> Teste livre (mostra tudo o que o GM entende, sem executar)</label>
+          <div class="voice-heard"><div class="muted">Ouvindo agora: <span id="voice-partial"></span></div><div id="voice-log"></div></div>
+        </div>
+        <div class="stack">
+          <div class="voice-head muted">Comandos (palavra-chave + frase → ação)</div>
+          <div id="voice-cmds" class="voice-cmds"></div>
+          <div id="voice-missing" class="voice-missing"></div>
+          <div class="row"><button type="button" id="voice-add">+ Comando</button><span class="sp"></span><button type="button" id="voice-save" class="primary">Salvar</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="sum-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Resumo das lives</h2><button type="button" id="sum-close">Fechar</button></div>
+      <div id="sum-help"></div>
+      <fieldset>
+        <legend>Quando a live acabar</legend>
+        <label class="check"><input type="checkbox" id="sum-auto"> Abrir o resumo sozinho</label>
+        <label class="check"><input type="checkbox" id="sum-discord"> Mandar o resumo no Discord (usa o webhook do Bot do GM)</label>
+      </fieldset>
+      <div id="sum-live" hidden></div>
+      <div class="row" id="sum-pick-row"><label>Live<select id="sum-pick"></select></label></div>
+      <div id="sum-body"></div>
+      <div class="row end" id="sum-actions">
+        <button type="button" id="sum-del" class="danger">Apagar este resumo</button>
+        <span class="sp"></span>
+        <button type="button" id="sum-copy">Copiar texto</button>
+        <button type="button" id="sum-send">Enviar ao Discord</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="clips-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Clipes da live</h2><button type="button" id="clips-close">Fechar</button></div>
+      <div id="clips-help"></div>
+      <fieldset>
+        <legend>Configuração</legend>
+        <div class="row">
+          <label>Duração do clipe<select id="clip-duration"><option value="15">15 segundos</option><option value="30">30 segundos</option><option value="45">45 segundos</option><option value="60">60 segundos</option></select></label>
+          <label>Atalho de teclado (vazio = sem atalho)<input id="clip-hotkey" placeholder="CommandOrControl+Alt+C"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="clip-announce"> Avisar o link do clipe no chat</label>
+        <label class="check"><input type="checkbox" id="clip-chatcmd"> Moderadores podem usar !clip no chat</label>
+      </fieldset>
+      <fieldset>
+        <legend>Clipes criados</legend>
+        <div class="scroll" id="clips-list"></div>
+      </fieldset>
+    </div>
+  </dialog>
+  <dialog id="scene-dlg">
+    <div class="sc-wrap">
+      <div class="sc-head"><h2>Editor de cenas</h2><button type="button" id="sc-close">Fechar</button></div>
+      <div class="sc-grid">
+        <div class="sc-left">
+          <div id="sc-scenes"></div>
+          <input id="sc-name" placeholder="Nome da cena" maxlength="60">
+          <div class="row wrap"><button type="button" id="sc-add">Nova cena</button><button type="button" id="sc-dup">Duplicar</button><button type="button" id="sc-del" class="danger">Excluir</button></div>
+          <button type="button" id="sc-activate" class="primary">Mostrar esta cena no OBS</button>
+          <button type="button" id="sc-import">Importar do OBS</button>
+          <fieldset class="sc-trans">
+            <legend>Transição ao entrar nesta cena</legend>
+            <select id="sc-trans"></select>
+            <button type="button" id="sc-trans-edit">✨ Transições...</button>
+          </fieldset>
+        </div>
+        <div class="sc-center">
+          <div id="sc-help"></div>
+          <div id="sc-canvas"></div>
+          <p class="muted xf-help">Como no OBS: <b>arrastar</b> move (encaixa nas bordas, no centro e nas outras camadas; segure <b>Ctrl</b> para não encaixar) · <b>cantos</b> mudam o tamanho mantendo a proporção · <b>Shift</b> deixa livre · <b>Alt</b> + puxar borda/canto <b>corta</b> · <b>setas</b> movem 1 px (Shift: 10 px) · <b>Ctrl+R</b> redefinir · <b>Ctrl+F</b> caber na tela · <b>Ctrl+S</b> esticar · <b>Ctrl+D</b> centralizar. O clique pega a camada <b>de cima</b>; <b>clique de novo</b> no mesmo lugar para pegar a de baixo (ou escolha na lista de camadas). A selecionada pode ser arrastada mesmo com outra por cima.</p>
+        </div>
+        <div class="sc-right">
+          <div class="row wrap" id="sc-add-layer"></div>
+          <details id="sc-bulk-box">
+            <summary>+ Vários links de uma vez</summary>
+            <textarea id="sc-bulk" rows="4" placeholder="Um por linha. Pode ser só o link, ou: Nome | link"></textarea>
+            <div class="row"><label>Grupo (opcional)<input id="sc-bulk-group" maxlength="40" placeholder="Ex.: Alertas"></label><button type="button" id="sc-bulk-add">Adicionar</button></div>
+          </details>
+          <div id="sc-layers"></div>
+          <div id="sc-props" class="stack"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script src="ui.js"></script>
+  <script src="../overlay/chatbox.js"></script>
+  <script src="../overlay/transitions.js"></script>
+  <script src="transform.js"></script>
+  <script src="../overlay/frames.js"></script>
+  <script src="../overlay/alertbox.js"></script>
+  <script src="../overlay/presets.js"></script>
+  <script src="scenes.js"></script>
+  <script src="chatstyle-ui.js"></script>
+  <script src="fx-ui.js"></script>
+  <script src="transitions-ui.js"></script>
+  <script src="voice-ui.js"></script>
+  <script src="viewers-ui.js"></script>
+  <script src="setup.js"></script>
+  <script src="livepix-ui.js"></script>
+  <script src="clips.js"></script>
+  <script src="summary-ui.js"></script>
+  <script src="channel-ui.js"></script>
+  <script src="deck.js"></script>
+  <script src="motifs.js"></script>
+  <script src="studio.js"></script>
+  <script src="qr.js"></script>
+  <script src="support.js"></script>
+  <script src="about.js"></script>
+  <script src="ytlive-ui.js"></script>
+  <script src="preview.js"></script>
+  <script src="playlists-ui.js"></script>
+  <script src="plpanel.js"></script>
+  <script src="bot-ui.js"></script>
+  <script src="alerts-ui.js"></script>
+  <script src="gmalerts-ui.js"></script>
+  <script src="novidades.js"></script>
+  <script src="emotes-ui.js"></script>
+  <script src="chatfilter.js"></script>
+  <script src="mediakeys.js"></script>
+  <script src="obs-ui.js"></script>
+  <script src="nav.js"></script>
+</body>
+</html>

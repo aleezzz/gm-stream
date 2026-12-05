@@ -1,0 +1,97 @@
+{
+  "name": "gm-stream",
+  "version": "0.53.1",
+  "description": "GM Stream: painel de live com chat, alertas, resgates, moderação e song request",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node tools/limpar-dist.js && electron-builder --win",
+    "limpar-dist": "node tools/limpar-dist.js --manter",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "socket.io-client": "^2.5.0",
+    "vosk-browser": "^0.0.8",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "rcedit": "3.1.0"
+  },
+  "build": {
+    "appId": "com.livehub.app",
+    "productName": "GM Stream",
+    "directories": {
+      "output": "dist"
+    },
+    "publish": null,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "from": "build/icon.ico",
+          "to": "icon.ico"
+        },
+        {
+          "from": "bin",
+          "to": "bin"
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "GMStream-Setup-${version}.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh"
+    },
+    "afterPack": "tools/after-pack.js",
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "synopsis": "Painel de live com chat, alertas e song request",
+      "executableName": "gm-stream",
+      "artifactName": "GMStream-${version}.${ext}",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "maintainer": "Aleezzz <noreply@example.com>"
+    },
+    "deb": {
+      "depends": [
+        "mpv"
+      ]
+    }
+  },
+  "productName": "GM Stream",
+  "author": "Aleezzz",
+  "homepage": "https://www.twitch.tv/aleezzz"
+}
