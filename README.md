@@ -261,6 +261,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.54.0:** menu lateral com o grupo **Twitch** (Painel Twitch, Resumo das lives e Recompensas).
 - **0.55.0:** menu lateral com os grupos **Adicionais**, **Alertas**, **Personalização** e **Badges da Twitch**.
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
+- **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).
 - **0.35.1:** passo a passo para conectar o LivePix nas Configurações.

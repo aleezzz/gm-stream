@@ -1,6 +1,6 @@
 {
   "name": "gm-stream",
-  "version": "0.56.0",
+  "version": "0.57.0",
   "description": "GM Stream: painel de live com chat, alertas, resgates, moderação e song request",
   "main": "src/main.js",
   "scripts": {

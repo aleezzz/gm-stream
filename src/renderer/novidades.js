@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.57', title: 'Alertas por link com prévia ao vivo', items: [
+      'O quadro dos Alertas por link agora funciona igual ao editor de Cenas: o clique pega o alerta de cima, clicar de novo pega o de baixo, e o selecionado tem uma moldura com alças por cima de tudo.',
+      'Prévia ao vivo: os alertas de verdade aparecem atrás das caixas e acompanham na hora enquanto você arrasta, corta ou muda o tamanho. Dá para desligar na opção acima do quadro.'
+    ] },
     { v: '0.56', title: 'Playlist do Spotify no song request', items: [
       'Playlists do song request: novo "Importar playlist do Spotify". Mostra as suas playlists do Spotify e importa com um clique (ou cole o link da playlist).',
       'Escolha como tocar: pelo YouTube (não precisa de Premium; cada música é procurada pelo nome na hora de tocar) ou no app do Spotify (Premium e Spotify aberto).',
