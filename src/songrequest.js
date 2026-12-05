@@ -209,7 +209,7 @@ class SongRequests extends EventEmitter {
   state() {
     const n = this.peekNext(), pl = playlists.settings(), cur = playlists.find(pl.active);
     return {
-      current: this.current, queue: this.queue, paused: this.paused, volume: cfg.get().volume,
+      current: this.current, queue: this.queue, paused: this.paused, volume: cfg.get().volume, position: this.position(),
       next: n ? { title: n.title, user: n.user, fromPlaylist: !!n.fromPlaylist } : null,
       playlist: { active: pl.active, name: cur ? cur.name : '', autoplay: pl.autoplay }
     };

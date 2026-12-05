@@ -117,24 +117,56 @@ api.on('redemption', r => {
 });
 
 // ---- Música ----
+// Tocando agora: capa, título, quem pediu e barra de progresso (o tempo anda sozinho entre as atualizações)
+const mmss = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const NOTE = '<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+let np = { dur: 0, pos: 0, at: 0, paused: true };
+function drawProgress() {
+  const bar = $('np-bar');
+  if (!np.dur) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const p = Math.min(np.dur, np.pos + (np.paused ? 0 : (Date.now() - np.at) / 1000));
+  $('np-fill').style.width = (p / np.dur * 100) + '%';
+  $('np-pos').textContent = mmss(p); $('np-dur').textContent = mmss(np.dur);
+}
+setInterval(drawProgress, 1000);
 api.on('songs', s => {
   const now = $('now');
   now.replaceChildren();
   if (s.current) {
-    now.append(el('div', 'title', s.current.title), el('div', 'muted', `${s.current.fromPlaylist ? 'da playlist' : 'pedida por ' + s.current.user} · ${s.current.src === 'spotify' ? 'Spotify' : 'YouTube'}`));
-    if (!s.current.fromPlaylist) { const sv = el('button', 'btn-mini', 'Salvar na playlist'); sv.type = 'button'; sv.onclick = () => saveToPlaylist(s.playlist, 'current'); now.appendChild(sv); }
-  } else now.appendChild(el('p', 'empty', 'Nada tocando.'));
-  $('btn-pause').textContent = s.paused ? 'Continuar' : 'Pausar';
+    const cover = el('div', 'np-cover'); cover.innerHTML = NOTE;   // ícone fixo, sem texto de fora
+    const info = el('div', 'np-info');
+    const by = el('div', 'np-by');
+    if (s.current.fromPlaylist) by.append('Da playlist');
+    else by.append('Pedida por ', el('b', '', s.current.user));
+    by.append(' · ' + (s.current.src === 'spotify' ? 'Spotify' : 'YouTube'));
+    info.append(el('div', 'np-label', s.paused ? 'Pausado' : 'Tocando agora'), el('div', 'np-title', s.current.title), by);
+    now.append(cover, info);
+    np = { dur: s.current.durationSec || 0, pos: s.position || 0, at: Date.now(), paused: !!s.paused };
+  } else {
+    const e = el('div', 'np-empty'); const c = el('div', 'np-cover off'); c.innerHTML = NOTE;
+    const t = el('div'); t.append(el('div', 'np-title', 'Nada tocando'), el('div', 'np-by', 'Peça com !sr no chat ou adicione pelas Playlists.'));
+    e.append(c, t); now.appendChild(e);
+    np = { dur: 0, pos: 0, at: 0, paused: true };
+  }
+  drawProgress();
+  const sc = $('btn-save-current');
+  sc.hidden = !s.current || !!s.current.fromPlaylist;
+  sc.onclick = () => saveToPlaylist(s.playlist, 'current');
+  const pb = $('btn-pause');
+  pb.setAttribute('aria-label', s.paused ? 'Continuar' : 'Pausar'); pb.title = s.paused ? 'Continuar' : 'Pausar';
+  $('pause-ico').setAttribute('d', s.paused ? 'M7 5v14l12-7z' : 'M6 5h4v14H6zM14 5h4v14h-4z');
   $('pl-status').textContent = s.playlist && s.playlist.name ? `Playlist ativa: ${s.playlist.name}${s.playlist.autoplay ? ' (toca quando a fila esvazia)' : ' (desligada)'}${s.next ? ' · Próxima: ' + s.next.title : ''}` : '';
   if (document.activeElement !== $('volume')) { $('volume').value = s.volume; $('volume-val').textContent = s.volume + '%'; }
   const q = $('queue');
   q.replaceChildren();
-  if (!s.queue.length) q.appendChild(el('p', 'empty', 'A fila está vazia. Peça com !sr no chat ou adicione acima.'));
+  if (!s.queue.length) q.appendChild(el('p', 'empty', 'A fila está vazia. Peça com !sr no chat.'));
   s.queue.forEach((i, n) => {
     const row = el('div', 'q');
     const info = el('div', 'info');
-    info.append(el('div', '', `${n + 1}. ${i.title}`), el('div', 'muted', `${i.user} · ${i.src === 'spotify' ? 'Spotify' : 'YouTube'}`));
-    const rm = el('button', '', 'Remover'); rm.onclick = () => call('songs:remove', i.uid);
+    info.append(el('span', 'qn', String(n + 1)), el('span', 'qt', i.title), el('span', 'qu', i.user));
+    info.title = `${i.title} · ${i.user} · ${i.src === 'spotify' ? 'Spotify' : 'YouTube'}`;
+    const rm = el('button', 'btn-mini', 'Remover'); rm.onclick = () => call('songs:remove', i.uid);
     const sv = el('button', 'btn-mini', '+ Playlist'); sv.title = 'Guardar na playlist ativa'; sv.onclick = () => saveToPlaylist(s.playlist, i.uid);
     row.append(info, sv, rm);
     q.appendChild(row);
@@ -608,3 +640,55 @@ $('test-clip').onclick = async () => {
 };
 
 $('btn-prev').onclick = () => call('songs:previous');
+
+// ---- Cabeçalho dos painéis: ícone + título (igual em todos) ----
+(() => {
+  const P = {
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    events: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    redemptions: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    playlists: '<path d="M3 6h12M3 12h12M3 18h8M17 18V8l4-1"/><circle cx="15" cy="18" r="2"/>',
+    obs: '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>',
+    scenes: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    preview: '<rect x="2" y="4" width="20" height="14" rx="2"/><circle cx="12" cy="11" r="3"/>'
+  };
+  document.querySelectorAll('.panel[data-panel]').forEach(p => {
+    const h = p.querySelector('.phead h2'), d = P[p.dataset.panel];
+    if (!h || !d || h.querySelector('svg')) return;
+    h.insertAdjacentHTML('afterbegin', `<svg class="ph-ico" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`);
+  });
+})();
+
+// ---- No topo, à direita: AO VIVO com o tempo de live e o olho com quem está assistindo ----
+(() => {
+  let started = 0, isLive = false, viewers = null, show = true;
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    const t = $('lb-text');
+    if (!isLive) { t.textContent = 'Offline'; return; }
+    if (!started) { t.textContent = 'AO VIVO'; return; }
+    const s = Math.max(0, Math.floor((Date.now() - started) / 1000));
+    t.textContent = `AO VIVO ${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  }
+  function drawViewers() {
+    const b = $('lb-view');
+    b.hidden = !isLive || viewers == null;
+    $('lb-count').textContent = show ? Number(viewers || 0).toLocaleString('pt-BR') : 'oculto';
+    b.classList.toggle('off', !show);
+    b.title = show ? 'Pessoas assistindo agora (clique para esconder)' : 'Número de espectadores escondido (clique para mostrar)';
+  }
+  api.on('live', s => {
+    isLive = !!(s && s.live);
+    started = isLive && s.startedAt ? Date.parse(s.startedAt) || 0 : 0;
+    const p = $('lb-live');
+    p.className = 'lb-live ' + (isLive ? 'on' : 'off');
+    p.title = isLive ? (s.title || 'Ao vivo') + (s.game ? ' · ' + s.game : '') : 'Você não está ao vivo';
+    if (isLive && viewers == null && s.viewers != null) viewers = s.viewers;
+    tick(); drawViewers();
+  });
+  api.on('viewers', s => { if (s && s.total != null) viewers = s.total; if (s && 'show' in s) show = s.show !== false; drawViewers(); });
+  $('lb-view').onclick = () => { show = !show; drawViewers(); $('st-viewers').click(); };   // mesmo efeito do botão antigo (esconde também no overlay)
+  setInterval(tick, 1000);
+  api.invoke('viewers:get').then(r => { if (r.ok && r.data) { if (r.data.total != null) viewers = r.data.total; show = r.data.show !== false; drawViewers(); } });
+})();
