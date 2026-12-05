@@ -2,6 +2,8 @@
 
 Criado por Aleezzz.
 
+> Desenvolvimento em Git Flow: `main` = versão final aprovada, `homolog` = em teste, `develop` = integração, `feature/*` = cada mudança. Veja [GITFLOW.md](GITFLOW.md).
+
 Painel único para a live: chat da Twitch, alertas (follow, sub, bits, raid, doações Streamlabs),
 resgates de pontos e song request (YouTube + Spotify). Sem abas de navegador.
 

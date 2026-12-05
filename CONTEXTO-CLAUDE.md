@@ -95,6 +95,11 @@ zip -qr "/tmp/GM Stream atualização $V (Windows).zip" . -x "node_modules/*" "d
 - **Tags de versão não sobem** (o push de tag cai no proxy desta sessão): a versão fica na mensagem do commit.
 - Este arquivo de contexto também fica no repositório como `CONTEXTO-CLAUDE.md`.
 
+### Git Flow (desde 05/12/2026)
+- Branches: **main** (só versão final aprovada), **homolog** (versão em teste), **develop** (integração), **feature/<nome>** (cada pedido, sai da develop) e **hotfix/<nome>** (urgente, sai da main). Detalhes em `GITFLOW.md`.
+- Rotina: feature/<nome> a partir da develop → merge --no-ff na develop → versão nova no package.json → merge na homolog → gerar instalador da **homolog** e entregar em Downloads para teste → **só quando ela aprovar** merge da homolog na main (e main de volta na develop).
+- Nunca commitar direto na main. Releases e workflows do GitHub Actions não podem ser criados por esta sessão (API recusa e o envio de workflow foi bloqueado); se ela quiser o .exe em Releases, publica pelo site ou instala a automação ela mesma (arquivo pronto: instalador.yml, nunca enviado).
+
 ## 6. Decisões da usuária
 - Sem versão pública. Sem assinatura de código por enquanto.
 - Sem "retorno do OBS" por screenshots periódicas; queria tempo real (feito por captura de janela).
