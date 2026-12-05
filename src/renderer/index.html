@@ -482,7 +482,9 @@
       <div class="row wrap"><button type="button" id="alerts-copy" class="primary">Copiar link do OBS</button><button type="button" id="alerts-debug" title="Link que mostra um contorno de cada alerta no OBS">Copiar link de teste</button><span id="alerts-help"></span></div>
       <p class="muted">No OBS: Fonte > Navegador, cole o link, largura 1920 e altura 1080. Cole abaixo o link de cada alerta (Streamlabs, StreamElements...) e arraste o retângulo para onde ele deve aparecer na tela.</p>
       <div class="row wrap"><input id="alerts-name" placeholder="Nome (ex.: Alertas de sub)" maxlength="40"><input id="alerts-url" placeholder="Cole o link do alerta (https://...)"><button type="button" id="alerts-add">Adicionar</button></div>
+      <label class="check"><input type="checkbox" id="alerts-live"> Prévia ao vivo (mostra os alertas de verdade atrás das caixas; se um alerta disparar, o som também toca aqui)</label>
       <div id="alerts-stage" class="alerts-stage"></div>
+      <p class="muted xf-help">Como no OBS: <b>arrastar</b> move (encaixa nas bordas, no centro e nos outros alertas; <b>Ctrl</b> desliga) · <b>cantos</b> mudam o tamanho mantendo a proporção · <b>Shift</b> deixa livre · <b>Alt</b> + puxar borda/canto <b>corta</b> · <b>setas</b> movem 1 px (Shift: 10 px; Ctrl + setas mudam o tamanho) · <b>Ctrl+R/F/S/D</b> redefinir, caber, esticar, centralizar. O clique pega o alerta de cima; <b>clique de novo</b> no mesmo lugar para pegar o de baixo.</p>
       <div id="alerts-list" class="stack"></div>
     </div>
   </dialog>
