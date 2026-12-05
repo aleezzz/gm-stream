@@ -8,6 +8,42 @@
   };
 })();
 
+// Grupos no menu (ex.: Twitch = Painel Twitch, Resumo das lives, Recompensas).
+// Menu aberto: o grupo abre e fecha embaixo do botão. Menu recolhido: abre ao lado, como um menu flutuante.
+(() => {
+  const side = $('side');
+  const groups = [...document.querySelectorAll('#side .nav-group')];
+  const isFly = () => side.classList.contains('collapsed');
+  function close(g) {
+    const sub = g.querySelector('.nav-sub'), head = g.querySelector('.nav-head');
+    sub.hidden = true; sub.classList.remove('fly'); sub.style.top = sub.style.left = '';
+    head.setAttribute('aria-expanded', 'false'); g.classList.remove('open');
+  }
+  function open(g) {
+    groups.forEach(x => { if (x !== g) close(x); });
+    const sub = g.querySelector('.nav-sub'), head = g.querySelector('.nav-head');
+    sub.hidden = false; g.classList.add('open'); head.setAttribute('aria-expanded', 'true');
+    if (isFly()) {
+      const r = head.getBoundingClientRect();
+      sub.classList.add('fly');
+      sub.style.left = (side.getBoundingClientRect().right + 6) + 'px';
+      sub.style.top = Math.min(r.top, innerHeight - sub.offsetHeight - 8) + 'px';
+    }
+  }
+  const remember = (g, on) => { try { localStorage.setItem('gm.grp.' + g.id, on ? '1' : '0'); } catch {} };
+  for (const g of groups) {
+    const head = g.querySelector('.nav-head');
+    head.onclick = e => { e.stopPropagation(); if (g.classList.contains('open')) { close(g); remember(g, false); } else { open(g); remember(g, !isFly()); } };
+    // ao escolher um item no menu flutuante, ele fecha
+    g.querySelectorAll('.nav-sub button').forEach(b => b.addEventListener('click', () => { if (isFly()) close(g); }));
+    try { if (!isFly() && localStorage.getItem('gm.grp.' + g.id) === '1') open(g); } catch {}
+  }
+  document.addEventListener('click', e => { if (isFly()) groups.forEach(g => { if (!g.contains(e.target)) close(g); }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') groups.forEach(g => { if (g.querySelector('.nav-sub.fly')) close(g); }); });
+  // ao abrir/recolher o menu, o grupo volta ao jeito certo
+  $('side-toggle').addEventListener('click', () => groups.forEach(g => { const was = g.classList.contains('open'); close(g); let keep = false; try { keep = localStorage.getItem('gm.grp.' + g.id) === '1'; } catch {} if (!isFly() && (was || keep)) open(g); }));
+})();
+
 // Clicar fora de qualquer janela (no fundo escurecido) fecha ela.
 document.querySelectorAll('dialog').forEach(d => {
   let down = false;

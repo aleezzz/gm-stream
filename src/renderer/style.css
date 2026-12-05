@@ -693,3 +693,14 @@ dialog#gma-dlg { width: min(1180px, 96vw); }
 .gma-h-ne { top: -17px; right: -17px; cursor: nesw-resize; } .gma-h-nw { top: -17px; left: -17px; cursor: nwse-resize; }
 .gma-h-se { bottom: -17px; right: -17px; cursor: nwse-resize; } .gma-h-sw { bottom: -17px; left: -17px; cursor: nesw-resize; }
 .gma-box.gma-edit { overflow: visible; }
+
+/* Grupos do menu lateral (Twitch...) */
+.nav-group { display: flex; flex-direction: column; gap: 4px; }
+button.nav.nav-head .chev { margin-left: auto; font-size: 18px; line-height: 1; transition: transform .15s; opacity: .7; }
+.nav-group.open > button.nav-head .chev { transform: rotate(90deg); }
+.nav-group.open > button.nav-head { color: var(--accent); }
+.nav-sub { display: flex; flex-direction: column; gap: 4px; padding-left: 10px; margin-left: 10px; border-left: 2px solid var(--line); }
+.nav-sub[hidden] { display: none; }
+.nav-sub.fly { position: fixed; z-index: 9000; margin: 0; padding: 6px; width: 220px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#side.collapsed .nav-sub.fly .label { display: inline; }
+#side.collapsed .nav-group .nav-head::after { content: ''; position: absolute; right: 6px; bottom: 6px; border: 4px solid transparent; border-left-color: currentColor; opacity: .6; }

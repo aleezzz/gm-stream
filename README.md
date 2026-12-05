@@ -256,6 +256,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.52.0:** chat do painel com ícone da plataforma em toda mensagem (inclusive Twitch), dois-pontos depois do nome e cor do nome ajustada para ficar legível.
 - **0.53.0:** mover/redimensionar/cortar **como no OBS** no editor de Cenas, nos Alertas por link e na prévia dos Alertas do GM (encaixe, Shift, Alt para cortar, Ctrl, setas e Ctrl+R/F/S/D).
 - **0.53.1:** editor de Cenas escolhe a camada pelo ponto clicado na ordem real (câmera/captura atrás embaixo), clique repetido pega a de baixo e moldura de seleção por cima de tudo.
+- **0.54.0:** menu lateral com o grupo **Twitch** (Painel Twitch, Resumo das lives e Recompensas).
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).
 - **0.35.1:** passo a passo para conectar o LivePix nas Configurações.
@@ -472,3 +473,9 @@ Vale para o **editor de Cenas**, os **Alertas por link** e a **prévia dos Alert
 - **Teclado** (clique no quadro antes): setas movem 1 px, Shift + setas 10 px. **Ctrl+R** redefine (imagem/vídeo no tamanho original, o resto na tela toda; tira o corte), **Ctrl+F** cabe na tela mantendo a proporção, **Ctrl+S** estica na tela toda, **Ctrl+D** centraliza. Nos Alertas por link, Ctrl + setas continuam mudando o tamanho.
 - As camadas agora podem sair um pouco da tela (até 50% para fora), como no OBS.
 - **Seleção (0.53.1):** o clique escolhe a camada de cima no ponto, na ordem real do OBS (câmera/captura que fica atrás do GM aparece no fundo; "na frente" fica por cima). Clicar de novo sem arrastar pega a de baixo. A selecionada tem uma moldura com alças por cima de tudo e pode ser arrastada mesmo coberta.
+
+## 62. Menu lateral: grupo Twitch
+- O botão **Twitch** junta **Painel Twitch**, **Resumo das lives** e **Recompensas**.
+- Menu recolhido (só ícones): clicar abre um menu flutuante ao lado; escolher um item, clicar fora ou apertar Esc fecha.
+- Menu aberto: o grupo abre embaixo do botão (com a setinha) e o GM lembra se ficou aberto.
+- Para criar outros grupos: no `index.html`, um `div.nav-group` com um `button.nav.nav-head` e um `div.nav-sub` com os botões dentro. O `nav.js` cuida do resto.

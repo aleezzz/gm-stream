@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.54', title: 'Menu: grupo Twitch', items: [
+      'Novo botão "Twitch" no menu lateral, que junta o Painel Twitch, o Resumo das lives e as Recompensas.',
+      'Com o menu recolhido, ele abre um menu flutuante ao lado. Com o menu aberto, abre embaixo do botão e lembra se ficou aberto.'
+    ] },
     { v: '0.53.1', title: 'Cenas: clicar na camada certa', items: [
       'Corrigido: com uma tela ou captura ocupando o quadro inteiro, não dava para pegar o card de música (ou outra camada) que estava na frente.',
       'O clique agora pega a camada de cima naquele ponto, na mesma ordem do OBS. Clicar de novo no mesmo lugar, sem arrastar, pega a camada de baixo.',
