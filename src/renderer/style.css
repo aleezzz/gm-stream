@@ -704,3 +704,4 @@ button.nav.nav-head .chev { margin-left: auto; font-size: 18px; line-height: 1; 
 .nav-sub.fly { position: fixed; z-index: 9000; margin: 0; padding: 6px; width: 220px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 #side.collapsed .nav-sub.fly .label { display: inline; }
 #side.collapsed .nav-group .nav-head::after { content: ''; position: absolute; right: 6px; bottom: 6px; border: 4px solid transparent; border-left-color: currentColor; opacity: .6; }
+.nav-group:not(.open) > button.nav-head.has-badge::before { content: ''; position: absolute; left: 30px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }

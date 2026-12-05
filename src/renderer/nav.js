@@ -38,6 +38,10 @@
     g.querySelectorAll('.nav-sub button').forEach(b => b.addEventListener('click', () => { if (isFly()) close(g); }));
     try { if (!isFly() && localStorage.getItem('gm.grp.' + g.id) === '1') open(g); } catch {}
   }
+  // um aviso (ex.: painéis fechados) dentro de um grupo fechado aparece como bolinha no botão do grupo
+  const dots = () => groups.forEach(g => g.querySelector('.nav-head').classList.toggle('has-badge', [...g.querySelectorAll('.nav-sub .badge')].some(b => !b.hidden)));
+  groups.forEach(g => g.querySelectorAll('.nav-sub .badge').forEach(b => new MutationObserver(dots).observe(b, { attributes: true, attributeFilter: ['hidden'] })));
+  dots();
   document.addEventListener('click', e => { if (isFly()) groups.forEach(g => { if (!g.contains(e.target)) close(g); }); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') groups.forEach(g => { if (g.querySelector('.nav-sub.fly')) close(g); }); });
   // ao abrir/recolher o menu, o grupo volta ao jeito certo

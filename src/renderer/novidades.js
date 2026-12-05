@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.55', title: 'Menu mais organizado', items: [
+      'Novos grupos no menu lateral: Adicionais (Comandos de voz, Stream Deck e Bot do GM), Alertas (Alertas do GM e Alertas por link), Personalização (Personalizar, Editar layout e Painéis) e Badges da Twitch (Estúdio de telas e Sobre do canal).',
+      'Quando há painéis fechados, uma bolinha aparece no botão Personalização.'
+    ] },
     { v: '0.54', title: 'Menu: grupo Twitch', items: [
       'Novo botão "Twitch" no menu lateral, que junta o Painel Twitch, o Resumo das lives e as Recompensas.',
       'Com o menu recolhido, ele abre um menu flutuante ao lado. Com o menu aberto, abre embaixo do botão e lembra se ficou aberto.'

@@ -257,6 +257,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.53.0:** mover/redimensionar/cortar **como no OBS** no editor de Cenas, nos Alertas por link e na prévia dos Alertas do GM (encaixe, Shift, Alt para cortar, Ctrl, setas e Ctrl+R/F/S/D).
 - **0.53.1:** editor de Cenas escolhe a camada pelo ponto clicado na ordem real (câmera/captura atrás embaixo), clique repetido pega a de baixo e moldura de seleção por cima de tudo.
 - **0.54.0:** menu lateral com o grupo **Twitch** (Painel Twitch, Resumo das lives e Recompensas).
+- **0.55.0:** menu lateral com os grupos **Adicionais**, **Alertas**, **Personalização** e **Badges da Twitch**.
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).
 - **0.35.1:** passo a passo para conectar o LivePix nas Configurações.
@@ -474,8 +475,13 @@ Vale para o **editor de Cenas**, os **Alertas por link** e a **prévia dos Alert
 - As camadas agora podem sair um pouco da tela (até 50% para fora), como no OBS.
 - **Seleção (0.53.1):** o clique escolhe a camada de cima no ponto, na ordem real do OBS (câmera/captura que fica atrás do GM aparece no fundo; "na frente" fica por cima). Clicar de novo sem arrastar pega a de baixo. A selecionada tem uma moldura com alças por cima de tudo e pode ser arrastada mesmo coberta.
 
-## 62. Menu lateral: grupo Twitch
-- O botão **Twitch** junta **Painel Twitch**, **Resumo das lives** e **Recompensas**.
+## 62. Menu lateral: grupos
+- **Twitch:** Painel Twitch, Resumo das lives e Recompensas.
+- **Adicionais:** Comandos de voz, Stream Deck e Bot do GM.
+- **Badges da Twitch:** Estúdio de telas e Sobre do canal.
+- **Personalização:** Personalizar, Editar layout e Painéis (uma bolinha no botão avisa quando há painéis fechados).
+- **Alertas:** Alertas do GM e Alertas por link.
+- Fora de grupos: Criar clipe, Clipes, Live no YouTube, Primeiros passos e Configurações. Abrir um grupo fecha o outro.
 - Menu recolhido (só ícones): clicar abre um menu flutuante ao lado; escolher um item, clicar fora ou apertar Esc fecha.
 - Menu aberto: o grupo abre embaixo do botão (com a setinha) e o GM lembra se ficou aberto.
 - Para criar outros grupos: no `index.html`, um `div.nav-group` com um `button.nav.nav-head` e um `div.nav-sub` com os botões dentro. O `nav.js` cuida do resto.
