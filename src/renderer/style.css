@@ -711,3 +711,18 @@ button.nav.nav-head .chev { margin-left: auto; font-size: 18px; line-height: 1; 
 .pl-sp summary { cursor: pointer; font-weight: 600; }
 .pl-sp > * + * { margin-top: 8px; }
 .pl-sp-list { max-height: 220px; overflow: auto; }
+
+/* Alertas por link: prévia ao vivo e moldura de seleção (como no editor de cenas) */
+.alerts-stage .al-live { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+.alerts-stage { overflow: hidden !important; }
+.al-box { pointer-events: none; }
+.alerts-stage.live .al-box { background: transparent; border-style: dashed; border-width: 1px; }
+.alerts-stage.live .al-box span { opacity: .8; font-size: 11px; position: absolute; left: 2px; top: 2px; }
+.al-sel { position: absolute; box-sizing: border-box; border: 2px solid var(--accent); z-index: 50; pointer-events: none; }
+.al-sel.cropped { border-color: #3ddc84; }
+.al-sel i { position: absolute; width: 12px; height: 12px; background: var(--accent); border: 1px solid #fff; border-radius: 3px; pointer-events: auto; }
+.al-sel i.h-n { top: -6px; left: calc(50% - 6px); cursor: ns-resize; } .al-sel i.h-s { bottom: -6px; left: calc(50% - 6px); cursor: ns-resize; }
+.al-sel i.h-e { right: -6px; top: calc(50% - 6px); cursor: ew-resize; } .al-sel i.h-w { left: -6px; top: calc(50% - 6px); cursor: ew-resize; }
+.al-sel i.h-ne { right: -6px; top: -6px; cursor: nesw-resize; } .al-sel i.h-sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.al-sel i.h-nw { left: -6px; top: -6px; cursor: nwse-resize; } .al-sel i.h-se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.alerts-stage .al-live { color-scheme: normal; }

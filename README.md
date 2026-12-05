@@ -498,3 +498,8 @@ Em **Playlists do song request**, abra **🎵 Importar playlist do Spotify**:
 - **Regra do Spotify (desde 2026, apps em modo de desenvolvimento):** só dá para ler as músicas de playlists que **você criou ou em que colabora**. Playlists de outras pessoas e as do próprio Spotify (Top Brasil, Daily Mix...) aparecem na lista mas não importam: salve as músicas numa playlist sua e importe essa.
 - **Reconectar uma vez:** o GM agora pede a permissão de ler playlists. Se o Spotify já estava conectado, clique para conectar de novo em Configurações.
 - Arquivos locais e podcasts da playlist são ignorados. Até 500 músicas por playlist; repetidas não entram de novo.
+
+## 64. Alertas por link: igual ao editor de cenas, com prévia ao vivo
+- O quadro dos Alertas por link agora funciona igual ao editor de Cenas: o clique pega o alerta **de cima**, **clicar de novo** pega o de baixo, e o selecionado tem uma **moldura com alças por cima de tudo** (dá para mexer mesmo se outro alerta em tela cheia estiver na frente). Arrastar, cantos com proporção, Shift, Alt para cortar, Ctrl sem encaixe, setas e Ctrl+R/F/S/D continuam (seção 61).
+- **Prévia ao vivo** (opção acima do quadro, ligada por padrão): a própria página `/alertas` do OBS aparece atrás das caixas, em escala, e acompanha na hora enquanto você arrasta, corta, muda o tamanho, o zoom ou o deslocamento. As caixas viram só um contorno para dar para ver o conteúdo.
+- Alertas costumam ficar invisíveis até disparar: use o botão de teste do próprio site para ver. Se um alerta disparar, o som também toca no GM; desligue a prévia para silenciar. Os Alertas do GM (quando a saída é /alertas) não aparecem nessa prévia, para não repetir a voz.
