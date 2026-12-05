@@ -262,6 +262,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.55.0:** menu lateral com os grupos **Adicionais**, **Alertas**, **Personalização** e **Badges da Twitch**.
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
+- **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).
 - **0.35.1:** passo a passo para conectar o LivePix nas Configurações.
@@ -504,3 +505,10 @@ Em **Playlists do song request**, abra **🎵 Importar playlist do Spotify**:
 - O quadro dos Alertas por link agora funciona igual ao editor de Cenas: o clique pega o alerta **de cima**, **clicar de novo** pega o de baixo, e o selecionado tem uma **moldura com alças por cima de tudo** (dá para mexer mesmo se outro alerta em tela cheia estiver na frente). Arrastar, cantos com proporção, Shift, Alt para cortar, Ctrl sem encaixe, setas e Ctrl+R/F/S/D continuam (seção 61).
 - **Prévia ao vivo** (opção acima do quadro, ligada por padrão): a própria página `/alertas` do OBS aparece atrás das caixas, em escala, e acompanha na hora enquanto você arrasta, corta, muda o tamanho, o zoom ou o deslocamento. As caixas viram só um contorno para dar para ver o conteúdo.
 - Alertas costumam ficar invisíveis até disparar: use o botão de teste do próprio site para ver. Se um alerta disparar, o som também toca no GM; desligue a prévia para silenciar. Os Alertas do GM (quando a saída é /alertas) não aparecem nessa prévia, para não repetir a voz.
+
+## 65. Visual novo (Neon Arcade)
+- **Tema Neon Arcade:** fundo azul-noite, destaque ciano, segundo destaque rosa (nomes e capa da música), texto Inter e títulos Space Grotesk. As duas fontes vêm dentro do programa (`src/renderer/fonts`, licença SIL OFL). É o tema padrão de instalações novas; quem já usava o GM recebe o Neon uma vez na atualização, e o tema anterior fica guardado: Personalização > Personalizar > **Voltar ao meu tema anterior**. Todos os temas prontos ganharam a cor **Destaque 2**.
+- **Topo:** status com bolinha (verde = conectado, amarela = com problema, cinza = desligado). À direita, o selo **AO VIVO hh:mm:ss** (tempo desde o início da live na Twitch) e o **olho com o número de espectadores** (soma das plataformas; clique para esconder, também no overlay).
+- **Painéis:** todos com o mesmo cabeçalho (ícone + título). Avisos (toasts) embaixo à direita.
+- **Chat:** linhas mais espaçadas, ícone da plataforma maior, campo e botão Enviar maiores.
+- **Song request:** cartão "Tocando agora" com capa, título, quem pediu e de onde toca; barra de progresso com o tempo; botões grandes de anterior, pausar/continuar e pular; **+ Playlist** guarda a música atual; o botão de corrente copia o link do overlay da música; fila numerada com quem pediu.

@@ -1,6 +1,13 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.58', title: 'Visual novo: tema Neon Arcade', items: [
+      'Tema novo Neon Arcade (azul-noite, ciano e rosa, letras Inter e Space Grotesk, que já vêm no programa). Ele entra sozinho nesta atualização; para voltar ao seu tema de antes: Personalização > Personalizar > "Voltar ao meu tema anterior".',
+      'Topo: selo AO VIVO com o tempo de live correndo, e o olho com quantas pessoas estão assistindo (clique para esconder). Os status (Twitch, Spotify...) ganharam bolinha verde quando conectados.',
+      'Chat: mensagens mais espaçadas, ícone da plataforma maior e botão Enviar em destaque.',
+      'Song request: "Tocando agora" com capa, quem pediu, barra de progresso com o tempo, botões grandes de anterior, pausar e pular, e a fila mais limpa.',
+      'Todos os painéis com o mesmo cabeçalho: ícone e título maior. Os avisos agora aparecem embaixo, à direita, sem cobrir o topo.'
+    ] },
     { v: '0.57', title: 'Alertas por link com prévia ao vivo', items: [
       'O quadro dos Alertas por link agora funciona igual ao editor de Cenas: o clique pega o alerta de cima, clicar de novo pega o de baixo, e o selecionado tem uma moldura com alças por cima de tudo.',
       'Prévia ao vivo: os alertas de verdade aparecem atrás das caixas e acompanham na hora enquanto você arrasta, corta ou muda o tamanho. Dá para desligar na opção acima do quadro.'

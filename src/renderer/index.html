@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: http://127.0.0.1:* https://static-cdn.jtvnw.net https://cdn.betterttv.net https://cdn.frankerfacez.com https://*.frankerfacez.com; media-src 'self' http://127.0.0.1:*; frame-src https: http://127.0.0.1:*; child-src https: http://127.0.0.1:*">
   <title>GM Stream</title>
+  <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -69,6 +70,10 @@
       <span class="pill" id="st-kick" hidden>Kick</span>
       <span class="pill" id="st-tiktok" hidden>TikTok</span>
     </div>
+    <div class="livebox" id="livebox">
+      <span class="lb-live off" id="lb-live" title="Você não está ao vivo"><i aria-hidden="true"></i><span id="lb-text">Offline</span></span>
+      <button type="button" class="lb-view" id="lb-view" hidden title="Pessoas assistindo agora (clique para esconder)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="lb-count">0</span></button>
+    </div>
     <div class="profile-box" title="Perfil de layout">
       <select id="profile-sel" aria-label="Perfil de layout"></select>
       <button type="button" id="profile-manage" title="Gerenciar perfis">Perfis</button>
@@ -105,12 +110,15 @@
     <section class="panel" data-panel="music">
       <div class="phead"><h2>Song request</h2></div>
       <div id="now" class="now"><p class="empty">Nada tocando.</p></div>
+      <div class="np-bar" id="np-bar" hidden><div class="np-track"><i id="np-fill"></i></div><div class="np-times"><span id="np-pos">0:00</span><span id="np-dur">0:00</span></div></div>
       <div class="controls">
-        <button id="btn-prev" type="button" title="Música anterior (depois de 5 segundos, volta ao começo da atual)">Anterior</button>
-        <button id="btn-pause">Pausar</button>
-        <button id="btn-skip">Pular</button>
+        <button id="btn-prev" type="button" class="ic" aria-label="Música anterior" title="Música anterior (depois de 5 segundos, volta ao começo da atual)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button id="btn-pause" type="button" class="ic primary" aria-label="Pausar" title="Pausar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path id="pause-ico" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button id="btn-skip" type="button" class="ic" aria-label="Pular" title="Pular"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <span class="sp"></span>
+        <button id="btn-save-current" type="button" hidden title="Guardar a música que está tocando na playlist ativa">+ Playlist</button>
         <button id="btn-playlists" type="button">Playlists</button>
-        <button id="btn-music-url" type="button" title="Link separado só do card da música, para um browser source próprio no OBS">Link do overlay</button>
+        <button id="btn-music-url" type="button" class="ic sm" aria-label="Link do overlay da música" title="Link do overlay: endereço separado só do card da música, para um browser source próprio no OBS"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
       </div>
       <div class="volrow">
         <span class="volico" aria-hidden="true">🔊</span>
