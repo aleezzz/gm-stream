@@ -68,6 +68,7 @@ class SongRequests extends EventEmitter {
     if (this.plId !== pl.id || !this.plQueue.length) { this.plId = pl.id; this.plQueue = s.shuffle ? shuffled(pl.items) : [...pl.items]; }
     const e = this.plQueue[0];
     if (e && e.src === 'youtube' && e.url) yt.prefetch(e.url);
+    else if (e && e.src === 'youtube' && e.q) this.resolve(e).then(r => yt.prefetch(r.url)).catch(() => {});
   }
   peekPlaylist() {
     const s = playlists.settings();
@@ -114,6 +115,12 @@ class SongRequests extends EventEmitter {
     this.started = Date.now(); this.misses = 0;
     setTimeout(() => this.prefetchNext(), 1500);   // já prepara a próxima enquanto esta toca
     try {
+      if (item.src === 'youtube' && !item.url && item.q) {   // importada do Spotify: procura no YouTube agora
+        const f = await this.resolve(item);
+        if (this.current !== item) return;
+        Object.assign(item, { url: f.url, durationSec: f.durationSec || item.durationSec });
+        this.emit('update');
+      }
       if (item.src === 'youtube') yt.player.play(item.url, cfg.get().volume);
       else { await spotify.play(item.uri); this.watchSpotify(item); }
       this.emit('now', item);
@@ -123,9 +130,19 @@ class SongRequests extends EventEmitter {
     }
   }
 
+  // Música do Spotify tocando pelo YouTube: acha o vídeo pelo nome "Artista - Música" (guarda para não procurar de novo).
+  async resolve(entry) {
+    this.found = this.found || new Map();
+    if (this.found.has(entry.q)) return this.found.get(entry.q);
+    const r = await yt.search(entry.q + ' audio');
+    this.found.set(entry.q, r);
+    if (this.found.size > 300) this.found.delete(this.found.keys().next().value);
+    return r;
+  }
   prefetchNext() {   // resolve o áudio da próxima música (fila ou playlist) para ela começar na hora
     const n = this.peekNext();
     if (n && n.src === 'youtube' && n.url) yt.prefetch(n.url);
+    else if (n && n.src === 'youtube' && n.q) this.resolve(n).then(r => yt.prefetch(r.url)).catch(() => {});
   }
 
   // O Spotify não avisa quando a faixa acaba; então consultamos o player a cada 2s.

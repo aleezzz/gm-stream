@@ -258,6 +258,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.53.1:** editor de Cenas escolhe a camada pelo ponto clicado na ordem real (câmera/captura atrás embaixo), clique repetido pega a de baixo e moldura de seleção por cima de tudo.
 - **0.54.0:** menu lateral com o grupo **Twitch** (Painel Twitch, Resumo das lives e Recompensas).
 - **0.55.0:** menu lateral com os grupos **Adicionais**, **Alertas**, **Personalização** e **Badges da Twitch**.
+- **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).
 - **0.35.1:** passo a passo para conectar o LivePix nas Configurações.
@@ -485,3 +486,13 @@ Vale para o **editor de Cenas**, os **Alertas por link** e a **prévia dos Alert
 - Menu recolhido (só ícones): clicar abre um menu flutuante ao lado; escolher um item, clicar fora ou apertar Esc fecha.
 - Menu aberto: o grupo abre embaixo do botão (com a setinha) e o GM lembra se ficou aberto.
 - Para criar outros grupos: no `index.html`, um `div.nav-group` com um `button.nav.nav-head` e um `div.nav-sub` com os botões dentro. O `nav.js` cuida do resto.
+
+## 63. Playlist do Spotify no song request
+Em **Playlists do song request**, abra **🎵 Importar playlist do Spotify**:
+1. Escolha **como tocar**:
+   - **Pelo YouTube** (padrão, não precisa de Premium): cada música entra como "Artista - Música" e o GM procura o vídeo no YouTube na hora de tocar (e já prepara a próxima). Aparece como "Spotify → toca pelo YouTube".
+   - **No app do Spotify**: toca pela sua conta (precisa de **Premium** e do Spotify aberto em algum aparelho).
+2. Clique em **Mostrar minhas playlists** e em **Importar**, ou cole o link da playlist (`open.spotify.com/playlist/...`). Colar o link no campo normal de adicionar também funciona (importa pelo YouTube).
+- **Regra do Spotify (desde 2026, apps em modo de desenvolvimento):** só dá para ler as músicas de playlists que **você criou ou em que colabora**. Playlists de outras pessoas e as do próprio Spotify (Top Brasil, Daily Mix...) aparecem na lista mas não importam: salve as músicas numa playlist sua e importe essa.
+- **Reconectar uma vez:** o GM agora pede a permissão de ler playlists. Se o Spotify já estava conectado, clique para conectar de novo em Configurações.
+- Arquivos locais e podcasts da playlist são ignorados. Até 500 músicas por playlist; repetidas não entram de novo.

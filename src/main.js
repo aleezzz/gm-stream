@@ -1377,8 +1377,22 @@ handle('pl:settings', patch => {
   if (s.autoplay && s.active && (!songs.current)) songs.next();   // ligou a playlist com a fila parada: começa a tocar
   return playlists.state();
 });
+// Playlist do Spotify: via = 'youtube' (toca pelo YouTube, sem Premium; procura cada música na hora de tocar)
+// ou 'spotify' (toca no app do Spotify, precisa de Premium e do Spotify aberto).
+async function importSpotify(id, link, via) {
+  const r = await spotify.playlist(link, 500);
+  const items = r.items.map(i => via === 'spotify'
+    ? { src: 'spotify', ...i, by: 'Spotify' }
+    : { src: 'youtube', id: 'sp-' + i.id, title: i.title, url: '', q: i.title, durationSec: i.durationSec, by: 'Spotify' });
+  const n = playlists.add(id, items);
+  plChanged();
+  return `${n} música(s) importadas de "${r.title}"${r.skipped ? ` (${r.skipped} ignorada(s): arquivos locais ou podcasts)` : ''}${n < r.items.length ? `; ${r.items.length - n} já estavam na playlist` : ''}.`;
+}
+handle('pl:spotify-list', () => spotify.myPlaylists());
+handle('pl:spotify-import', (id, link, via) => importSpotify(id, String(link || ''), via === 'spotify' ? 'spotify' : 'youtube'));
 handle('pl:add', async (id, query) => {
   query = String(query || '').trim();
+  if (spotify.isPlaylistLink(query)) return importSpotify(id, query, 'youtube');
   if (/^https?:\/\/(www\.|music\.|m\.)?youtube\.com\/playlist\?/i.test(query)) {   // link de playlist inteira do YouTube
     const r = await yt.playlist(query, 200);
     const n = playlists.add(id, r.items.map(i => ({ ...i, by: 'Importada' })));

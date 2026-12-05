@@ -3,11 +3,12 @@
   HELP.playlists = {
     steps: [
       'Crie uma playlist e adicione músicas: cole o link do YouTube ou do Spotify (ou o nome da música), ou o link de uma playlist inteira do YouTube.',
+      'Playlist do Spotify: abra "Importar playlist do Spotify", clique em "Mostrar minhas playlists" e em Importar (ou cole o link). Escolha se toca pelo YouTube (sem Premium) ou no app do Spotify (Premium).',
       'Para guardar o que o chat pediu: no painel de música, clique em "+ Playlist" ao lado do pedido (ou em "Salvar na playlist" na música tocando). Ou ligue a opção de guardar automaticamente os pedidos do chat.',
       'Marque "Tocar a playlist ativa quando a fila esvaziar". Assim a live nunca fica sem música: quando ninguém pediu nada, a playlist toca.',
       'Pedidos do chat passam na frente: por padrão interrompem a música da playlist. Você pode desligar isso abaixo.'
     ],
-    note: 'Playlists do YouTube precisam ser públicas ou não listadas. Do Spotify entram só músicas soltas (link da música), não playlists. Cada playlist guarda até 500 músicas.'
+    note: 'Playlists do YouTube precisam ser públicas ou não listadas. Do Spotify, só playlists que você criou ou em que colabora (regra do Spotify). Se o Spotify já estava conectado antes da versão 0.56, reconecte uma vez em Configurações. Cada playlist guarda até 500 músicas.'
   };
   const dlg = $('pl-dlg'), left = $('pl-left'), right = $('pl-right');
   let st = { playlists: [], settings: {} }, sel = '';
@@ -59,7 +60,7 @@
     head.append(nm, rn, act, clr, del);
     right.appendChild(head);
 
-    const af = el('form', 'row'); const ai = el('input'); ai.placeholder = 'Link do YouTube/Spotify, link de playlist do YouTube ou nome da música';
+    const af = el('form', 'row'); const ai = el('input'); ai.placeholder = 'Link de música ou de playlist (YouTube ou Spotify) ou nome da música';
     const ab = el('button', 'primary', 'Adicionar'); ab.type = 'submit';
     af.append(ai, ab);
     af.onsubmit = async e => {
@@ -72,6 +73,46 @@
     };
     right.appendChild(af);
 
+    // Importar uma playlist do Spotify (as suas aparecem numa lista)
+    const spBox = el('details', 'pl-sp');
+    spBox.appendChild(el('summary', '', '🎵 Importar playlist do Spotify'));
+    const via = el('select');
+    [['youtube', 'Tocar pelo YouTube (não precisa de Premium)'], ['spotify', 'Tocar no app do Spotify (Premium e Spotify aberto)']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; via.appendChild(o); });
+    try { via.value = localStorage.getItem('gm.spvia') || 'youtube'; } catch {}
+    via.onchange = () => { try { localStorage.setItem('gm.spvia', via.value); } catch {} };
+    const vr = el('label', ''); vr.append('Como tocar ', via); spBox.appendChild(vr);
+    const lst = el('div', 'pl-sp-list');
+    const doImport = async (link, btn) => {
+      const old = btn.textContent; btn.disabled = true; btn.textContent = 'Importando...';
+      const r = await call('pl:spotify-import', pl.id, link, via.value);
+      btn.disabled = false; btn.textContent = old;
+      if (r.ok) { toast(r.data, 'ok'); await refresh(); }
+    };
+    const load = el('button', '', 'Mostrar minhas playlists'); load.type = 'button';
+    load.onclick = async () => {
+      load.disabled = true; load.textContent = 'Carregando...';
+      const r = await call('pl:spotify-list');
+      load.disabled = false; load.textContent = 'Atualizar lista';
+      lst.replaceChildren();
+      if (!r.ok) return;
+      if (!r.data.length) { lst.appendChild(el('p', 'muted', 'Nenhuma playlist encontrada na sua conta do Spotify.')); return; }
+      for (const p of r.data) {
+        const row = el('div', 'q');
+        const info = el('div', 'info');
+        info.append(el('div', '', p.name), el('div', 'muted', `${p.total} música(s)${p.own ? '' : ' · de outra pessoa: o Spotify não deixa importar'}`));
+        const b = el('button', p.own ? 'primary' : '', 'Importar'); b.type = 'button'; b.disabled = !p.own;
+        b.onclick = () => doImport(p.id, b);
+        row.append(info, b); lst.appendChild(row);
+      }
+    };
+    const lf = el('form', 'row'); const li = el('input'); li.placeholder = 'ou cole o link da playlist do Spotify';
+    const lb = el('button', '', 'Importar link'); lb.type = 'submit';
+    lf.append(li, lb);
+    lf.onsubmit = e => { e.preventDefault(); if (li.value.trim()) doImport(li.value.trim(), lb); };
+    spBox.append(load, lst, lf);
+    spBox.appendChild(el('p', 'muted', 'O Spotify só libera playlists que você criou ou em que colabora. Para usar a de outra pessoa, salve as músicas numa playlist sua no Spotify. Pelo YouTube, cada música é procurada pelo nome na hora de tocar.'));
+    right.appendChild(spBox);
+
     const total = pl.items.reduce((a, i) => a + (i.durationSec || 0), 0);
     right.appendChild(el('p', 'muted', `${pl.items.length} música(s) · ${mmss(total)} no total`));
     const list = el('div', 'scroll pl-items');
@@ -79,7 +120,7 @@
     pl.items.forEach((it, n) => {
       const row = el('div', 'q');
       const info = el('div', 'info');
-      info.append(el('div', '', `${n + 1}. ${it.title}`), el('div', 'muted', `${it.src === 'spotify' ? 'Spotify' : 'YouTube'} · ${mmss(it.durationSec)}${it.by ? ' · ' + it.by : ''}`));
+      info.append(el('div', '', `${n + 1}. ${it.title}`), el('div', 'muted', `${it.src === 'spotify' ? 'Spotify' : it.q ? 'Spotify → toca pelo YouTube' : 'YouTube'} · ${mmss(it.durationSec)}${it.by ? ' · ' + it.by : ''}`));
       const bt = (label, title, fn) => { const b = el('button', '', label); b.type = 'button'; b.title = title; b.onclick = fn; return b; };
       const k = keyOf(it);
       row.append(info, bt('▶', 'Tocar agora', () => call('pl:play-item', pl.id, k)), bt('▲', 'Subir', () => run('pl:move', pl.id, k, -1)), bt('▼', 'Descer', () => run('pl:move', pl.id, k, 1)), bt('✕', 'Remover', () => run('pl:remove-item', pl.id, k)));

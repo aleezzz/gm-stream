@@ -1,12 +1,12 @@
 # GM Stream: contexto para continuar em outro chat
 
-> Cole este arquivo no começo do novo chat e anexe o zip mais recente do projeto ("GM Stream atualização 0.55.0 (Windows).zip"). O código é a fonte da verdade; este arquivo explica o resto.
+> Cole este arquivo no começo do novo chat e anexe o zip mais recente do projeto ("GM Stream atualização 0.56.0 (Windows).zip"). O código é a fonte da verdade; este arquivo explica o resto.
 
 ## 1. Quem e o quê
 - Usuária: **alexa**, streamer (Twitch/YouTube/Kick), canal **aleezzz**. Fala **português**: responder sempre em português.
 - Projeto: **GM Stream**, app **Electron 33** (Windows e agora Linux) de gerenciamento de live: chat multi-plataforma, alertas, song request, clipes, controle do OBS, overlays.
 - Uso: pessoal e de amigos. Ela **decidiu não lançar publicamente** (muito trabalho e risco). Não vai assinar o app (aviso do SmartScreen aceito: "Mais informações > Executar assim mesmo").
-- Versão atual: **0.55.0**.
+- Versão atual: **0.56.0**.
 
 ## 2. Como entregar (regra combinada)
 - **Toda atualização sai com 4 arquivos** (enviados com SendUserFile): `GM Stream atualização X.Y.Z (Windows).zip` (código), `GMStream-Setup-X.Y.Z.exe` (instalador Windows), `GMStream-X.Y.Z.AppImage` e `GMStream-X.Y.Z.deb` (executável Linux). O zip "(Linux)" não é mais pedido. **Além de enviar, gravar os 4 arquivos em `C:\\Users\\alexa\\Downloads`** pelo device bridge (`device_request_folder_access ~/Downloads` + `device_commit_files` com o file_uuid do SendUserFile): ela não conseguia baixar o .exe pelo chat.
@@ -85,6 +85,8 @@ zip -qr "/tmp/GM Stream atualização $V (Windows).zip" . -x "node_modules/*" "d
 - 0.54.0: menu lateral com grupos (`.nav-group` > `.nav-head` + `.nav-sub`, lógica em nav.js; flutuante `.nav-sub.fly` com position fixed quando o menu está recolhido). Grupo **Twitch** = open-channel, open-summary, open-rewards. Ela pediu para "melhorar o visual": este foi o primeiro passo; pode vir mais agrupamento.
 
 - 0.55.0: grupos grp-extras "Adicionais" (open-voice, open-deck, open-bot), grp-alerts "Alertas" (open-gma, open-alerts; este renomeado "Alertas por link"), grp-look "Personalização" (open-ui, btn-layout, open-panels; bolinha `.has-badge` quando o badge de painéis aparece), grp-badges "Badges da Twitch" (open-studio, open-about). Nome "Badges da Twitch" foi dado ao grupo; os botões de dentro mantiveram os nomes.
+
+- 0.56.0: **playlist do Spotify** no song request. spotify.js: SCOPES + playlist-read-private/collaborative (reconectar), `myPlaylists()` (/me/playlists, campo own), `playlist(link)` usando **/playlists/{id}/items** (entrada em `.item`; o /tracks antigo dá 403 desde mar/2026; só playlists próprias/colaborativas em modo dev). main: `importSpotify(id, link, via)`, IPC `pl:spotify-list`, `pl:spotify-import`; `pl:add` aceita link de playlist do Spotify. Modo YouTube: item `{src:'youtube', id:'sp-<id>', url:'', q:'Artista - Música'}`; songrequest `resolve()` busca no YouTube na hora (cache) e prefetch. **Não testado com o Spotify real** (API simulada no e2e).
 
 ### GitHub (desde 0.53.1)
 - Repositório **privado** `aleezzz/gm-stream` (https://github.com/aleezzz/gm-stream), branch `main`. Ela quer que **toda atualização seja enviada para lá** (commit com a versão na mensagem + push), além das entregas de sempre em Downloads.

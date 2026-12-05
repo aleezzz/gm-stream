@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.56', title: 'Playlist do Spotify no song request', items: [
+      'Playlists do song request: novo "Importar playlist do Spotify". Mostra as suas playlists do Spotify e importa com um clique (ou cole o link da playlist).',
+      'Escolha como tocar: pelo YouTube (não precisa de Premium; cada música é procurada pelo nome na hora de tocar) ou no app do Spotify (Premium e Spotify aberto).',
+      'Regra do Spotify: só dá para importar playlists que você criou ou em que colabora. Se o Spotify já estava conectado, reconecte uma vez em Configurações para liberar a leitura das playlists.'
+    ] },
     { v: '0.55', title: 'Menu mais organizado', items: [
       'Novos grupos no menu lateral: Adicionais (Comandos de voz, Stream Deck e Bot do GM), Alertas (Alertas do GM e Alertas por link), Personalização (Personalizar, Editar layout e Painéis) e Badges da Twitch (Estúdio de telas e Sobre do canal).',
       'Quando há painéis fechados, uma bolinha aparece no botão Personalização.'

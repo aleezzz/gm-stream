@@ -705,3 +705,9 @@ button.nav.nav-head .chev { margin-left: auto; font-size: 18px; line-height: 1; 
 #side.collapsed .nav-sub.fly .label { display: inline; }
 #side.collapsed .nav-group .nav-head::after { content: ''; position: absolute; right: 6px; bottom: 6px; border: 4px solid transparent; border-left-color: currentColor; opacity: .6; }
 .nav-group:not(.open) > button.nav-head.has-badge::before { content: ''; position: absolute; left: 30px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* Importar playlist do Spotify */
+.pl-sp { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.pl-sp summary { cursor: pointer; font-weight: 600; }
+.pl-sp > * + * { margin-top: 8px; }
+.pl-sp-list { max-height: 220px; overflow: auto; }

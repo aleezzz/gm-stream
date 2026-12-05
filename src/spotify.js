@@ -5,7 +5,8 @@ const cfg = require('./config');
 
 const PORT = 8888;
 const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
-const SCOPES = 'user-modify-playback-state user-read-playback-state user-read-currently-playing';
+const SCOPES = 'user-modify-playback-state user-read-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
+// permissões de playlist entraram na 0.56: quem conectou antes precisa reconectar uma vez
 const b64 = b => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function tokenRequest(params) {
@@ -85,11 +86,61 @@ async function search(q) {
   return toItem(r.tracks.items[0]);
 }
 
+// ---- Playlists do Spotify (para importar no song request) ----
+// Regra do Spotify desde 2026 (apps em modo de desenvolvimento): só dá para ler as músicas de playlists
+// que a conta conectada criou ou em que colabora. Endpoint novo: /playlists/{id}/items (cada entrada em .item).
+const PL_RE = /(?:open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)([A-Za-z0-9]{22})/;
+const isPlaylistLink = q => PL_RE.test(String(q || ''));
+function friendly(e) {
+  const m = String(e && e.message || '');
+  if (/insufficient client scope|scope/i.test(m)) return new Error('Reconecte o Spotify em Configurações (o GM precisa da nova permissão de ler suas playlists).');
+  if (/forbidden|not found|spotify 40[34]/i.test(m)) return new Error('O Spotify só deixa ler playlists que você criou ou em que colabora. Para usar a de outra pessoa, copie as músicas para uma playlist sua no Spotify e importe essa.');
+  return e;
+}
+async function myPlaylists() {
+  if (!cfg.get().spotifyAccess) throw new Error('Conecte o Spotify em Configurações primeiro.');
+  const me = await api('/me').catch(() => null);
+  const out = [];
+  for (let off = 0; off < 200; off += 50) {
+    const r = await api(`/me/playlists?limit=50&offset=${off}`).catch(e => { throw friendly(e); });
+    for (const p of (r.items || [])) {
+      if (!p) continue;
+      const own = !!(me && p.owner && p.owner.id === me.id) || !!p.collaborative;
+      const total = (p.items && p.items.total) != null ? p.items.total : (p.tracks && p.tracks.total) || 0;
+      out.push({ id: p.id, name: p.name || 'Sem nome', total, own });
+    }
+    if (!r.next) break;
+  }
+  return out;
+}
+async function playlist(q, max = 500) {
+  if (!cfg.get().spotifyAccess) throw new Error('Conecte o Spotify em Configurações primeiro.');
+  const m = PL_RE.exec(String(q || ''));
+  const id = m ? m[1] : /^[A-Za-z0-9]{22}$/.test(q) ? q : '';
+  if (!id) throw new Error('Link de playlist do Spotify inválido.');
+  let title = 'Playlist do Spotify';
+  try { const meta = await api(`/playlists/${id}?fields=name`); if (meta && meta.name) title = meta.name; } catch (e) { throw friendly(e); }
+  const items = [];
+  let skipped = 0;
+  for (let off = 0; off < max; off += 50) {
+    let r;
+    try { r = await api(`/playlists/${id}/items?limit=50&offset=${off}`); } catch (e) { throw friendly(e); }
+    for (const row of (r.items || [])) {
+      const t = row && (row.item || row.track);
+      if (!t || t.type === 'episode' || row.is_local || t.is_local || !t.id) { skipped++; continue; }
+      items.push(toItem(t));
+      if (items.length >= max) break;
+    }
+    if (!r.next || items.length >= max) break;
+  }
+  return { title, items, skipped };
+}
+
 module.exports = {
   login,
   loggedIn: () => !!cfg.get().spotifyAccess,
   logout: () => cfg.set({ spotifyAccess: '', spotifyRefresh: '', spotifyExpires: 0 }),
-  search,
+  search, playlist, myPlaylists, isPlaylistLink,
   play: uri => api('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [uri] }) }),
   state: () => api('/me/player'),
   pause: () => api('/me/player/pause', { method: 'PUT' }),
