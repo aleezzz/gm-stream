@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.62', title: 'Cenários realistas no Estúdio', items: [
+      'Estúdio de telas > Vídeo em loop: Dragão, Gato, Cachorro e Ceifador agora são cenas realistas que se mexem de verdade. O dragão vira para a tela e solta fogo, o gato anda no telhado e olha para você, o cachorro se vira abanando o rabo e o ceifador vem para frente e crava a foice no chão.',
+      'Cenário novo: Lobo uivando para a lua, com neve caindo.',
+      'O vídeo gravado tem o tamanho exato do loop, então repete sem corte no OBS. Tudo já vem no instalador.'
+    ] },
     { v: '0.61', title: 'Últimos eventos por tipo, nas Cenas', items: [
       'Editor de cenas > Adicionar > "Últimos eventos": agora cada tipo é uma camada própria (Último seguidor, Último sub, Último presente, Últimos bits, Última raid, Última doação) para pôr onde quiser na tela.',
       'Cada tipo tem a sua imagem animada (coração, estrela, presente, diamante, foguete, moedas). Dá para trocar por ícone simples nas opções da camada.',
