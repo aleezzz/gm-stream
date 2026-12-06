@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.60.0:** overlay de **últimos eventos** (seguidor, sub, presente, bits, raid, doação) nos temas do Estúdio, com o nome animado e ajustado à caixa; imagens prontas dos alertas e cenários animados redesenhados.
 - **0.59.1:** o card da música também some quando a música está pausada.
 - **0.59.0:** **card da música** novo no OBS: capa, nome, tempo e quem pediu; tamanho segue a camada; some quando não tem música.
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
@@ -522,3 +523,12 @@ Vale para a camada **Card de música** das Cenas e para o **link do overlay da m
 - **Tamanho:** tudo acompanha a altura da camada (as letras, a capa, os cantos). Formato bom: comprido e baixo (ex.: 28% x 13% da tela, ou 520 x 150 no link separado). Nome maior que a caixa passa devagar, como letreiro.
 - **Some sozinho** quando não tem música tocando (some deslizando e volta quando começa outra). Para deixar sempre aparecendo: desmarque "Sumir quando não tem música tocando" na camada, ou use `?idle=1` no link.
 - **Opções da camada:** fonte, cores (texto, fundo, destaque) e mostrar capa, tempo, quem pediu e próxima. No link: `color`, `bg`, `accent`, `font`, `by=0`, `bar=0`, `next=1`, `cover=0`, `idle=1`.
+
+## 67. Últimos eventos (novo)
+
+Mostra no OBS o último seguidor, sub, presente, bits, raid e doação, nos mesmos 7 temas do Estúdio de telas.
+
+- **Onde:** Estúdio de telas > formato **Overlay ao vivo**, ou Editor de cenas > **+ Últimos eventos**. Também tem um link próprio (`/ultimos`) para uma fonte Navegador separada.
+- **Jeito:** um de cada vez trocando, todos em lista, ou só um tipo.
+- **Animação:** o nome entra letra por letra, cada tema com o seu jeito, e o tamanho se ajusta sozinho para caber na caixa.
+- **Guardado:** o último de cada tipo fica salvo (`ultimos-eventos.json`); os testes não ficam.

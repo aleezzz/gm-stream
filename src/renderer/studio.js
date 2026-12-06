@@ -9,7 +9,8 @@
       'Troque os textos à esquerda. A prévia atualiza na hora. Escolha um tema nas miniaturas, a fonte e, se quiser, uma cor de destaque só sua.',
       'Baixar PNG salva a imagem no seu PC, para usar em qualquer programa. Adicionar à cena atual coloca a imagem direto numa cena do GM Stream, que já aparece no OBS pelo link único.',
       'Gameplay e Só conversando têm áreas transparentes (webcam, jogo e chat). Ao clicar em "Adicionar à cena atual", o GM já cria a camada Câmera na janela da webcam e o OBS mostra a sua câmera ali. O jogo (captura de jogo do OBS) fica ATRÁS da fonte do GM no OBS.',
-      'Vídeo em loop: troque o formato para "Vídeo em loop", escolha um cenário (Relevo, Dragão, Gato, Cachorro, Ceifador) e clique em gravar. São 8 segundos que repetem sem corte. Ele entra na cena como uma camada de vídeo.'
+      'Vídeo em loop: troque o formato para "Vídeo em loop", escolha um cenário (Relevo, Dragão, Gato, Cachorro, Ceifador) e clique em gravar. São 8 segundos que repetem sem corte. Ele entra na cena como uma camada de vídeo.',
+      'Overlay ao vivo: mostra o último seguidor, sub, presente, bits, raid e doação no tema escolhido. O nome entra animado e se ajusta sozinho ao tamanho. "Adicionar à cena atual" coloca na cena do GM; "Copiar link para o OBS" serve para uma fonte Navegador separada. Também dá para adicionar pelo Editor de cenas (+ Últimos eventos).'
     ],
     note: 'Tudo fica salvo: ao reabrir, seus textos e escolhas estão lá. A imagem é estática; para trocar o texto, edite aqui e adicione de novo.'
   };
