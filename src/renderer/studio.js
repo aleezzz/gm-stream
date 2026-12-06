@@ -414,10 +414,11 @@
   };
   // ---------- Overlay ao vivo: últimos eventos nos temas do Estúdio ----------
   const LE = () => window.GMLastEvents;
+  const liveTheme = () => { const L = S.live || {}; if (L.theme && LE().allThemes()[L.theme]) return L.theme; const m = cur().motif; return LE().SCENES[m] ? m : cur().theme; };   // tema próprio do overlay ao vivo (pode ser uma cena)
   const liveOpts = () => {
     const L = S.live || (S.live = {}), p = cur();
     const types = Array.isArray(L.types) && L.types.length ? L.types : LE().ORDER.slice();
-    return { theme: p.theme, accent: p.accent, font: p.font, types, mode: L.mode || 'rotate', interval: L.interval || 8,
+    return { theme: liveTheme(), accent: p.accent, font: p.font, types, mode: L.mode || 'rotate', interval: L.interval || 8,
       showLabel: L.showLabel !== false, showDetail: L.showDetail !== false, showIcon: L.showIcon !== false, iconStyle: L.iconStyle === 'flat' ? 'flat' : 'anim' };
   };
   const sample = () => Object.fromEntries(Object.entries(LE().SAMPLE).map(([k, v], i) => [k, { ...v, at: i + 1 }]));
@@ -425,13 +426,13 @@
     const L = S.live || (S.live = {}), p = cur();
     const s1 = sec('1. Escolha o tema');
     const grid = el('div', 'studio-themes');
-    for (const [id, T] of Object.entries(THEMES)) {
-      const b = el('button', 'studio-theme' + (id === p.theme ? ' on' : '')); b.type = 'button'; b.title = T.name;
+    for (const [id, T] of Object.entries(LE().allThemes())) {   // os temas do Estúdio e as cenas realistas
+      const b = el('button', 'studio-theme' + (id === liveTheme() ? ' on' : '')); b.type = 'button'; b.title = T.name;
       const box = el('div', 'lev-thumb');
       b.append(box, el('span', '', T.name));
       const w = LE().mount(box, { static: true });
       w.style({ ...liveOpts(), theme: id, accent: '', mode: 'single', types: ['follow'] }); w.set(sample());
-      b.onclick = () => { p.theme = id; p.accent = ''; persist(); build(); render(); };
+      b.onclick = () => { L.theme = id; p.accent = ''; persist(); build(); render(); };
       grid.appendChild(b);
     }
     s1.appendChild(grid);
@@ -469,7 +470,7 @@
     [...g.system, ...g.custom].forEach(f => { const o = el('option', '', f); o.value = f; fsel.appendChild(o); });
     fsel.value = p.font || ''; fsel.onchange = () => { p.font = fsel.value; persist(); render(); };
     fl.appendChild(fsel); s4.appendChild(fl);
-    const cl = el('label', '', 'Cor de destaque'); const ci = el('input'); ci.type = 'color'; ci.value = theme(p.theme, p.accent).accent;
+    const cl = el('label', '', 'Cor de destaque'); const ci = el('input'); ci.type = 'color'; ci.value = p.accent || (LE().allThemes()[liveTheme()] || {}).accent || '#22d3ee';
     ci.oninput = () => { p.accent = ci.value; persist(); render(); };
     cl.appendChild(ci); s4.appendChild(cl);
     const rc = el('button', '', 'Usar a cor do tema'); rc.type = 'button'; rc.onclick = () => { p.accent = ''; persist(); build(); render(); };
