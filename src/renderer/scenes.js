@@ -6,7 +6,7 @@
   const NEW = {
     web: { name: 'Link', x: 0, y: 0, w: 100, h: 100, url: '', refresh: 0 },
     image: { name: 'Imagem', x: 5, y: 5, w: 20, h: 20, image: '' },
-    songcard: { name: 'Card de música', x: 2, y: 78, w: 34, h: 18, color: '#ffffff', bg: '#14141c', accent: '#a393ff', size: 30, font: 'Segoe UI', showNext: true, showBy: true, showBar: true, hideIdle: true },
+    songcard: { name: 'Card de música', x: 2, y: 82, w: 28, h: 13, color: '#ffffff', bg: '#0d1430', accent: '#22d3ee', size: 30, font: 'Segoe UI', showNext: false, showBy: true, showBar: true, showCover: true, hideIdle: true },
     video: { name: 'Vídeo em loop', x: 0, y: 0, w: 100, h: 100, video: '' },
     text: { name: 'Texto', x: 5, y: 5, w: 40, h: 10, text: 'Seu texto aqui', color: '#ffffff', bg: '', size: 64, font: 'Segoe UI', align: 'left', bold: true },
     chat: { name: 'Chat', x: 68, y: 18, w: 30, h: 62, style: window.GMChat ? { ...window.GMChat.DEF } : {} },
@@ -321,9 +321,11 @@
       } else if (l.type === 'web') {
         inner.appendChild(el('div', 'lbl', `LINK  ${l.name || ''}  ${hostOf(l.url)}`));
       } else if (l.type === 'songcard') {
-        const t = el('div', 't', `♪ Nome da música\n${l.showBy !== false ? 'Pedida por Fulano\n' : ''}${l.showBar !== false ? '1:23 ▬▬▬▬▭▭▭ 3:45\n' : ''}${l.showNext !== false ? 'Próxima: outra música' : ''}`);
-        Object.assign(t.style, { color: l.color || '#ffffff', background: l.bg || 'rgba(0,0,0,.62)', fontSize: (l.size || 30) * k * .8 + 'px', fontFamily: `"${l.font || 'Segoe UI'}", sans-serif`, borderLeft: `${Math.max(3, 6 * k)}px solid ${l.accent || '#a393ff'}`, padding: '0 .5em', whiteSpace: 'pre-wrap', alignItems: 'center' });
-        inner.appendChild(t);
+        if (window.GMSongCard) {   // o mesmo card do OBS, parado, com uma música de exemplo
+          const c = window.GMSongCard.mount(inner, { static: true });
+          c.style({ color: l.color, bg: l.bg, accent: l.accent, font: l.font, showBy: l.showBy, showBar: l.showBar, showNext: l.showNext, showCover: l.showCover, hideIdle: false, preview: true });
+          c.set({ title: 'Nome da música - Artista', user: 'Fulano', duration: 225, pos: 83, paused: true, next: { title: 'Outra música' } });
+        }
       } else if (l.type === 'video') {
         if (l.video) { const v = el('video'); v.src = mediaUrl(l.video); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; inner.appendChild(v); }
         else inner.appendChild(el('div', 'lbl', 'VÍDEO: escolha o arquivo'));
@@ -610,13 +612,12 @@
       const colorIn = (label, key, def) => { const c = el('input'); c.type = 'color'; c.value = l[key] || def; c.oninput = () => { l[key] = c.value; renderCanvas(); save(); }; const lb = el('label', '', label); lb.appendChild(c); return lb; };
       row.append(colorIn('Texto', 'color', '#ffffff'), colorIn('Fundo', 'bg', '#14141c'), colorIn('Destaque', 'accent', '#a393ff'));
       box.appendChild(row);
-      field('Tamanho do texto (px na tela 1080p)', number(l.size || 30, 8, 200, 1, v => { l.size = v; renderCanvas(); save(); }));
-      [['showBy', 'Mostrar quem pediu'], ['showBar', 'Mostrar tempo e barra de progresso'], ['showNext', 'Mostrar a próxima música'], ['hideIdle', 'Esconder quando não tem música tocando']].forEach(([k, label]) => {
-        const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = l[k] !== false;
+      [['showCover', 'Mostrar a capa da música'], ['showBar', 'Mostrar o tempo da música'], ['showBy', 'Mostrar quem pediu'], ['showNext', 'Mostrar a próxima música'], ['hideIdle', 'Sumir quando não tem música tocando']].forEach(([k, label]) => {
+        const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = k === 'showNext' ? !!l[k] : l[k] !== false;
         c.onchange = () => { l[k] = c.checked; renderCanvas(); save(); };
         lb.append(c, document.createTextNode(' ' + label)); box.appendChild(lb);
       });
-      box.appendChild(el('p', 'muted', 'Mostra no OBS a música tocando, o tempo e a próxima da fila (ou da playlist). Aumente a camada para caber tudo.'));
+      box.appendChild(el('p', 'muted', 'Mostra no OBS a capa, o nome da música, o tempo e quem pediu. O tamanho das letras e da capa acompanha a altura da camada: é só redimensionar no quadro (formato bom: comprido e baixo). Some sozinho quando não tem música tocando.'));
     }
     if (l.type === 'video') {
       const row = el('div', 'filerow');

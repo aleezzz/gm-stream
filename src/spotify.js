@@ -76,7 +76,8 @@ async function api(path, opts = {}, retry = true) {
   return j;
 }
 
-const toItem = t => ({ id: t.id, uri: t.uri, title: `${t.artists.map(a => a.name).join(', ')} - ${t.name}`, durationSec: Math.round(t.duration_ms / 1000) });
+const coverOf = t => { const im = (t.album && t.album.images) || []; const c = im.find(i => i.width && i.width <= 320) || im[im.length - 1] || im[0]; return c && /^https:\/\/i\.scdn\.co\//.test(c.url) ? c.url : ''; };
+const toItem = t => ({ id: t.id, uri: t.uri, title: `${t.artists.map(a => a.name).join(', ')} - ${t.name}`, durationSec: Math.round(t.duration_ms / 1000), image: coverOf(t) });
 
 async function search(q) {
   const m = q.match(/(?:track\/|spotify:track:)([A-Za-z0-9]{22})/);

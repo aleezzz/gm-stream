@@ -110,6 +110,11 @@ function start(onError, fonts, report) {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(path.join(__dirname, 'overlay', 'transitions.js')));
     }
+    if (url.pathname === '/songcard.js' || url.pathname === '/songcard.css') {   // card da música (camada das Cenas e /musica)
+      const isCss = url.pathname.endsWith('.css');
+      res.writeHead(200, { 'Content-Type': (isCss ? 'text/css' : 'text/javascript') + '; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(__dirname, 'overlay', isCss ? 'songcard.css' : 'songcard.js')));
+    }
     if (url.pathname === '/frames.js') {   // caixas temáticas dos alertas
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(path.join(__dirname, 'overlay', 'frames.js')));

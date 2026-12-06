@@ -1,61 +1,29 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>GM Stream - Música</title>
-<style>
-  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-  body { font-family: "Segoe UI", sans-serif; color: #fff; --acc: #a393ff; font-size: min(15.3vh, 4.5vw); }
-  .sc { box-sizing: border-box; width: 100%; height: 100%; padding: .45em .75em; border-radius: .6em; background: rgba(0,0,0,.62); display: flex; flex-direction: column; justify-content: center; gap: .18em; overflow: hidden; }
-  .sc-t { font-weight: 700; font-size: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc-by { font-size: .8em; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc-bar { height: .3em; border-radius: .2em; background: rgba(255,255,255,.22); overflow: hidden; margin-top: .1em; }
-  .sc-bar i { display: block; height: 100%; width: 0; background: var(--acc); border-radius: inherit; }
-  .sc-tm { display: flex; justify-content: space-between; font-size: .72em; opacity: .75; font-variant-numeric: tabular-nums; }
-  .sc-n { font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
-  .sc-n b { color: var(--acc); }
-  body.hide .sc { visibility: hidden; }
-</style></head>
-<body class="hide">
-<div class="sc"><div class="sc-t"></div><div class="sc-by"></div><div class="sc-bar"><i></i></div><div class="sc-tm"><span class="a"></span><span class="b"></span></div><div class="sc-n"></div></div>
+<style>html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; } #c { position: absolute; inset: 0; }</style>
+</head>
+<body>
+<div id="c"></div>
+<script src="/songcard.js"></script>
 <script>
 (() => {
+  // Página só do card da música, para uma fonte Navegador própria no OBS. O tamanho segue o da fonte no OBS.
+  // Parâmetros opcionais: color, bg, accent, font, by=0, bar=0, next=1, cover=0, idle=1 (mostrar mesmo sem música).
   const VERSION = '__VERSION__';
   const P = new URLSearchParams(location.search);
-  const css = (k, v) => { if (v && /^[\w#%(),.\s\-"']{1,60}$/.test(v)) document.body.style.setProperty(k, v); };
-  if (P.get('color')) document.body.style.color = P.get('color');
-  css('--acc', P.get('accent'));
-  if (P.get('font')) document.body.style.fontFamily = `"${P.get('font').replace(/["\\]/g, '')}", "Segoe UI", sans-serif`;
-  const sc = document.querySelector('.sc');
-  if (P.get('bg')) sc.style.background = P.get('bg');
-  const showBy = P.get('by') !== '0', showBar = P.get('bar') !== '0', showNext = P.get('next') !== '0', hideIdle = P.get('idle') !== '1';
-  const q = s => sc.querySelector(s);
-  const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  let np = { title: '', user: '', fromPlaylist: false, duration: 0, pos: 0, paused: false, next: null, at: 0 };
-  function render() {
-    const on = !!np.title;
-    document.body.classList.toggle('hide', !on && hideIdle);
-    q('.sc-t').textContent = on ? np.title : 'Nada tocando';
-    q('.sc-by').textContent = on ? (np.fromPlaylist ? 'Da playlist' : 'Pedida por ' + np.user) : '';
-    q('.sc-by').style.display = on && showBy ? '' : 'none';
-    const pos = on ? Math.min(np.duration || Infinity, np.paused ? np.pos : np.pos + (performance.now() - np.at) / 1000) : 0;
-    q('.sc-bar').style.display = q('.sc-tm').style.display = on && np.duration && showBar ? '' : 'none';
-    q('.sc-bar i').style.width = np.duration ? Math.min(100, pos / np.duration * 100) + '%' : '0%';
-    q('.a').textContent = mmss(pos); q('.b').textContent = mmss(np.duration);
-    const n = q('.sc-n');
-    n.style.display = on && np.next && showNext ? '' : 'none';
-    if (on && np.next) { n.textContent = ''; const b = document.createElement('b'); b.textContent = 'Próxima: '; n.append(b, np.next.title + (np.next.fromPlaylist || !np.next.user ? '' : '  (' + np.next.user + ')')); }
-  }
-  setInterval(render, 250);
+  const ok = v => (v && /^[\w#%(),.\s\-"']{1,60}$/.test(v) ? v : '');
+  const card = window.GMSongCard.mount(document.getElementById('c'));
+  card.style({ color: ok(P.get('color')), bg: ok(P.get('bg')), accent: ok(P.get('accent')), font: ok(P.get('font')) || 'Segoe UI',
+    showBy: P.get('by') !== '0', showBar: P.get('bar') !== '0', showNext: P.get('next') === '1', showCover: P.get('cover') !== '0', hideIdle: P.get('idle') !== '1' });
   function connect() {
     const es = new EventSource('/events');
     es.onmessage = e => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.type === 'hello') { if (!VERSION.startsWith('__') && m.version !== VERSION) location.reload(); }
-      else if (m.type === 'nowplaying') {
-        np = { title: m.title || '', user: m.user || '', fromPlaylist: !!m.fromPlaylist, duration: Number(m.duration) || 0, pos: Number(m.pos) || 0, paused: !!m.paused, next: m.next || null, at: performance.now() };
-        render();
-      }
+      else if (m.type === 'nowplaying') card.set({ title: m.title || '', user: m.user || '', fromPlaylist: !!m.fromPlaylist, duration: Number(m.duration) || 0, pos: Number(m.pos) || 0, paused: !!m.paused, next: m.next || null, thumb: m.thumb || '' });
     };
     es.onerror = () => { es.close(); setTimeout(connect, 2000); };
   }
-  connect(); render();
+  connect();
 })();
 </script></body></html>
