@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.65.1:** trocar de cena no OBS troca a cena do GM ligada (mesmo nome ou a escolhida no editor), e a câmera vai para o lugar certo.
 - **0.65.0:** controle pelo celular na rede de casa (QR code, vira app na tela inicial): cenas, camadas, ações na tela, música, chat, alertas e OBS.
 - **0.64.0:** ações na tela: o público mostra camadas, troca de cena por um tempo ou solta imagem e som pelo chat (!comando) ou por resgate de pontos do canal.
 - **0.63.0:** temas das cenas realistas (Dragão, Gato, Cachorro, Ceifador, Lobo) nos últimos eventos, com a foto da cena no fundo do card.

@@ -176,8 +176,30 @@
     const s = scene();
     if (setName) $('sc-name').value = s ? s.name : '';
     ['sc-name', 'sc-dup', 'sc-del', 'sc-activate'].forEach(id => { $(id).hidden = !s; });
-    renderTrans();
+    renderTrans(); renderObsLink();
   }
+  // ---- Cena do OBS ligada (trocou no OBS, o GM troca junto) ----
+  let obsScenes = [];
+  async function renderObsLink() {
+    const s = scene(), box = $('sc-obs-box');
+    box.hidden = !s;
+    if (!s) return;
+    const sel3 = $('sc-obs');
+    const fill = () => {
+      sel3.replaceChildren();
+      const auto = obsScenes.find(n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() === s.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+      const o0 = el('option', '', auto ? `Automático: "${auto}" (mesmo nome)` : 'Automático (cena do OBS com o mesmo nome)'); o0.value = ''; sel3.appendChild(o0);
+      const o1 = el('option', '', 'Não ligar a nenhuma cena do OBS'); o1.value = '-'; sel3.appendChild(o1);
+      const list = [...obsScenes]; if (s.obsScene && s.obsScene !== '-' && !list.includes(s.obsScene)) list.push(s.obsScene);
+      list.forEach(n => { const o = el('option', '', n); o.value = n; sel3.appendChild(o); });
+      sel3.value = s.obsScene || '';
+    };
+    fill();
+    const r = await api.invoke('obs:get').catch(() => null);
+    const names = r && r.ok && r.data.state && r.data.state.connected ? r.data.state.scenes || [] : [];
+    if (names.join('|') !== obsScenes.join('|')) { obsScenes = names; if (scene() === s) fill(); }
+  }
+  $('sc-obs').onchange = () => { const s = scene(); if (!s) return; s.obsScene = $('sc-obs').value; save(); };
   // ---- Transição ao entrar na cena ----
   const TNAME = k => (window.GMTrans.TYPES.find(([v]) => v === k) || [k, k])[1];
   function renderTrans() {
