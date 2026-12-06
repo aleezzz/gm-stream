@@ -17,6 +17,7 @@ const overlay = require('./overlay');
 const yt = require('./ytplayer');
 const commands = require('./commands');
 const bot = require('./bot');
+const triggers = require('./triggers');
 const obs = require('./obs');
 const crypto = require('crypto');
 const playlists = require('./playlists');
@@ -145,6 +146,7 @@ twitch.on('subs', r => send('subs', r));
 twitch.on('login-code', code => notify(`Autorize no navegador. Código: ${code}`, 'info'));
 twitch.on('event', e => { send('event', withTime(e)); bot.onEvent(e); });
 twitch.on('redemption', r => {
+  if (triggers.onRedemption(r)) return;   // ações na tela ligadas a um resgate
   if (r.rewardId && r.rewardId === cfg.get().srRewardId) {
     // O app finaliza esse resgate sozinho, então ele não entra na lista de pendentes.
     send('event', withTime({ kind: 'music', user: r.user, text: 'pediu uma música por resgate', message: r.input }));
@@ -157,7 +159,7 @@ twitch.on('chat-clear', () => send('chat-clear'));
 const emotes = require('./emotes');
 emotes.on('ready', (n, problems) => { send('emotes'); if (problems.length) notify('Emotes: ' + problems.join('; ')); });
 twitch.on('status', st => { if (st === 'connected' && twitch.user) emotes.load(twitch.user.id).catch(() => {}); });
-twitch.on('chat', m => { send('chat', m); handleCommand(m); bot.onChat(m); });
+twitch.on('chat', m => { send('chat', m); if (triggers.onChat(m)) return; handleCommand(m); bot.onChat(m); });
 bot.on('error', m => notify(m));
 bot.on('info', m => notify(m, 'info'));
 bot.on('login-code', code => notify(`Entre na conta do BOT no navegador e autorize. Código: ${code}`, 'info'));
@@ -427,7 +429,7 @@ handle('rewards:test', rw => {
 });
 // ---- Backup (para formatar o PC ou usar em outro computador) ----
 // Logins da Twitch e do Spotify ficam de fora de propósito: são presos ao computador e se refazem com um clique.
-const BACKUP_KEYS = ['gmAlerts', 'voice', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'deckToken', 'obsEnabled', 'obsHost', 'obsPort', 'obsPassword', 'bot', 'discordWebhook', 'alertWidgets', 'hotkeys', 'studio', 'about', 'playlists', 'srPlaylist', 'chatEmotes', 'viewersShow', 'ytClientId', 'ytClientSecret', 'ytPresets', 'ytLast', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes',
+const BACKUP_KEYS = ['gmAlerts', 'triggers', 'voice', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'deckToken', 'obsEnabled', 'obsHost', 'obsPort', 'obsPassword', 'bot', 'discordWebhook', 'alertWidgets', 'hotkeys', 'studio', 'about', 'playlists', 'srPlaylist', 'chatEmotes', 'viewersShow', 'ytClientId', 'ytClientSecret', 'ytPresets', 'ytLast', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes',
   'camFx', 'summaryAutoOpen', 'summaryDiscord', 'channelPresets', 'srFastMode', 'srChatEnabled', 'srRewardId', 'srRewardCost', 'volume', 'blacklist', 'rewards', 'overlayPort', 'ui', 'scenes', 'globalLayers', 'activeScene'];
 handle('backup:export', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Escolha onde salvar o backup', properties: ['openDirectory', 'createDirectory'] });
@@ -882,6 +884,32 @@ const DECK = {
     return 'Teste enviado: ' + rw.title;
   }
 };
+// ---- Ações na tela (o público faz algo aparecer no OBS pelo chat ou por pontos do canal) ----
+const triggerReserved = () => [...bot.RESERVED, ...Object.keys(bot.CONTROLS), ...((cfg.get().bot || {}).commands || []).map(c => c.name)];
+triggers.init({
+  pushScene: () => pushScene(), overlay, mediaUrl, notify,
+  say: t => bot.say(t),
+  log: e => send('event', withTime(e)),
+  finish: (r, ok) => Promise.resolve().then(() => twitch.setRedemption(r.rewardId, r.id, ok ? 'FULFILLED' : 'CANCELED')).catch(() => send('redemption', withTime(r)))   // resgate de recompensa criada fora do GM: fica na fila para concluir
+});
+function triggersView() {
+  const c = cfg.get();
+  const layers = [
+    ...(c.globalLayers || []).filter(l => l.type !== 'camera').map(l => ({ id: l.id, label: `Todas as cenas › ${l.name || l.type}` })),
+    ...(c.scenes || []).flatMap(s => s.layers.filter(l => l.type !== 'camera').map(l => ({ id: l.id, label: `${s.name} › ${l.name || l.type}` })))
+  ];
+  return { triggers: triggers.clean(c.triggers, triggerReserved()), prefix: c.srPrefix || '!', perms: bot.PERMS.map(id => ({ id, label: bot.PERM_LABEL[id] })),
+    scenes: (c.scenes || []).map(s => ({ id: s.id, label: s.name })), layers, twitch: !!twitch.user };
+}
+handle('triggers:get', () => triggersView());
+handle('triggers:set', t => {
+  const next = triggers.clean(t, triggerReserved());
+  const old = new Map(((cfg.get().triggers || {}).list || []).map(x => [x.id, x.uses || 0]));   // a contagem de usos é do GM, não da tela
+  next.list.forEach(x => { x.uses = old.get(x.id) || 0; });
+  cfg.set({ triggers: next }); return triggersView();
+});
+handle('triggers:test', id => triggers.test(String(id)));
+handle('triggers:rewards', async () => { if (!twitch.user) throw new Error('Conecte a Twitch primeiro.'); return twitch.listRewards(); });
 bot.init({
   songs,
   run: async (action, params) => { const fn = DECK[action]; if (!fn) throw new Error('Ação desconhecida: ' + action); return fn(params || {}); }

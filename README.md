@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.64.0:** ações na tela: o público mostra camadas, troca de cena por um tempo ou solta imagem e som pelo chat (!comando) ou por resgate de pontos do canal.
 - **0.63.0:** temas das cenas realistas (Dragão, Gato, Cachorro, Ceifador, Lobo) nos últimos eventos, com a foto da cena no fundo do card.
 - **0.62.0:** cenários realistas no Estúdio (Dragão, Gato, Cachorro e Ceifador em vídeo com ação, Lobo novo com neve), feitos com IA e já no instalador.
 - **0.61.0:** últimos eventos com uma camada por tipo nas Cenas, imagem animada própria de cada tipo e o jeito "lado a lado" que cresce conforme os tipos marcados.
@@ -541,3 +542,7 @@ Mostra no OBS o último seguidor, sub, presente, bits, raid e doação, nos mesm
 ## 68. Cenários realistas (novo)
 
 No Estúdio de telas, formato **Vídeo em loop**, os cenários Dragão, Gato, Cachorro e Ceifador são vídeos realistas (gerados com IA no ElevenLabs, ficam em `src/renderer/cenarios/`). Cada vídeo começa e termina no mesmo quadro e a emenda tem uma transição curta, então repete sem corte. Ao gravar, a duração segue a do loop do vídeo. O Lobo é uma foto com neve feita em código. Se um arquivo faltar, aparece a foto e, sem ela, o desenho antigo.
+
+## 69. Ações na tela (novo)
+
+Bot do GM > **Ações na tela**. Cada ação tem um comando no chat (ex.: `!qrcode`) e/ou uma recompensa de pontos do canal, e faz uma coisa por um tempo: mostrar uma camada das Cenas (escondida no editor), trocar para uma cena e voltar, ou mostrar imagem/som/texto como alerta. Tem permissão (todos, inscritos, VIPs, mods, só o streamer), espera geral e por pessoa (mods e o streamer não esperam) e resposta no chat (`{user}`, `{tempo}`). Fica em `triggers` na configuração (`src/triggers.js`, tela em `src/renderer/triggers-ui.js`). Resgate com erro devolve os pontos; recompensa criada fora do GM vai para a fila de resgates.
