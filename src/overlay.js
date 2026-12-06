@@ -115,6 +115,23 @@ function start(onError, fonts, report) {
       res.writeHead(200, { 'Content-Type': (isCss ? 'text/css' : 'text/javascript') + '; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(path.join(__dirname, 'overlay', isCss ? 'songcard.css' : 'songcard.js')));
     }
+    if (['/lastev.js', '/lastev.css', '/stthemes.js'].includes(url.pathname)) {   // últimos eventos e os temas do Estúdio
+      const css = url.pathname.endsWith('.css');
+      res.writeHead(200, { 'Content-Type': (css ? 'text/css' : 'text/javascript') + '; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(__dirname, 'overlay', url.pathname.slice(1))));
+    }
+    if (/^\/cenas\/[\w-]+\.jpg$/.test(url.pathname)) {   // fotos das cenas realistas (fundo dos últimos eventos)
+      const f = path.join(__dirname, 'overlay', 'cenas', path.basename(url.pathname));
+      if (!fs.existsSync(f)) { res.statusCode = 404; return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=3600' });
+      return res.end(fs.readFileSync(f));
+    }
+    if (/^\/presets\/[\w-]+\.svg$/.test(url.pathname)) {   // imagens prontas (alertas e últimos eventos)
+      const f = path.join(__dirname, 'overlay', 'presets', path.basename(url.pathname));
+      if (!fs.existsSync(f)) { res.statusCode = 404; return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
+      return res.end(fs.readFileSync(f));
+    }
     if (url.pathname === '/frames.js') {   // caixas temáticas dos alertas
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(path.join(__dirname, 'overlay', 'frames.js')));
@@ -147,6 +164,11 @@ function start(onError, fonts, report) {
     }
     if (url.pathname === '/alertas') {   // só os alertas (links) posicionados no GM, para um browser source separado no OBS
       const html = fs.readFileSync(path.join(__dirname, 'overlay', 'alertas.html'), 'utf8').replace('__VERSION__', version());
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(html);
+    }
+    if (url.pathname === '/ultimos') {   // últimos eventos sozinho, para uma fonte Navegador separada no OBS
+      const html = fs.readFileSync(path.join(__dirname, 'overlay', 'ultimos.html'), 'utf8').replace('__VERSION__', version());
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(html);
     }
@@ -217,7 +239,7 @@ function start(onError, fonts, report) {
 }
 
 function broadcast(payload) {
-  if (['scene', 'nowplaying', 'preload', 'chatstyle'].includes(payload.type)) last[payload.type] = payload;
+  if (['scene', 'nowplaying', 'preload', 'chatstyle', 'lastev'].includes(payload.type)) last[payload.type] = payload;
   if (payload.type === 'alert' || payload.type === 'media') {
     payload = { ...payload, mid: `${++midSeq}-${Date.now()}` };
     recent.push({ at: Date.now(), acked: false, payload });

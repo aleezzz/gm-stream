@@ -1,6 +1,7 @@
 // Estúdio de telas: cria imagens 1920x1080 para o OBS (iniciando, volto já, encerrando, moldura de gameplay, conversa).
 (() => {
-  const W = 1920, H = 1080, DUR = 8000;
+  const W = 1920, H = 1080, DUR0 = 8000;
+  let DUR = DUR0;   // vídeos realistas: a gravação tem o tamanho exato do loop do vídeo, para repetir sem corte
   const M = window.gmMotifs;
 
   HELP.studio = {
@@ -9,21 +10,14 @@
       'Troque os textos à esquerda. A prévia atualiza na hora. Escolha um tema nas miniaturas, a fonte e, se quiser, uma cor de destaque só sua.',
       'Baixar PNG salva a imagem no seu PC, para usar em qualquer programa. Adicionar à cena atual coloca a imagem direto numa cena do GM Stream, que já aparece no OBS pelo link único.',
       'Gameplay e Só conversando têm áreas transparentes (webcam, jogo e chat). Ao clicar em "Adicionar à cena atual", o GM já cria a camada Câmera na janela da webcam e o OBS mostra a sua câmera ali. O jogo (captura de jogo do OBS) fica ATRÁS da fonte do GM no OBS.',
-      'Vídeo em loop: troque o formato para "Vídeo em loop", escolha um cenário (Relevo, Dragão, Gato, Cachorro, Ceifador) e clique em gravar. São 8 segundos que repetem sem corte. Ele entra na cena como uma camada de vídeo.'
+      'Vídeo em loop: troque o formato para "Vídeo em loop", escolha um cenário (Relevo, Dragão, Gato, Cachorro, Ceifador, Lobo) e clique em gravar. O vídeo repete sem corte. Dragão, Gato, Cachorro e Ceifador são cenas realistas que se mexem de verdade; o Lobo é uma foto com neve caindo. Ele entra na cena como uma camada de vídeo.',
+      'Overlay ao vivo: mostra o último seguidor, sub, presente, bits, raid e doação no tema escolhido. O nome entra animado e se ajusta sozinho ao tamanho. "Adicionar à cena atual" coloca na cena do GM; "Copiar link para o OBS" serve para uma fonte Navegador separada. Também dá para adicionar pelo Editor de cenas (+ Últimos eventos).'
     ],
     note: 'Tudo fica salvo: ao reabrir, seus textos e escolhas estão lá. A imagem é estática; para trocar o texto, edite aqui e adicione de novo.'
   };
 
   // ---------- Temas ----------
-  const THEMES = {
-    neon: { name: 'Neon', bg: ['#1b0f3d', '#0b0a1a'], text: '#ffffff', muted: '#b8b3d9', accent: '#22d3ee', accent2: '#e879f9', onAccent: '#0b0a1a', panel: '#150f2e', deco: 'grid', font: 'Bahnschrift' },
-    esports: { name: 'E-sports', bg: ['#0d1117', '#122018'], text: '#ecfdf5', muted: '#8fb9a0', accent: '#4ade80', accent2: '#16a34a', onAccent: '#06130a', panel: '#0d1511', deco: 'stripes', font: 'Impact' },
-    sunset: { name: 'Pôr do sol', bg: ['#ff7a18', '#af002d'], text: '#ffffff', muted: '#ffe7d1', accent: '#ffe29a', accent2: '#ffffff', onAccent: '#4a0a18', panel: '#7a0f2a', deco: 'circles', font: 'Segoe UI' },
-    ocean: { name: 'Oceano', bg: ['#04384f', '#021c2b'], text: '#f0fbff', muted: '#9bd0de', accent: '#5ce1e6', accent2: '#38b6ff', onAccent: '#02222f', panel: '#052d40', deco: 'waves', font: 'Segoe UI' },
-    sakura: { name: 'Sakura', bg: ['#4a1942', '#2a1030'], text: '#fff1fa', muted: '#e0b3d3', accent: '#ff7ac6', accent2: '#ffd1ec', onAccent: '#2a0f26', panel: '#3a1536', deco: 'circles', font: 'Segoe UI' },
-    retro: { name: 'Retrô', bg: ['#232323', '#111111'], text: '#fffbe8', muted: '#b9b49a', accent: '#ffd400', accent2: '#ff4d4d', onAccent: '#1a1600', panel: '#1b1b1b', deco: 'dots', font: 'Arial Black' },
-    claro: { name: 'Claro', bg: ['#ffffff', '#e6eaf5'], text: '#1f2937', muted: '#5b6475', accent: '#6d28d9', accent2: '#db2777', onAccent: '#ffffff', panel: '#ffffff', deco: 'none', font: 'Segoe UI' }
-  };
+  const THEMES = window.GMStudioThemes;   // os temas ficam em overlay/stthemes.js (o overlay de últimos eventos usa os mesmos)
 
   // ---------- Modelos ----------
   const TPL = {
@@ -197,6 +191,7 @@
   const flagsFor = id => (S.per[id] && S.per[id].flags) || {};
 
   function render() {
+    if (S.mode === 'live') return renderLive();
     if (S.mode === 'video') { startLoop(); clearTimeout(thumbTimer); thumbTimer = setTimeout(thumbs, 120); return; }
     const p = cur(), T = theme(p.theme, p.accent);
     draw(ctx, S.tpl, T, fontOf(p, T), allFields(p), p.flags);
@@ -264,7 +259,10 @@
     drawVideo(ctx, p, S.tpl);
   }
   function startLoop() { if (!running) { running = true; requestAnimationFrame(loop); } }
-  function record(label) {
+  async function record(label) {
+    const mo = M[cur().motif];
+    DUR = (mo && mo.loopMs && mo.loopMs()) || DUR0;
+    if (mo && mo.restart && DUR !== DUR0) await mo.restart();
     return new Promise((resolve, reject) => {
       if (!window.MediaRecorder) return reject(new Error('Este computador não consegue gravar vídeo.'));
       const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
@@ -306,7 +304,7 @@
 
     const sf = sec('Formato');
     const fr = el('div', 'row wrap');
-    [['img', 'Imagem (PNG)'], ['video', 'Vídeo em loop']].forEach(([id, label]) => {
+    [['img', 'Imagem (PNG)'], ['video', 'Vídeo em loop'], ['live', 'Overlay ao vivo']].forEach(([id, label]) => {
       const b = el('button', S.mode === id ? 'primary' : '', label); b.type = 'button';
       b.onclick = () => {
         S.mode = id;
@@ -316,6 +314,7 @@
       fr.appendChild(b);
     });
     sf.appendChild(fr);
+    if (S.mode === 'live') return buildLive(sec);
 
     const s3 = sec(S.mode === 'video' ? '1. Escolha o cenário animado' : '1. Escolha o tema');
     const s1 = sec('2. Escolha a tela (já no tema escolhido)');
@@ -384,16 +383,21 @@
   const png = () => canvas.toDataURL('image/png').split(',')[1];
   const fname = () => `GM-${S.tpl}-${cur().theme}.png`;
   function setMode() {
+    const live = S.mode === 'live';
+    canvas.hidden = live; $('studio-live').hidden = !live;
+    if (live) { $('studio-export').textContent = 'Copiar link para o OBS'; $('studio-scene').textContent = 'Adicionar à cena atual'; return; }
     const v = S.mode === 'video';
-    $('studio-export').textContent = v ? 'Gravar e salvar vídeo (8 s)' : 'Baixar PNG';
+    $('studio-export').textContent = v ? 'Gravar e salvar vídeo em loop' : 'Baixar PNG';
     $('studio-scene').textContent = v ? 'Gravar e adicionar à cena' : 'Adicionar à cena atual';
   }
   $('studio-export').onclick = async () => {
+    if (S.mode === 'live') return copyLiveLink();
     if (S.mode === 'video') return videoAction('studio:video-export', 'Vídeo salvo em: ');
     const r = await call('studio:export', { png: png(), name: fname() });
     if (r.ok && r.data) toast('Imagem salva em: ' + r.data, 'info');
   };
   $('studio-scene').onclick = async () => {
+    if (S.mode === 'live') return liveToScene();
     if (S.mode === 'video') return videoAction('studio:video-to-scene', 'Vídeo adicionado à cena atual. Ele já aparece no OBS.');
     // janela da webcam (em % da tela): a cena ganha uma camada Câmera no mesmo lugar
     const t = TPL[S.tpl], fl = cur().flags || {};
@@ -408,13 +412,117 @@
     const r = await call('studio:to-scene', { png: png(), name: t.name, cam });
     if (r.ok) toast(r.data && r.data.camera ? 'Tela e câmera adicionadas à cena atual. A webcam do OBS já entra na janela da tela.' : 'Imagem adicionada à cena atual. Ela já aparece no OBS.', 'info');
   };
+  // ---------- Overlay ao vivo: últimos eventos nos temas do Estúdio ----------
+  const LE = () => window.GMLastEvents;
+  const liveTheme = () => { const L = S.live || {}; if (L.theme && LE().allThemes()[L.theme]) return L.theme; const m = cur().motif; return LE().SCENES[m] ? m : cur().theme; };   // tema próprio do overlay ao vivo (pode ser uma cena)
+  const liveOpts = () => {
+    const L = S.live || (S.live = {}), p = cur();
+    const types = Array.isArray(L.types) && L.types.length ? L.types : LE().ORDER.slice();
+    return { theme: liveTheme(), accent: p.accent, font: p.font, types, mode: L.mode || 'rotate', interval: L.interval || 8,
+      showLabel: L.showLabel !== false, showDetail: L.showDetail !== false, showIcon: L.showIcon !== false, iconStyle: L.iconStyle === 'flat' ? 'flat' : 'anim' };
+  };
+  const sample = () => Object.fromEntries(Object.entries(LE().SAMPLE).map(([k, v], i) => [k, { ...v, at: i + 1 }]));
+  function buildLive(sec) {
+    const L = S.live || (S.live = {}), p = cur();
+    const s1 = sec('1. Escolha o tema');
+    const grid = el('div', 'studio-themes');
+    for (const [id, T] of Object.entries(LE().allThemes())) {   // os temas do Estúdio e as cenas realistas
+      const b = el('button', 'studio-theme' + (id === liveTheme() ? ' on' : '')); b.type = 'button'; b.title = T.name;
+      const box = el('div', 'lev-thumb');
+      b.append(box, el('span', '', T.name));
+      const w = LE().mount(box, { static: true });
+      w.style({ ...liveOpts(), theme: id, accent: '', mode: 'single', types: ['follow'] }); w.set(sample());
+      b.onclick = () => { L.theme = id; p.accent = ''; persist(); build(); render(); };
+      grid.appendChild(b);
+    }
+    s1.appendChild(grid);
+    const s2 = sec('2. O que mostrar');
+    const tg = el('div', 'lev-types');
+    LE().ORDER.forEach(k => {
+      const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = liveOpts().types.includes(k);
+      c.onchange = () => { const set = new Set(liveOpts().types); c.checked ? set.add(k) : set.delete(k); L.types = LE().ORDER.filter(x => set.has(x)); if (!L.types.length) { L.types = [k]; c.checked = true; } persist(); render(); };
+      lb.append(c, document.createTextNode(' ' + LE().TYPES[k].label)); tg.appendChild(lb);
+    });
+    s2.appendChild(tg);
+    const s3 = sec('3. Como mostrar');
+    const ms = el('select');
+    [['rotate', 'Um de cada vez, trocando'], ['row', 'Lado a lado'], ['list', 'Um embaixo do outro'], ['single', 'Só o primeiro marcado']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; ms.appendChild(o); });
+    ms.value = liveOpts().mode; ms.onchange = () => { L.mode = ms.value; persist(); build(); render(); };
+    const ml = el('label', '', 'Jeito'); ml.appendChild(ms); s3.appendChild(ml);
+    if (liveOpts().mode === 'rotate') {
+      const it = el('input'); it.type = 'number'; it.min = 3; it.max = 120; it.value = liveOpts().interval;
+      it.onchange = () => { L.interval = Math.max(3, Math.min(120, Number(it.value) || 8)); persist(); render(); };
+      const il = el('label', '', 'Trocar a cada (segundos)'); il.appendChild(it); s3.appendChild(il);
+    }
+    [['showLabel', 'Mostrar o título (Último seguidor...)'], ['showDetail', 'Mostrar o detalhe (meses, bits, valor)'], ['showIcon', 'Mostrar o ícone']].forEach(([k, label]) => {
+      const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = L[k] !== false;
+      c.onchange = () => { L[k] = c.checked; persist(); render(); };
+      lb.append(c, document.createTextNode(' ' + label)); s3.appendChild(lb);
+    });
+    const is = el('select');
+    [['anim', 'Imagem animada de cada tipo'], ['flat', 'Ícone simples']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; is.appendChild(o); });
+    is.value = liveOpts().iconStyle; is.onchange = () => { L.iconStyle = is.value; persist(); render(); };
+    const isl = el('label', '', 'Imagem'); isl.appendChild(is); s3.appendChild(isl);
+    const s4 = sec('4. Fonte e cor');
+    const fl = el('label', '', 'Fonte'); const fsel = el('select');
+    const g = window.gmFonts ? window.gmFonts() : { system: ['Segoe UI'], custom: [] };
+    const o0 = el('option', '', 'Fonte do tema'); o0.value = ''; fsel.appendChild(o0);
+    [...g.system, ...g.custom].forEach(f => { const o = el('option', '', f); o.value = f; fsel.appendChild(o); });
+    fsel.value = p.font || ''; fsel.onchange = () => { p.font = fsel.value; persist(); render(); };
+    fl.appendChild(fsel); s4.appendChild(fl);
+    const cl = el('label', '', 'Cor de destaque'); const ci = el('input'); ci.type = 'color'; ci.value = p.accent || (LE().allThemes()[liveTheme()] || {}).accent || '#22d3ee';
+    ci.oninput = () => { p.accent = ci.value; persist(); render(); };
+    cl.appendChild(ci); s4.appendChild(cl);
+    const rc = el('button', '', 'Usar a cor do tema'); rc.type = 'button'; rc.onclick = () => { p.accent = ''; persist(); build(); render(); };
+    s4.appendChild(rc);
+  }
+  let liveW = null, liveKey = '';
+  function renderLive() {
+    const host = $('studio-live'), o = liveOpts();
+    const n = o.mode === 'list' || o.mode === 'row' ? o.types.length : 1;
+    const k = JSON.stringify(o);
+    if (!liveW || !host.contains(liveW.el)) {
+      host.replaceChildren();
+      const stage = el('div', 'lev-stage'), slot = el('div', 'lev-slot');
+      const tb = el('button', 'lev-test', 'Ver a animação'); tb.type = 'button'; tb.onclick = () => liveW && liveW.test();
+      stage.appendChild(slot); host.append(stage, tb);
+      liveW = LE().mount(slot); liveKey = '';
+    }
+    const slot = liveW.el.parentElement;
+    slot.style.height = (o.mode === 'list' ? Math.min(88, 16 * n + 2 * (n - 1)) : 16) + '%';
+    slot.style.width = (o.mode === 'row' ? Math.min(92, 24 * n) : 52) + '%';
+    if (k !== liveKey) { liveKey = k; liveW.style(o); liveW.set(sample()); }
+  }
+  async function copyLiveLink() {
+    const o = liveOpts();
+    const r = await call('overlay:info');
+    if (!r.ok) return;
+    const q = new URLSearchParams({ tema: o.theme, tipos: o.types.join(','), modo: o.mode, tempo: String(o.interval) });
+    if (o.accent) q.set('cor', o.accent.replace('#', ''));
+    if (o.font) q.set('fonte', o.font);
+    if (!o.showLabel) q.set('rotulo', '0'); if (!o.showDetail) q.set('detalhe', '0'); if (!o.showIcon) q.set('icone', '0'); else if (o.iconStyle === 'flat') q.set('icone', 'simples');
+    const url = r.data.lastUrl + '?' + q.toString();
+    const n = o.mode === 'list' || o.mode === 'row' ? o.types.length : 1;
+    const [w, h] = o.mode === 'row' ? [300 * n, 100] : [500, o.mode === 'list' ? 100 * n : 100];
+    try { await navigator.clipboard.writeText(url); toast(`Link copiado! No OBS: Fonte > Navegador, cole o link, largura ${w} e altura ${h}.`, 'info'); }
+    catch { toast('Não consegui copiar. Link: ' + url, 'warn'); }
+  }
+  async function liveToScene() {
+    const o = liveOpts();
+    const ed = window.gmScenesEditor;
+    const n = o.mode === 'list' || o.mode === 'row' ? o.types.length : 1;
+    const props = { ...o, h: o.mode === 'list' ? Math.min(90, 9 * n) : 9, w: o.mode === 'row' ? Math.min(96, 16 * n) : 26 };
+    if (ed && ed.isOpen()) { ed.addLast(props); dlg.close(); toast('Últimos eventos adicionado à cena.', 'ok'); return; }
+    const r = await call('lastev:to-scene', props);
+    if (r.ok) toast('Últimos eventos adicionado à cena atual. Ele já aparece no OBS; para mover e redimensionar, abra o Editor de cenas.', 'info');
+  }
   $('studio-close').onclick = () => dlg.close();
   $('open-studio').onclick = async () => {
     const r = await api.invoke('cfg:get');
     const saved = r.ok && r.data && r.data.studio;
     if (saved && typeof saved === 'object') {
       const old = (saved.per && saved.per[saved.tpl]) || {};   // versões antigas guardavam tema por tela
-      S = { mode: saved.mode === 'video' ? 'video' : 'img', tpl: TPL[saved.tpl] ? saved.tpl : 'iniciando', common: { ...S.common, ...(saved.common || {}) }, per: saved.per || {},
+      S = { mode: ['video', 'live'].includes(saved.mode) ? saved.mode : 'img', live: saved.live || {}, tpl: TPL[saved.tpl] ? saved.tpl : 'iniciando', common: { ...S.common, ...(saved.common || {}) }, per: saved.per || {},
         st: { theme: 'neon', motif: 'relevo', font: '', accent: '', ...(saved.st || { theme: old.theme, motif: old.motif, font: old.font, accent: old.accent }) } };
     }
     if (!$('studio-help').firstChild) { const b = el('button', 'help-btn', '? Como usar'); b.type = 'button'; b.dataset.help = 'studio'; $('studio-help').appendChild(b); buildHelp(b); }

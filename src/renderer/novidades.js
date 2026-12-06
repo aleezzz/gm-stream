@@ -1,6 +1,28 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.63', title: 'Últimos eventos com as cenas realistas', items: [
+      'Os últimos eventos (seguidor, sub, bits...) ganharam 5 temas novos que combinam com as cenas do Estúdio: Cena: Dragão, Gato, Cachorro, Ceifador e Lobo.',
+      'Cada um tem a foto da cena no fundo do card com um zoom lento, um efeito próprio (brasas, estrelas, luz do sol, neblina, neve) e um jeito próprio do nome entrar.',
+      'No Estúdio > Overlay ao vivo, se você escolheu um cenário realista no Vídeo em loop, o overlay já começa no tema da mesma cena. Também dá para escolher nas opções da camada, no Editor de cenas.'
+    ] },
+    { v: '0.62', title: 'Cenários realistas no Estúdio', items: [
+      'Estúdio de telas > Vídeo em loop: Dragão, Gato, Cachorro e Ceifador agora são cenas realistas que se mexem de verdade. O dragão vira para a tela e solta fogo, o gato anda no telhado e olha para você, o cachorro se vira abanando o rabo e o ceifador vem para frente e crava a foice no chão.',
+      'Cenário novo: Lobo uivando para a lua, com neve caindo.',
+      'O vídeo gravado tem o tamanho exato do loop, então repete sem corte no OBS. Tudo já vem no instalador.'
+    ] },
+    { v: '0.61', title: 'Últimos eventos por tipo, nas Cenas', items: [
+      'Editor de cenas > Adicionar > "Últimos eventos": agora cada tipo é uma camada própria (Último seguidor, Último sub, Último presente, Últimos bits, Última raid, Última doação) para pôr onde quiser na tela.',
+      'Cada tipo tem a sua imagem animada (coração, estrela, presente, diamante, foguete, moedas). Dá para trocar por ícone simples nas opções da camada.',
+      'Novo jeito "Lado a lado": todos um ao lado do outro. Marque só os que quer mostrar e a caixa cresce ou diminui sozinha.'
+    ] },
+    { v: '0.60', title: 'Últimos eventos e visual novo das imagens', items: [
+      'Overlay novo: último seguidor, sub, presente, bits, raid e doação, nos 7 temas do Estúdio de telas. O nome entra letra por letra do jeito de cada tema (neon acende piscando, retrô digita, sakura cai como pétala...) e o tamanho se ajusta sozinho para caber na caixa.',
+      'Onde: Estúdio de telas > Overlay ao vivo, ou Editor de cenas > + Últimos eventos. Dá para mostrar um de cada vez trocando, todos em lista ou só um. Tem link próprio para o OBS também.',
+      'Os nomes ficam guardados mesmo fechando o GM. Os testes não ficam.',
+      'Imagens prontas dos alertas redesenhadas: coração, estrela, coroa, presente, diamante, foguete, moedas, confete, raio, fogos e troféu agora têm volume, brilho e um reflexo passando.',
+      'Cenários animados do Estúdio com mais detalhe: escamas com relevo e sobrancelha no Dragão, lua com crateras e cidade em camadas no Gato, cachorro redesenhado com morros, capim, pássaros e raios de sol, manto com dobras e neblina no Ceifador.'
+    ] },
     { v: '0.59.1', title: 'Card da música some na pausa', items: [
       'Quando você pausa a música, o card some do OBS e volta sozinho quando você retoma.'
     ] },
