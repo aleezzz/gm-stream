@@ -33,7 +33,7 @@
 
     function render() {
       const on = !!np.title || o.preview;
-      root.classList.toggle('gsc-hide', !on && o.hideIdle !== false);
+      root.classList.toggle('gsc-hide', (!on || (np.paused && !o.preview)) && o.hideIdle !== false);   // some sem música e também na pausa
       root.classList.toggle('gsc-idle', !on);
       const t = on ? (np.title || 'Nome da música') : 'Nada tocando';
       if (t !== lastTitle) {
