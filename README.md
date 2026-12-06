@@ -263,6 +263,9 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.65.2:** câmera: move todas as cópias da fonte na cena do OBS, confere se o OBS aceitou, avisa sobre grupo/cadeado e mostra o último resultado na camada Câmera.
+- **0.65.1:** trocar de cena no OBS troca a cena do GM ligada (mesmo nome ou a escolhida no editor), e a câmera vai para o lugar certo.
+- **0.65.0:** controle pelo celular na rede de casa (QR code, vira app na tela inicial): cenas, camadas, ações na tela, música, chat, alertas e OBS.
 - **0.64.0:** ações na tela: o público mostra camadas, troca de cena por um tempo ou solta imagem e som pelo chat (!comando) ou por resgate de pontos do canal.
 - **0.63.0:** temas das cenas realistas (Dragão, Gato, Cachorro, Ceifador, Lobo) nos últimos eventos, com a foto da cena no fundo do card.
 - **0.62.0:** cenários realistas no Estúdio (Dragão, Gato, Cachorro e Ceifador em vídeo com ação, Lobo novo com neve), feitos com IA e já no instalador.
@@ -546,3 +549,7 @@ No Estúdio de telas, formato **Vídeo em loop**, os cenários Dragão, Gato, Ca
 ## 69. Ações na tela (novo)
 
 Bot do GM > **Ações na tela**. Cada ação tem um comando no chat (ex.: `!qrcode`) e/ou uma recompensa de pontos do canal, e faz uma coisa por um tempo: mostrar uma camada das Cenas (escondida no editor), trocar para uma cena e voltar, ou mostrar imagem/som/texto como alerta. Tem permissão (todos, inscritos, VIPs, mods, só o streamer), espera geral e por pessoa (mods e o streamer não esperam) e resposta no chat (`{user}`, `{tempo}`). Fica em `triggers` na configuração (`src/triggers.js`, tela em `src/renderer/triggers-ui.js`). Resgate com erro devolve os pontos; recompensa criada fora do GM vai para a fila de resgates.
+
+## 70. Controle pelo celular (novo)
+
+Adicionais > **Controle pelo celular**. Liga um servidor só para o celular (`src/remote.js`, porta 7790 por padrão, em todas as interfaces da rede) separado do servidor do OBS. A página (`src/remote/controle.html`, com manifest e service worker para instalar como app) abre pelo QR code, que leva a senha (`#k=...`, guardada no celular). Toda chamada da API pede a senha; 10 erros bloqueiam o aparelho por 10 minutos. Só ações da lista `REMOTE_ACTIONS` do `main.js` (mais `acao` para as Ações na tela e `musica-remover`). "Trocar a senha" desconecta os celulares. No Windows, na primeira vez, é preciso permitir o GM no firewall (redes privadas).

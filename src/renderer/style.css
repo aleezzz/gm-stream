@@ -839,3 +839,8 @@ header .pills { gap: 6px; }
 .trg-cmd input { width: 150px; }
 .trg-file { display: flex; align-items: center; gap: 6px; font-size: .85em; }
 .trg-tip { font-size: .8em; margin: 0; }
+
+/* Controle pelo celular */
+.remote-qr { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin: 10px 0; }
+.remote-qr canvas { border-radius: 10px; background: #fff; image-rendering: pixelated; }
+.remote-qr .stack { flex: 1; min-width: 220px; }

@@ -18,6 +18,7 @@ const yt = require('./ytplayer');
 const commands = require('./commands');
 const bot = require('./bot');
 const triggers = require('./triggers');
+const remote = require('./remote');
 const obs = require('./obs');
 const crypto = require('crypto');
 const playlists = require('./playlists');
@@ -61,11 +62,18 @@ function chatForOverlay(m) {
   } else words(m.text);
   return { type: 'chat', id: m.id, user: m.user, login: m.login, userId: m.userId, color: m.color, platform: m.platform || 'twitch', text: m.text, parts: parts.slice(0, 200) };
 }
+const remoteRecent = [];   // últimas mensagens do chat, para o celular abrir já com o chat preenchido
+function remoteChat(d) {
+  if (!d || !d.text) return;
+  const m = { user: String(d.user || '').slice(0, 40), color: /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : '', platform: d.platform || 'twitch', text: String(d.text).slice(0, 500), at: Date.now() };
+  remoteRecent.push(m); if (remoteRecent.length > 60) remoteRecent.shift();
+  remote.push('chat', { m });
+}
 const send = (ch, d) => {
   if (ch === 'event') summary.event(d); else if (ch === 'chat') summary.chat(d);   // o Resumo da live conta tudo o que passa por aqui
   if (ch === 'event') { try { gmAlerts.onEvent(d); } catch (e) { console.error('[Alertas]', e.message); } }   // alertas do próprio GM
   if (ch === 'event') { try { lastEv.onEvent(d); } catch (e) { console.error('[Últimos eventos]', e.message); } }   // overlay de últimos eventos
-  if (ch === 'chat') { try { overlay.broadcast(chatForOverlay(d)); } catch {} }
+  if (ch === 'chat') { try { overlay.broadcast(chatForOverlay(d)); } catch {} remoteChat(d); }
   else if (ch === 'chat-delete') overlay.broadcast({ type: 'chat-delete', messageId: d && d.messageId, userId: d && d.userId });
   else if (ch === 'chat-clear') overlay.broadcast({ type: 'chat-clear' });
   if (!win || win.isDestroyed()) return;
@@ -429,7 +437,7 @@ handle('rewards:test', rw => {
 });
 // ---- Backup (para formatar o PC ou usar em outro computador) ----
 // Logins da Twitch e do Spotify ficam de fora de propósito: são presos ao computador e se refazem com um clique.
-const BACKUP_KEYS = ['gmAlerts', 'triggers', 'voice', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'deckToken', 'obsEnabled', 'obsHost', 'obsPort', 'obsPassword', 'bot', 'discordWebhook', 'alertWidgets', 'hotkeys', 'studio', 'about', 'playlists', 'srPlaylist', 'chatEmotes', 'viewersShow', 'ytClientId', 'ytClientSecret', 'ytPresets', 'ytLast', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes',
+const BACKUP_KEYS = ['gmAlerts', 'triggers', 'remotePort', 'voice', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'deckToken', 'obsEnabled', 'obsHost', 'obsPort', 'obsPassword', 'bot', 'discordWebhook', 'alertWidgets', 'hotkeys', 'studio', 'about', 'playlists', 'srPlaylist', 'chatEmotes', 'viewersShow', 'ytClientId', 'ytClientSecret', 'ytPresets', 'ytLast', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes',
   'camFx', 'summaryAutoOpen', 'summaryDiscord', 'channelPresets', 'srFastMode', 'srChatEnabled', 'srRewardId', 'srRewardCost', 'volume', 'blacklist', 'rewards', 'overlayPort', 'ui', 'scenes', 'globalLayers', 'activeScene'];
 handle('backup:export', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Escolha onde salvar o backup', properties: ['openDirectory', 'createDirectory'] });
@@ -643,7 +651,19 @@ function camSync() {
   obscam.sync(obs, active, all, msg => notify(msg), c.camFx || {});
 }
 obs.on('ready', camSync);
-obs.on('program', camSync);
+// Cena trocada no OBS: se ela estiver ligada a uma cena do GM (pelo nome, ou escolhida no Editor de cenas),
+// o GM troca junto. Assim a câmera e as camadas seguem a cena do OBS (ex.: câmera grande na conversa, pequena no jogo).
+const normName = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function gmSceneForObs(name) {
+  const scenes = cfg.get().scenes || [], n = normName(name);
+  if (!n) return null;
+  return scenes.find(s => s.obsScene && s.obsScene !== '-' && normName(s.obsScene) === n) || scenes.find(s => !s.obsScene && normName(s.name) === n) || null;
+}
+obs.on('program', name => {
+  const hit = gmSceneForObs(name), c = cfg.get();
+  if (hit && hit.id !== c.activeScene) { cfg.set({ activeScene: hit.id }); pushScene(); return; }
+  camSync();
+});
 let lastPushed = null, camTimer = null;
 function pushScene() {
   const msg = sceneMessage();
@@ -667,6 +687,7 @@ function saveScenes(st) {
   st = st || {};
   const scenes = (Array.isArray(st.scenes) ? st.scenes : []).slice(0, 30).map(s => ({
     id: cleanId(s && s.id), name: String((s && s.name) || 'Cena').slice(0, 60),
+    obsScene: String((s && s.obsScene) || '').slice(0, 100),   // '' = cena do OBS com o mesmo nome; '-' = não ligar
     transition: s && s.transition ? transitions.norm(s.transition) : null,   // null = usa a transição geral
     layers: (Array.isArray(s && s.layers) ? s.layers : []).slice(0, 60).map(cleanLayer)
   }));
@@ -910,6 +931,52 @@ handle('triggers:set', t => {
 });
 handle('triggers:test', id => triggers.test(String(id)));
 handle('triggers:rewards', async () => { if (!twitch.user) throw new Error('Conecte a Twitch primeiro.'); return twitch.listRewards(); });
+// ---- Controle pelo celular (rede de casa) ----
+const REMOTE_ACTIONS = new Set(['cena', 'cena-proxima', 'camada', 'chat-limpar', 'chat-subs', 'chat-emote', 'chat-lento', 'chat-seguidores', 'chat-shield', 'chat-mensagem',
+  'alerta-pular', 'alerta-pausar', 'alerta-limpar', 'comercial', 'marcador', 'clipe', 'musica-pular', 'musica-anterior', 'musica-alternar', 'musica-volume', 'musica-limpar',
+  'playlist-alternar', 'obs-cena', 'obs-live', 'obs-gravar', 'obs-pausar-gravacao', 'obs-mutar', 'obs-replay']);
+function remoteState() {
+  const c = cfg.get(), active = (c.scenes || []).find(s => s.id === c.activeScene);
+  const lay = (l, g) => ({ id: l.id, name: l.name || l.type, visible: l.visible !== false, g });
+  const sr = songs.state(), cur = sr.current, o = obs.state || {};
+  return {
+    scenes: (c.scenes || []).map(s => ({ id: s.id, name: s.name })), active: c.activeScene || '',
+    layers: [...(active ? active.layers : []).filter(l => l.type !== 'camera').map(l => lay(l, false)), ...(c.globalLayers || []).filter(l => l.type !== 'camera').map(l => lay(l, true))],
+    actions: triggers.conf().list.filter(t => t.enabled).map(t => ({ id: t.id, name: t.name, cmd: t.cmd })),
+    music: { title: cur ? cur.title : '', user: cur ? cur.user : '', fromPlaylist: !!(cur && cur.fromPlaylist), duration: cur ? cur.durationSec || 0 : 0, position: sr.position || 0,
+      paused: !!sr.paused, volume: sr.volume == null ? 60 : sr.volume, queue: sr.queue.slice(0, 20).map(i => ({ uid: i.uid, title: i.title, user: i.user })), playlist: sr.playlist },
+    alerts: gmAlerts.state(),
+    obs: { connected: !!o.connected, streaming: !!o.streaming, recording: !!o.recording, paused: !!o.paused, scene: o.scene || '', scenes: o.scenes || [], audio: (o.audio || []).map(a => ({ key: a.key, label: a.label, muted: !!a.muted })) },
+    live: lastLive ? { live: !!lastLive.live, startedAt: lastLive.startedAt || '', title: lastLive.title || '' } : { live: false },
+    viewers: viewers.snapshot().total, twitch: !!twitch.user, prefix: c.srPrefix || '!'
+  };
+}
+async function remoteRun(action, p) {
+  if (action === 'acao') { triggers.test(String(p.id || ''), 'Celular'); return 'Ação na tela!'; }
+  if (action === 'musica-remover') { songs.remove(String(p.uid || '')); return 'Música removida.'; }
+  if (!REMOTE_ACTIONS.has(action) || !DECK[action]) throw new Error('Ação não liberada no controle.');
+  const msg = await DECK[action](p || {});
+  return typeof msg === 'string' ? msg : 'Feito.';
+}
+const remoteToken = () => { if (!cfg.get().remoteToken) cfg.set({ remoteToken: crypto.randomBytes(18).toString('base64url') }); return cfg.get().remoteToken; };
+const remotePort = () => { const p = Number(cfg.get().remotePort); return Number.isInteger(p) && p >= 1024 && p <= 65535 ? p : 7790; };
+function remoteApply() {
+  if (!cfg.get().remoteEnabled) { remote.stop(); return; }
+  remote.start({ port: remotePort(), token: remoteToken, state: remoteState, run: remoteRun, recentChat: () => remoteRecent, onError: m => notify(m) });
+}
+function remoteView() {
+  const ips = remote.lanAddresses(), t = remoteToken(), port = remotePort();
+  return { enabled: !!cfg.get().remoteEnabled, running: remote.running(), port, phones: remote.clients(),
+    addresses: ips.map(a => ({ address: a.address, name: a.name, url: `http://${a.address}:${port}/#k=${t}` })) };
+}
+handle('remote:get', () => remoteView());
+handle('remote:set', o => {
+  const patch = {};
+  if (o && 'enabled' in o) patch.remoteEnabled = !!o.enabled;
+  if (o && 'port' in o) { const p = Number(o.port); if (!(Number.isInteger(p) && p >= 1024 && p <= 65535)) throw new Error('Porta inválida (use de 1024 a 65535).'); patch.remotePort = p; }
+  cfg.set(patch); remoteApply(); return remoteView();
+});
+handle('remote:new-token', () => { cfg.set({ remoteToken: crypto.randomBytes(18).toString('base64url') }); remoteApply(); return remoteView(); });
 bot.init({
   songs,
   run: async (action, params) => { const fn = DECK[action]; if (!fn) throw new Error('Ação desconhecida: ' + action); return fn(params || {}); }
@@ -1030,6 +1097,8 @@ handle('fx:calibrate', async name => {
   }
 });
 handle('obs:video-inputs', () => obscam.listInputs(obs));
+handle('obs:cam-status', () => ({ obs: !!(obs.state && obs.state.connected), last: obscam.status() }));
+handle('obs:cam-sync', () => new Promise(res => { camSync(); setTimeout(() => res({ obs: !!(obs.state && obs.state.connected), last: obscam.status() }), 1200); }));
 handle('obs:cam-create', what => obscam.create(obs, ['camera', 'screen', 'window', 'game'].includes(what) ? what : 'camera'));
 handle('obs:cam-devices', name => obscam.devices(obs, String(name || '')));
 handle('obs:cam-device', (name, value) => obscam.setDevice(obs, String(name || ''), value).then(() => camSync()));
@@ -1212,9 +1281,10 @@ handle('studio:video-to-scene', o => {
 
 // ---- Clipes da live ----
 let clipBusy = false, lastClip = 0;
+let lastLive = null;
 async function pollLive() {
   if (!twitch.user) return;
-  try { const info = await twitch.isLive(); send('live', info); bot.onLive(info); summary.onLive(info); viewers.set('twitch', info.live ? info.viewers : null); } catch {}
+  try { const info = await twitch.isLive(); lastLive = info; send('live', info); bot.onLive(info); summary.onLive(info); viewers.set('twitch', info.live ? info.viewers : null); } catch {}
 }
 const viewers = require('./viewers');
 viewers.on('change', s => { send('viewers', s); summary.viewers(s); });
@@ -1535,6 +1605,7 @@ app.whenReady().then(() => {
   yt.player.setFast(!!cfg.get().srFastMode);
   setTimeout(pollViewers, 15000); setInterval(pollViewers, 60000);
   obs.start();
+  remoteApply();
   overlay.start(m => notify(m), listFonts, r => (r && r.info ? send('event', withTime({ kind: 'music', user: 'OBS', text: String(r.what || '').slice(0, 120), message: r.name || '' })) : notify('OBS' + (r && r.name ? ` (${String(r.name).slice(0, 60)})` : '') + ': ' + String((r && r.what) || 'erro') + (r && r.url ? ' (' + String(r.url).slice(0, 120) + ')' : ''))));
   if (!(cfg.get().scenes || []).length) saveScenes({ scenes: [{ id: newId(), name: 'Cena 1', layers: [] }], globalLayers: [], active: '' });
   else pushScene();

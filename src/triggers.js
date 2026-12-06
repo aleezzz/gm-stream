@@ -102,10 +102,10 @@ class Triggers extends EventEmitter {
       this.ctx.log({ kind: 'reward', user, text: `ativou ${t.name}`, message: t.cmd ? '!' + t.cmd : (t.rewardTitle || '') });
     }
   }
-  test(id) {
+  test(id, who) {
     const t = this.conf().list.find(x => x.id === id);
     if (!t) throw new Error('Ação não encontrada.');
-    this.fire(t, 'Teste', 'texto de exemplo', true);
+    this.fire(t, who || 'Teste', who ? '' : 'texto de exemplo', true);
   }
 
   // Comando no chat. Devolve true se era uma ação (para ninguém mais tratar).

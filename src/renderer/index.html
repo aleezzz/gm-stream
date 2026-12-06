@@ -22,11 +22,12 @@
     </div>
     <button type="button" id="open-clips" class="nav" title="Clipes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="label">Clipes</span></button>
     <div class="nav-group" id="grp-extras">
-      <button type="button" id="nav-extras" class="nav nav-head" title="Adicionais: comandos de voz, Stream Deck e Bot do GM" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg><span class="label">Adicionais</span><span class="label chev" aria-hidden="true">›</span></button>
+      <button type="button" id="nav-extras" class="nav nav-head" title="Adicionais: comandos de voz, Stream Deck, Bot do GM e controle pelo celular" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg><span class="label">Adicionais</span><span class="label chev" aria-hidden="true">›</span></button>
       <div class="nav-sub" hidden>
       <button type="button" id="open-voice" class="nav" title="Comandos de voz"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg><span class="label">Comandos de voz</span></button>
       <button type="button" id="open-deck" class="nav" title="Stream Deck"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="label">Stream Deck</span></button>
       <button type="button" id="open-bot" class="nav" title="Bot do GM"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M9 17.5h6M2 13v3M22 13v3"/></svg><span class="label">Bot do GM</span></button>
+      <button type="button" id="open-remote" class="nav" title="Controle pelo celular"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span class="label">Controle pelo celular</span></button>
       </div>
     </div>
     <div class="nav-group" id="grp-badges">
@@ -497,6 +498,12 @@
       <div id="alerts-list" class="stack"></div>
     </div>
   </dialog>
+  <dialog id="remote-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Controle pelo celular</h2><button type="button" id="remote-close">Fechar</button></div>
+      <div id="remote-body" class="stack"></div>
+    </div>
+  </dialog>
   <dialog id="bot-dlg">
     <div class="stack">
       <div class="sc-head"><h2>Bot do GM</h2><span id="bot-state" class="muted"></span><button type="button" id="bot-close">Fechar</button></div>
@@ -761,6 +768,11 @@
             <select id="sc-trans"></select>
             <button type="button" id="sc-trans-edit">✨ Transições...</button>
           </fieldset>
+          <fieldset class="sc-trans" id="sc-obs-box">
+            <legend>Cena do OBS ligada</legend>
+            <select id="sc-obs"></select>
+            <p class="muted small">Quando você trocar para essa cena no OBS, o GM troca junto (câmera e camadas no lugar certo).</p>
+          </fieldset>
         </div>
         <div class="sc-center">
           <div id="sc-help"></div>
@@ -811,6 +823,7 @@
   <script src="preview.js"></script>
   <script src="playlists-ui.js"></script>
   <script src="plpanel.js"></script>
+  <script src="remote-ui.js"></script>
   <script src="triggers-ui.js"></script>
   <script src="bot-ui.js"></script>
   <script src="alerts-ui.js"></script>
