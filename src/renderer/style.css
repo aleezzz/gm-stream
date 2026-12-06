@@ -812,3 +812,12 @@ header .pills { flex-wrap: wrap; height: 28px; overflow: hidden; }
 header .pill { padding: 0 9px; gap: 6px; font-size: 12px; }
 header .pills { gap: 6px; }
 @media (max-width: 1520px) { header .by { display: none; } }
+
+/* Estúdio > Overlay ao vivo (últimos eventos) */
+.studio-live { position: relative; overflow: hidden; }
+.studio-live[hidden] { display: none; }
+.lev-stage { position: absolute; inset: 0; }
+.lev-slot { position: absolute; left: 4%; top: 6%; width: 52%; height: 16%; }
+.lev-test { position: absolute; right: 12px; bottom: 12px; }
+.studio-theme .lev-thumb { position: relative; width: 100%; aspect-ratio: 192 / 54; margin: 18px 0; pointer-events: none; }
+.lev-types { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }

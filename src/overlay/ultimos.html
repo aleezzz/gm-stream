@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>GM Stream - Últimos eventos</title>
+<style>html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; } #c { position: absolute; inset: 0; }</style>
+</head>
+<body>
+<div id="c"></div>
+<script src="/stthemes.js"></script>
+<script src="/lastev.js"></script>
+<script>
+(() => {
+  // Últimos eventos numa fonte Navegador própria no OBS. O tamanho segue o da fonte.
+  // Parâmetros: tema (neon, esports, sunset, ocean, sakura, retro, claro), tipos (follow,sub,gift,bits,raid,donation),
+  // modo (rotate, list, single), tempo (segundos), cor, fonte, rotulo=0, detalhe=0, icone=0.
+  const VERSION = '__VERSION__';
+  const P = new URLSearchParams(location.search);
+  const w = window.GMLastEvents.mount(document.getElementById('c'));
+  w.style({ theme: P.get('tema') || 'neon', types: (P.get('tipos') || '').split(',').filter(Boolean), mode: P.get('modo') || 'rotate',
+    interval: Number(P.get('tempo')) || 8, accent: P.get('cor') ? '#' + P.get('cor').replace('#', '') : '', font: P.get('fonte') || '',
+    showLabel: P.get('rotulo') !== '0', showDetail: P.get('detalhe') !== '0', showIcon: P.get('icone') !== '0' });
+  function connect() {
+    const es = new EventSource('/events');
+    es.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === 'hello') { if (!VERSION.startsWith('__') && m.version !== VERSION) location.reload(); }
+      else if (m.type === 'lastev') w.set(m.data || {});
+      else if (m.type === 'lastev-test') w.test(m.kind);
+    };
+    es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+  }
+  connect();
+})();
+</script></body></html>

@@ -26,6 +26,8 @@
 <script src="/chatbox.js"></script>
 <script src="/transitions.js"></script>
 <script src="/songcard.js"></script>
+<script src="/stthemes.js"></script>
+<script src="/lastev.js"></script>
 <script src="/frames.js"></script>
 <script src="/alertbox.js"></script>
 <script>
@@ -49,6 +51,7 @@
 
   // ---- Cena: camadas (links, imagens, textos, música tocando) ----
   const layers = new Map();   // id -> { el, type, sig, txt, layer, timer }
+  let lastData = {};   // últimos eventos (seguidor, sub...)
   let np = { title: '', user: '', duration: 0, pos: 0, paused: false, next: null, at: 0 };
 
   function build(l, sig) {
@@ -69,6 +72,8 @@
       }
     } else if (l.type === 'chat') {
       if (window.GMChat) rec.chat = window.GMChat.mount(box, l.style);
+    } else if (l.type === 'lastev') {
+      if (window.GMLastEvents) { rec.last = window.GMLastEvents.mount(box); rec.lastKey = ''; }
     } else if (l.type === 'songcard') {
       if (window.GMSongCard) { rec.card = window.GMSongCard.mount(box); rec.card.set(np); }
     } else if (l.type === 'video') {
@@ -110,6 +115,10 @@
       const k = JSON.stringify(l.style || {});
       if (rec.styleKey !== k) { rec.styleKey = k; rec.chat.setStyle(l.style); }
     }
+    if (rec.last) {
+      const k = JSON.stringify([l.theme, l.accent, l.font, l.types, l.mode, l.interval, l.showLabel, l.showDetail, l.showIcon]);
+      if (rec.lastKey !== k) { rec.lastKey = k; rec.last.style({ theme: l.theme, accent: l.accent, font: l.font, types: l.types, mode: l.mode, interval: l.interval, showLabel: l.showLabel, showDetail: l.showDetail, showIcon: l.showIcon }); rec.last.set(lastData); }
+    }
     if (rec.card) rec.card.style({ color: l.color, bg: l.bg, accent: l.accent, font: l.font, showBy: l.showBy, showBar: l.showBar, showNext: l.showNext, showCover: l.showCover, hideIdle: l.hideIdle });
     if (rec.txt) {
       rec.layer = l;
@@ -122,7 +131,7 @@
       renderText(rec);
     }
   }
-  function drop(id, rec) { clearInterval(rec.timer); rec.el.remove(); layers.delete(id); }
+  function drop(id, rec) { clearInterval(rec.timer); if (rec.last) rec.last.destroy(); if (rec.card && rec.card.destroy) rec.card.destroy(); rec.el.remove(); layers.delete(id); }
   // Cada cena fica numa "stage" própria (camada inteira 1920x1080); as camadas de "Todas as cenas" ficam numa stage fixa
   // por cima. Na troca de cena, a stage antiga e a nova são animadas pela transição (transitions.js).
   const alertEl = document.getElementById('alert');
@@ -223,6 +232,8 @@
     else if (m.type === 'alert') { aq.push(m); loop(); }
     else if (m.type === 'gmalert') { if (gma && m.target !== 'alertas') gma.play(m); }
     else if (m.type === 'gmalert-skip') { if (gma) gma.skip(m.id); }
+    else if (m.type === 'lastev') { lastData = m.data || {}; layers.forEach(rec => { if (rec.last) rec.last.set(lastData); }); }
+    else if (m.type === 'lastev-test') layers.forEach(rec => { if (rec.last) rec.last.test(m.kind); });
     else if (m.type === 'chat') layers.forEach(rec => { if (rec.chat) rec.chat.add(m); });
     else if (m.type === 'chat-delete') layers.forEach(rec => { if (rec.chat) rec.chat.remove(m); });
     else if (m.type === 'chat-clear') layers.forEach(rec => { if (rec.chat) rec.chat.clear(); });
