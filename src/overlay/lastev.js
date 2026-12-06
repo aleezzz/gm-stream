@@ -5,17 +5,19 @@
 (function () {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  try { css.href = new URL('lastev.css', document.currentScript.src).href; } catch { css.href = '/lastev.css'; }
+  let base = '/';
+  try { base = new URL('./', document.currentScript.src).href; } catch {}
+  css.href = base + 'lastev.css';
   document.head.appendChild(css);
 
   const I = p => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const TYPES = {   // os ícones são fixos (nada vindo de fora entra no innerHTML)
-    follow: { label: 'Último seguidor', icon: I('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor" stroke="none"/>') },
-    sub: { label: 'Último sub', icon: I('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor" stroke="none"/>') },
-    gift: { label: 'Último presente', icon: I('<rect x="4" y="10" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="4" rx="1"/><path d="M12 7v13M12 7C10 3 6 4 7.5 6.5 8.5 8 12 7 12 7zm0 0c2-4 6-3 4.5-.5C15.5 8 12 7 12 7z"/>') },
-    bits: { label: 'Últimos bits', icon: I('<path d="M12 3l7 7-7 11-7-11z" fill="currentColor" stroke="none"/><path d="M5 10h14M12 3l-3 7 3 11 3-11z" stroke-width="1.3" opacity=".45"/>') },
-    raid: { label: 'Última raid', icon: I('<path d="M5 19c3-1 5-3 6-6l4-4c2-2 4-3 5-3 0 1-1 3-3 5l-4 4c-3 1-5 3-6 6"/><path d="M9 11l-4-1 3-3h4M13 15l1 4 3-3v-4"/>') },
-    donation: { label: 'Última doação', icon: I('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6.2v1.6M12 16.3v1.5"/>') }
+    follow: { img: 'coracao', label: 'Último seguidor', icon: I('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor" stroke="none"/>') },
+    sub: { img: 'estrela', label: 'Último sub', icon: I('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor" stroke="none"/>') },
+    gift: { img: 'presente', label: 'Último presente', icon: I('<rect x="4" y="10" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="4" rx="1"/><path d="M12 7v13M12 7C10 3 6 4 7.5 6.5 8.5 8 12 7 12 7zm0 0c2-4 6-3 4.5-.5C15.5 8 12 7 12 7z"/>') },
+    bits: { img: 'diamante', label: 'Últimos bits', icon: I('<path d="M12 3l7 7-7 11-7-11z" fill="currentColor" stroke="none"/><path d="M5 10h14M12 3l-3 7 3 11 3-11z" stroke-width="1.3" opacity=".45"/>') },
+    raid: { img: 'foguete', label: 'Última raid', icon: I('<path d="M5 19c3-1 5-3 6-6l4-4c2-2 4-3 5-3 0 1-1 3-3 5l-4 4c-3 1-5 3-6 6"/><path d="M9 11l-4-1 3-3h4M13 15l1 4 3-3v-4"/>') },
+    donation: { img: 'moedas', label: 'Última doação', icon: I('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6.2v1.6M12 16.3v1.5"/>') }
   };
   const ORDER = Object.keys(TYPES);
   const SAMPLE = { follow: { user: 'NovaSeguidora' }, sub: { user: 'Fulano_Gamer', detail: '7 meses' }, gift: { user: 'Generoso', detail: '5 subs' },
@@ -55,8 +57,10 @@
       return { slot, card, ico, lt, det, name, txt, type: null, key: '' };
     }
     function layout() {
-      const n = o.mode === 'list' ? types().length : 1;
+      const multi = o.mode === 'list' || o.mode === 'row';
+      const n = multi ? types().length : 1;
       root.classList.toggle('gle-list', o.mode === 'list');
+      root.classList.toggle('gle-row', o.mode === 'row');
       if (slots.length !== n) {
         root.replaceChildren(); slots = [];
         for (let i = 0; i < n; i++) { const s = makeSlot(); slots.push(s); root.appendChild(s.slot); }
@@ -80,7 +84,12 @@
       const detail = empty || o.showDetail === false ? '' : String(it.detail || '').slice(0, 30);
       const key = type + '|' + user + '|' + detail + '|' + (it && it.at);
       if (s.key === key && !animate) return;
-      if (s.type !== type) { s.ico.innerHTML = T.icon; s.type = type; }
+      const anim = o.iconStyle !== 'flat';
+      if (s.type !== type || s.anim !== anim) {   // imagem animada própria de cada tipo (as mesmas imagens prontas dos alertas) ou ícone simples
+        s.type = type; s.anim = anim; s.ico.classList.toggle('gle-img', anim);
+        if (anim) { const im = document.createElement('img'); im.alt = ''; im.src = base + 'presets/' + T.img + '.svg'; s.ico.replaceChildren(im); }
+        else s.ico.innerHTML = T.icon;
+      }
       s.key = key;
       s.lt.textContent = T.label;
       s.det.textContent = detail; s.det.hidden = !detail;
@@ -115,7 +124,7 @@
     }
     function render(changed) {
       layout();
-      if (o.mode === 'list') types().forEach((t, i) => paint(slots[i], t, changed === t));
+      if (o.mode === 'list' || o.mode === 'row') types().forEach((t, i) => paint(slots[i], t, changed === t));
       else if (o.mode === 'single') paint(slots[0], types()[0], changed === types()[0]);
       else {
         const list = rotList();

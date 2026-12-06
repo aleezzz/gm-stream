@@ -10,13 +10,13 @@
 (() => {
   // Últimos eventos numa fonte Navegador própria no OBS. O tamanho segue o da fonte.
   // Parâmetros: tema (neon, esports, sunset, ocean, sakura, retro, claro), tipos (follow,sub,gift,bits,raid,donation),
-  // modo (rotate, list, single), tempo (segundos), cor, fonte, rotulo=0, detalhe=0, icone=0.
+  // modo (rotate, list, row, single), tempo (segundos), cor, fonte, rotulo=0, detalhe=0, icone=0 (sem) ou icone=simples (ícone em vez da imagem animada).
   const VERSION = '__VERSION__';
   const P = new URLSearchParams(location.search);
   const w = window.GMLastEvents.mount(document.getElementById('c'));
   w.style({ theme: P.get('tema') || 'neon', types: (P.get('tipos') || '').split(',').filter(Boolean), mode: P.get('modo') || 'rotate',
     interval: Number(P.get('tempo')) || 8, accent: P.get('cor') ? '#' + P.get('cor').replace('#', '') : '', font: P.get('fonte') || '',
-    showLabel: P.get('rotulo') !== '0', showDetail: P.get('detalhe') !== '0', showIcon: P.get('icone') !== '0' });
+    showLabel: P.get('rotulo') !== '0', showDetail: P.get('detalhe') !== '0', showIcon: P.get('icone') !== '0', iconStyle: P.get('icone') === 'simples' ? 'flat' : 'anim' });
   function connect() {
     const es = new EventSource('/events');
     es.onmessage = e => {

@@ -20,6 +20,13 @@
 .gle-empty .gle-name { font-weight: 600; opacity: .7; }
 .gle-list .gle-card { border-radius: 14cqh; }
 
+/* lado a lado */
+.gle-row { flex-direction: row; gap: 1.2%; }
+/* imagem animada própria de cada tipo (no lugar do ícone simples) */
+.gle-slot .gle-ico.gle-img { height: 96cqh; margin: 0 -2cqh 0 -4cqh; background: none; border: 0; box-shadow: none; border-radius: 0; transform: none; overflow: visible; }
+.gle-slot .gle-ico.gle-img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1cqh 2cqh rgba(0, 0, 0, .45)); }
+.gle-t-esports .gle-in .gle-ico.gle-img { animation: gle-ico .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+
 /* troca do modo rotativo */
 .gle-card { transition: opacity .3s ease, transform .3s ease; }
 .gle-out { opacity: 0; transform: translateY(-14%); }
