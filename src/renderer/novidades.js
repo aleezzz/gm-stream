@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.65.1', title: 'Câmera certa ao trocar de cena no OBS', items: [
+      'Quando você troca de cena pelo OBS, o GM agora troca junto para a cena dele com o mesmo nome. Assim a câmera vai para o lugar certo (ex.: grande na conversa, pequena no canto no jogo).',
+      'Se os nomes forem diferentes, escolha no Editor de cenas, em "Cena do OBS ligada". Também dá para não ligar nenhuma.'
+    ] },
     { v: '0.65', title: 'Controle pelo celular', items: [
       'Adicionais > Controle pelo celular: ligue e leia o QR code com o celular (no mesmo Wi-Fi). Dá para adicionar na tela inicial e usar como um app.',
       'Pelo celular: trocar de cena, mostrar e esconder camadas, disparar as Ações na tela, controlar a música (pausar, pular, volume, fila e playlist), ver e mandar mensagens no chat, modos do chat, pular e pausar alertas, e controlar o OBS (live, gravação, microfone, replay e cenas), além de marcador, clipe e comercial.',

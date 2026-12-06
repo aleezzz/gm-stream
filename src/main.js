@@ -651,7 +651,19 @@ function camSync() {
   obscam.sync(obs, active, all, msg => notify(msg), c.camFx || {});
 }
 obs.on('ready', camSync);
-obs.on('program', camSync);
+// Cena trocada no OBS: se ela estiver ligada a uma cena do GM (pelo nome, ou escolhida no Editor de cenas),
+// o GM troca junto. Assim a câmera e as camadas seguem a cena do OBS (ex.: câmera grande na conversa, pequena no jogo).
+const normName = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function gmSceneForObs(name) {
+  const scenes = cfg.get().scenes || [], n = normName(name);
+  if (!n) return null;
+  return scenes.find(s => s.obsScene && s.obsScene !== '-' && normName(s.obsScene) === n) || scenes.find(s => !s.obsScene && normName(s.name) === n) || null;
+}
+obs.on('program', name => {
+  const hit = gmSceneForObs(name), c = cfg.get();
+  if (hit && hit.id !== c.activeScene) { cfg.set({ activeScene: hit.id }); pushScene(); return; }
+  camSync();
+});
 let lastPushed = null, camTimer = null;
 function pushScene() {
   const msg = sceneMessage();
@@ -675,6 +687,7 @@ function saveScenes(st) {
   st = st || {};
   const scenes = (Array.isArray(st.scenes) ? st.scenes : []).slice(0, 30).map(s => ({
     id: cleanId(s && s.id), name: String((s && s.name) || 'Cena').slice(0, 60),
+    obsScene: String((s && s.obsScene) || '').slice(0, 100),   // '' = cena do OBS com o mesmo nome; '-' = não ligar
     transition: s && s.transition ? transitions.norm(s.transition) : null,   // null = usa a transição geral
     layers: (Array.isArray(s && s.layers) ? s.layers : []).slice(0, 60).map(cleanLayer)
   }));
