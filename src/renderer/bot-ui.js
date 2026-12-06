@@ -110,6 +110,10 @@
     );
     g.appendChild(row);
 
+    // ---- Ações na tela (triggers-ui.js) ----
+    const tb = el('div'); body.appendChild(tb);
+    if (window.gmTriggers) window.gmTriggers.render(tb);
+
     // ---- Comandos personalizados ----
     g = group('Comandos personalizados', `Quem digita ${pre}nome no chat recebe a resposta.`, 'botcmd', '? Como criar e variáveis');
     const list = el('div', 'bot-list');
@@ -195,10 +199,11 @@
     const r = await call('bot:get');
     if (!r.ok) return;
     V = r.data; model = V.bot; webhook = V.discordWebhook || '';
+    if (window.gmTriggers) window.gmTriggers.reset();   // camadas e cenas podem ter mudado desde a última vez
     idle(); draw();
     if (!dlg.open) dlg.showModal();
   }
   $('open-bot').onclick = open;
   $('bot-close').onclick = () => dlg.close();
-  dlg.addEventListener('close', () => { clearTimeout(saveT); if (model) call('bot:set', { bot: model, discordWebhook: webhook }); });
+  dlg.addEventListener('close', () => { clearTimeout(saveT); if (model) call('bot:set', { bot: model, discordWebhook: webhook }); if (window.gmTriggers) window.gmTriggers.flush(); });
 })();

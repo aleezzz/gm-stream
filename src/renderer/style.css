@@ -821,3 +821,21 @@ header .pills { gap: 6px; }
 .lev-test { position: absolute; right: 12px; bottom: 12px; }
 .studio-theme .lev-thumb { position: relative; width: 100%; aspect-ratio: 192 / 54; margin: 18px 0; pointer-events: none; }
 .lev-types { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+
+/* Ações na tela (Bot do GM) */
+.trg-list { display: flex; flex-direction: column; gap: 10px; margin: 8px 0; }
+.trg-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--panel, #111) 85%, transparent); }
+.trg-card.off { opacity: .6; }
+.trg-head { display: flex; align-items: center; gap: 8px; }
+.trg-head .trg-name { flex: 1; font-weight: 700; }
+.trg-uses { font-size: .8em; }
+.trg-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.trg-f { display: flex; flex-direction: column; gap: 3px; font-size: .8em; color: var(--muted); }
+.trg-f > input, .trg-f > select, .trg-f > .trg-cmd { font-size: 1.25em; }
+.trg-f.small input { width: 90px; }
+.trg-f.grow { flex: 1; min-width: 200px; }
+.trg-f.wide { width: 100%; }
+.trg-cmd { display: flex; align-items: center; gap: 2px; }
+.trg-cmd input { width: 150px; }
+.trg-file { display: flex; align-items: center; gap: 6px; font-size: .85em; }
+.trg-tip { font-size: .8em; margin: 0; }
