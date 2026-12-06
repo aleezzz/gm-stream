@@ -1,6 +1,13 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.60', title: 'Últimos eventos e visual novo das imagens', items: [
+      'Overlay novo: último seguidor, sub, presente, bits, raid e doação, nos 7 temas do Estúdio de telas. O nome entra letra por letra do jeito de cada tema (neon acende piscando, retrô digita, sakura cai como pétala...) e o tamanho se ajusta sozinho para caber na caixa.',
+      'Onde: Estúdio de telas > Overlay ao vivo, ou Editor de cenas > + Últimos eventos. Dá para mostrar um de cada vez trocando, todos em lista ou só um. Tem link próprio para o OBS também.',
+      'Os nomes ficam guardados mesmo fechando o GM. Os testes não ficam.',
+      'Imagens prontas dos alertas redesenhadas: coração, estrela, coroa, presente, diamante, foguete, moedas, confete, raio, fogos e troféu agora têm volume, brilho e um reflexo passando.',
+      'Cenários animados do Estúdio com mais detalhe: escamas com relevo e sobrancelha no Dragão, lua com crateras e cidade em camadas no Gato, cachorro redesenhado com morros, capim, pássaros e raios de sol, manto com dobras e neblina no Ceifador.'
+    ] },
     { v: '0.59.1', title: 'Card da música some na pausa', items: [
       'Quando você pausa a música, o card some do OBS e volta sozinho quando você retoma.'
     ] },
