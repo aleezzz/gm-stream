@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GM Controle">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>GM Stream - Controle</title>
+<style>
+  :root { --bg: #0a0c18; --panel: #141833; --panel2: #1c2146; --line: #2a3160; --tx: #eef1ff; --mu: #8f97c4; --ac: #22d3ee; --ac2: #e879f9; --ok: #34d399; --bad: #fb7185; --live: #ef4444; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: calc(env(safe-area-inset-top) + 64px) 14px calc(env(safe-area-inset-bottom) + 84px); }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  h2 { font-size: 13px; font-weight: 700; color: var(--mu); margin: 22px 2px 10px; letter-spacing: .02em; }
+  h2:first-child { margin-top: 6px; }
+
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; background: rgba(10, 12, 24, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 800; font-size: 17px; letter-spacing: .01em; }
+  .brand span { color: var(--ac); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: var(--panel); font-size: 13px; font-weight: 700; color: var(--mu); }
+  .pill.live { background: var(--live); color: #fff; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .sp { flex: 1; }
+  .conn { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
+  .conn.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+  nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); background: rgba(10, 12, 24, .96); border-top: 1px solid var(--line); }
+  nav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border-radius: 12px; background: none; color: var(--mu); font-size: 12px; font-weight: 600; }
+  nav button svg { width: 24px; height: 24px; }
+  nav button.on { color: var(--ac); background: var(--panel); }
+  section { display: none; } section.on { display: block; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big { min-height: 64px; padding: 12px 14px; border-radius: 14px; background: var(--panel); text-align: left; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; border: 1px solid transparent; }
+  .big:active { transform: scale(.97); }
+  .big.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 18%, var(--panel)); color: #fff; }
+  .big .sub { display: block; font-weight: 500; font-size: 12px; color: var(--mu); }
+  .big.warn.on { border-color: var(--live); background: color-mix(in srgb, var(--live) 25%, var(--panel)); }
+  .act { background: linear-gradient(135deg, color-mix(in srgb, var(--ac2) 30%, var(--panel)), var(--panel)); }
+
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--panel); border-radius: 12px; margin-bottom: 8px; }
+  .row .t { flex: 1; min-width: 0; }
+  .row .t b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .t small { color: var(--mu); }
+  .sw { width: 50px; height: 30px; border-radius: 99px; background: var(--line); position: relative; flex: none; transition: background .15s; }
+  .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .sw.on { background: var(--ac); } .sw.on::after { transform: translateX(20px); }
+  .x { width: 36px; height: 36px; border-radius: 10px; background: var(--panel2); color: var(--mu); font-size: 18px; flex: none; }
+
+  .now { padding: 16px; border-radius: 16px; background: linear-gradient(135deg, var(--panel2), var(--panel)); }
+  .now .title { font-size: 18px; font-weight: 800; margin-bottom: 2px; }
+  .now .by { color: var(--mu); font-size: 13px; }
+  .bar { height: 6px; border-radius: 6px; background: var(--line); margin: 14px 0 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ac); }
+  .times { display: flex; justify-content: space-between; font-size: 12px; color: var(--mu); font-variant-numeric: tabular-nums; }
+  .ctrls { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
+  .ctrls button { width: 58px; height: 58px; border-radius: 50%; background: var(--panel2); display: grid; place-items: center; }
+  .ctrls button.main { width: 70px; height: 70px; background: var(--ac); color: #04121a; }
+  .ctrls svg { width: 26px; height: 26px; }
+  .vol { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--mu); }
+  input[type=range] { flex: 1; accent-color: var(--ac); height: 32px; }
+
+  #chat { display: flex; flex-direction: column; gap: 6px; }
+  .msg { padding: 8px 12px; background: var(--panel); border-radius: 12px; word-wrap: break-word; }
+  .msg b { margin-right: 6px; }
+  .msg .pf { font-size: 10px; font-weight: 800; color: var(--mu); margin-right: 6px; text-transform: uppercase; }
+  .send { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 70px); z-index: 4; display: none; gap: 8px; padding: 8px 14px; background: rgba(10, 12, 24, .96); border-top: 1px solid var(--line); }
+  .send.on { display: flex; }
+  .send input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--tx); font: inherit; }
+  .send button { padding: 0 18px; border-radius: 12px; background: var(--ac); color: #04121a; font-weight: 800; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 14px; border-radius: 99px; background: var(--panel); font-weight: 600; font-size: 14px; }
+  .muted { color: var(--mu); font-size: 13px; }
+  .empty { color: var(--mu); text-align: center; padding: 20px; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 140px); transform: translateX(-50%) translateY(20px); opacity: 0; z-index: 9;
+    max-width: 88vw; padding: 12px 16px; border-radius: 12px; background: #fff; color: #0a0c18; font-weight: 600; transition: opacity .2s, transform .2s; pointer-events: none; text-align: center; }
+  #toast.on { opacity: 1; transform: translateX(-50%); } #toast.bad { background: var(--bad); color: #fff; }
+  #lock { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; gap: 14px; }
+  #lock.on { display: flex; }
+  #lock img { width: 72px; height: 72px; border-radius: 18px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GM <span>Controle</span></div>
+  <span id="live" class="pill">Offline</span>
+  <span id="views" class="pill" hidden></span>
+  <span class="sp"></span>
+  <span id="conn" class="conn" title="Conexão com o GM"></span>
+</header>
+
+<section id="tab-cenas" class="on">
+  <h2>Cenas</h2><div id="scenes" class="grid"></div>
+  <h2>Ações na tela</h2><div id="actions" class="grid"></div>
+  <h2>Camadas da cena atual</h2><div id="layers"></div>
+</section>
+
+<section id="tab-musica">
+  <div class="now">
+    <div id="m-title" class="title">Nada tocando</div><div id="m-by" class="by"></div>
+    <div class="bar"><i id="m-fill"></i></div>
+    <div class="times"><span id="m-pos">0:00</span><span id="m-dur">0:00</span></div>
+    <div class="ctrls">
+      <button data-do="musica-anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="m-play" class="main" data-do="musica-alternar" aria-label="Pausar ou tocar"><svg viewBox="0 0 24 24" fill="currentColor"><path id="m-ico" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <button data-do="musica-pular" aria-label="Pular música"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="vol"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="m-vol" type="range" min="0" max="100" aria-label="Volume"><span id="m-volv">0</span></div>
+  </div>
+  <h2>Playlist de fundo</h2><div id="pl"></div>
+  <h2>Fila do song request</h2><div id="queue"></div>
+  <div class="chips"><button class="chip" data-do="musica-limpar" data-ask="Limpar toda a fila de músicas?">Limpar a fila</button></div>
+</section>
+
+<section id="tab-chat">
+  <h2>Modos do chat</h2>
+  <div class="chips">
+    <button class="chip" data-do="chat-lento">Modo lento</button><button class="chip" data-do="chat-subs">Só inscritos</button>
+    <button class="chip" data-do="chat-emote">Só emotes</button><button class="chip" data-do="chat-seguidores">Só seguidores</button>
+    <button class="chip" data-do="chat-shield">Shield</button><button class="chip" data-do="chat-limpar" data-ask="Limpar o chat para todo mundo?">Limpar chat</button>
+  </div>
+  <h2>Alertas</h2>
+  <div class="chips"><button class="chip" data-do="alerta-pular">Pular alerta</button><button class="chip" id="al-pause" data-do="alerta-pausar">Pausar alertas</button><button class="chip" data-do="alerta-limpar">Limpar fila</button></div>
+  <p id="al-info" class="muted"></p>
+  <h2>Chat</h2><div id="chat"><p class="empty">As mensagens aparecem aqui.</p></div>
+</section>
+<div id="send" class="send"><input id="say" placeholder="Mandar no chat" maxlength="450" enterkeyhint="send"><button id="say-btn">Enviar</button></div>
+
+<section id="tab-live">
+  <h2>OBS</h2><p id="obs-info" class="muted"></p>
+  <div class="grid">
+    <button class="big warn" id="b-live" data-do="obs-live" data-ask="toggle-live">Iniciar live<span class="sub">no OBS</span></button>
+    <button class="big warn" id="b-rec" data-do="obs-gravar">Gravar<span class="sub">no OBS</span></button>
+    <button class="big" id="b-recp" data-do="obs-pausar-gravacao">Pausar gravação</button>
+    <button class="big" data-do="obs-replay">Salvar replay</button>
+  </div>
+  <h2>Áudio</h2><div id="audio"></div>
+  <h2>Na Twitch</h2>
+  <div class="grid">
+    <button class="big" data-do="marcador">Marcador<span class="sub">marca o momento</span></button>
+    <button class="big" data-do="clipe">Criar clipe</button>
+    <button class="big" data-do="comercial" data-ask="Rodar um comercial de 30 segundos agora?">Comercial<span class="sub">30 segundos</span></button>
+  </div>
+  <h2>Cenas do OBS</h2><div id="obs-scenes" class="grid"></div>
+</section>
+
+<nav>
+  <button data-tab="cenas" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg>Cenas</button>
+  <button data-tab="musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Música</button>
+  <button data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat</button>
+  <button data-tab="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>Live</button>
+</nav>
+<div id="toast"></div>
+<div id="lock"><img src="/icon.png" alt=""><b>Controle do GM Stream</b><p class="muted" id="lock-msg">Abra este controle pelo QR code que aparece no GM Stream, em Adicionais &gt; Controle pelo celular.</p></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const H = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // senha: vem no QR code (#k=...) e fica guardada neste celular
+  const hk = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (hk) { try { localStorage.setItem('gmk', hk); } catch {} history.replaceState(null, '', '/'); }
+  let K = ''; try { K = localStorage.getItem('gmk') || hk || ''; } catch { K = hk || ''; }
+  const lock = msg => { $('lock').classList.add('on'); if (msg) $('lock-msg').textContent = msg; };
+  if (!K) lock();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+  let S = null, toastT = 0, at = 0;
+  function toast(t, bad) { const e = $('toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 2600); }
+  async function api(p, body) {
+    const r = await fetch('/api/' + p, { method: body ? 'POST' : 'GET', headers: { 'x-gm-token': K, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({ ok: false, error: 'Sem resposta do GM.' }));
+    if (r.status === 401 || r.status === 429) { try { localStorage.removeItem('gmk'); } catch {} lock(j.error); }
+    if (!j.ok) throw new Error(j.error || 'Erro');
+    return j;
+  }
+  async function act(action, params) {
+    try { const j = await api('do', { action, params: params || {} }); if (j.msg) toast(j.msg); if (navigator.vibrate) navigator.vibrate(15); setTimeout(load, 250); }
+    catch (e) { toast(e.message, true); }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-do]'); if (!b) return;
+    let ask = b.dataset.ask;
+    if (ask === 'toggle-live') ask = S && S.obs.streaming ? 'Encerrar a live agora?' : 'Iniciar a live no OBS agora?';
+    if (ask && !confirm(ask)) return;
+    act(b.dataset.do, b.dataset.do === 'comercial' ? { seg: 30 } : {});
+  });
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'tab-' + b.dataset.tab));
+    $('send').classList.toggle('on', b.dataset.tab === 'chat');
+    window.scrollTo(0, 0);
+  });
+
+  const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const sw = (on, fn) => { const b = H('button', 'sw' + (on ? ' on' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.onclick = fn; return b; };
+  function render() {
+    if (!S) return;
+    // cenas
+    const sc = $('scenes'); sc.replaceChildren();
+    if (!S.scenes.length) sc.appendChild(H('p', 'empty', 'Nenhuma cena no GM ainda.'));
+    S.scenes.forEach(s => { const b = H('button', 'big' + (s.id === S.active ? ' on' : ''), s.name); b.onclick = () => act('cena', { id: s.id }); sc.appendChild(b); });
+    const ac = $('actions'); ac.replaceChildren();
+    if (!S.actions.length) ac.appendChild(H('p', 'muted', 'Crie ações no GM: Bot do GM > Ações na tela.'));
+    S.actions.forEach(a => { const b = H('button', 'big act', a.name); if (a.cmd) b.appendChild(H('span', 'sub', S.prefix + a.cmd)); b.onclick = () => act('acao', { id: a.id }); ac.appendChild(b); });
+    const ly = $('layers'); ly.replaceChildren();
+    if (!S.layers.length) ly.appendChild(H('p', 'empty', 'Esta cena não tem camadas.'));
+    S.layers.forEach(l => { const r = H('div', 'row'), t = H('div', 't'); t.append(H('b', '', l.name), H('small', '', l.g ? 'Todas as cenas' : 'Esta cena')); r.append(t, sw(l.visible, () => act('camada', { id: l.id, v: l.visible ? 'off' : 'on' }))); ly.appendChild(r); });
+    // música
+    const m = S.music;
+    $('m-title').textContent = m.title || 'Nada tocando';
+    $('m-by').textContent = m.title ? (m.fromPlaylist ? 'Da playlist' : 'Pedida por ' + (m.user || '?')) : '';
+    $('m-ico').setAttribute('d', m.paused || !m.title ? 'M7 5v14l12-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z');
+    if (document.activeElement !== $('m-vol')) { $('m-vol').value = m.volume; $('m-volv').textContent = m.volume; }
+    const pl = $('pl'); pl.replaceChildren();
+    const pr = H('div', 'row'), pt = H('div', 't'); pt.append(H('b', '', m.playlist && m.playlist.name ? m.playlist.name : 'Nenhuma playlist escolhida'), H('small', '', 'toca quando a fila está vazia'));
+    pr.append(pt, sw(m.playlist && m.playlist.autoplay, () => act('playlist-alternar', {}))); pl.appendChild(pr);
+    const q = $('queue'); q.replaceChildren();
+    if (!m.queue.length) q.appendChild(H('p', 'empty', 'Fila vazia.'));
+    m.queue.forEach((it, i) => { const r = H('div', 'row'), t = H('div', 't'); t.append(H('b', '', (i + 1) + '. ' + it.title), H('small', '', it.user || '')); const x = H('button', 'x', '✕'); x.setAttribute('aria-label', 'Remover'); x.onclick = () => act('musica-remover', { uid: it.uid }); r.append(t, x); q.appendChild(r); });
+    // alertas
+    $('al-pause').textContent = S.alerts.paused ? 'Retomar alertas' : 'Pausar alertas';
+    $('al-info').textContent = S.alerts.queue ? `${S.alerts.queue} alerta(s) na fila${S.alerts.paused ? ' (pausados)' : ''}.` : (S.alerts.paused ? 'Alertas pausados.' : '');
+    // live e OBS
+    const o = S.obs;
+    $('obs-info').textContent = o.connected ? `Conectado. Cena no OBS: ${o.scene || '-'}` : 'OBS não conectado ao GM (painel OBS no GM).';
+    $('b-live').firstChild.textContent = o.streaming ? 'Encerrar live' : 'Iniciar live'; $('b-live').classList.toggle('on', o.streaming);
+    $('b-rec').firstChild.textContent = o.recording ? 'Parar gravação' : 'Gravar'; $('b-rec').classList.toggle('on', o.recording);
+    $('b-recp').textContent = o.paused ? 'Retomar gravação' : 'Pausar gravação'; $('b-recp').hidden = !o.recording;
+    const au = $('audio'); au.replaceChildren();
+    if (!o.audio.length) au.appendChild(H('p', 'muted', o.connected ? 'Nenhum áudio encontrado no OBS.' : 'Conecte o OBS para ver o microfone.'));
+    o.audio.forEach(a => { const r = H('div', 'row'), t = H('div', 't'); t.append(H('b', '', a.label), H('small', '', a.muted ? 'Silenciado' : 'Ligado')); r.append(t, sw(!a.muted, () => act('obs-mutar', { nome: a.key }))); au.appendChild(r); });
+    const os = $('obs-scenes'); os.replaceChildren();
+    o.scenes.forEach(n => { const b = H('button', 'big' + (n === o.scene ? ' on' : ''), n); b.onclick = () => act('obs-cena', { nome: n }); os.appendChild(b); });
+    if (!o.scenes.length) os.appendChild(H('p', 'muted', 'Sem cenas do OBS.'));
+    // topo
+    $('views').hidden = !S.live.live && !S.viewers; $('views').textContent = '👁 ' + (S.viewers || 0);
+    tickTop();
+  }
+  function tickTop() {
+    if (!S) return;
+    const lv = $('live');
+    if (S.live.live && S.live.startedAt) { const up = (Date.now() - new Date(S.live.startedAt).getTime()) / 1000; lv.className = 'pill live'; lv.textContent = ''; lv.append(H('span', 'dot'), document.createTextNode(' AO VIVO ' + (up >= 3600 ? Math.floor(up / 3600) + 'h' + String(Math.floor(up % 3600 / 60)).padStart(2, '0') : mmss(up)))); }
+    else { lv.className = 'pill'; lv.textContent = S.obs.streaming ? 'No ar (OBS)' : 'Offline'; }
+    const m = S.music, pos = !m.title ? 0 : m.paused ? m.position : m.position + (Date.now() - at) / 1000;
+    $('m-pos').textContent = mmss(Math.min(pos, m.duration || pos)); $('m-dur').textContent = mmss(m.duration);
+    $('m-fill').style.width = m.duration ? Math.min(100, pos / m.duration * 100) + '%' : '0%';
+  }
+  async function load() {
+    if (!K) return;
+    try { S = (await api('state')).data; at = Date.now(); $('conn').classList.add('on'); render(); }
+    catch { $('conn').classList.remove('on'); }
+  }
+  $('m-vol').oninput = e => { $('m-volv').textContent = e.target.value; };
+  $('m-vol').onchange = e => act('musica-volume', { v: e.target.value });
+
+  // chat ao vivo
+  const chat = $('chat');
+  function addMsg(m) {
+    if (chat.firstChild && chat.firstChild.classList.contains('empty')) chat.replaceChildren();
+    const d = H('div', 'msg');
+    if (m.platform && m.platform !== 'twitch') d.appendChild(H('span', 'pf', m.platform));
+    const n = H('b', '', m.user); if (m.color) n.style.color = m.color;
+    d.append(n, document.createTextNode(m.text));
+    chat.prepend(d);
+    while (chat.children.length > 100) chat.lastChild.remove();
+  }
+  let es = null;
+  function connect() {
+    if (!K) return;
+    try { es && es.close(); } catch {}
+    es = new EventSource('/api/events?t=' + encodeURIComponent(K));
+    es.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; } if (d.type === 'chat') addMsg(d.m); };
+    es.onerror = () => { try { es.close(); } catch {} setTimeout(connect, 3000); };
+  }
+  async function sendChat() {
+    const v = $('say').value.trim(); if (!v) return;
+    $('say').value = '';
+    await act('chat-mensagem', { texto: v });
+  }
+  $('say-btn').onclick = sendChat;
+  $('say').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+  load(); connect();
+  setInterval(load, 2500); setInterval(tickTop, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); connect(); } });
+})();
+</script>
+</body>
+</html>
