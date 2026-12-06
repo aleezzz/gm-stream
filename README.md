@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.59.1:** o card da música também some quando a música está pausada.
 - **0.59.0:** **card da música** novo no OBS: capa, nome, tempo e quem pediu; tamanho segue a camada; some quando não tem música.
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).

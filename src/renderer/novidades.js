@@ -1,6 +1,9 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.59.1', title: 'Card da música some na pausa', items: [
+      'Quando você pausa a música, o card some do OBS e volta sozinho quando você retoma.'
+    ] },
     { v: '0.59', title: 'Card da música novo', items: [
       'O card da música no OBS (camada das Cenas e o link do overlay da música) agora mostra a capa pequena, o nome ao lado, o tempo embaixo do nome e quem pediu embaixo do tempo.',
       'O tamanho das letras e da capa acompanha a camada: é só redimensionar no editor de cenas. Nome comprido passa devagar, como letreiro.',
