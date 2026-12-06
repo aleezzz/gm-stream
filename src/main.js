@@ -179,11 +179,18 @@ const PLAT_KEYS = { youtube: ['youtubeApiKey', 'youtubeLive'], kick: ['kickChann
 const connectPlatforms = only => Object.entries(PLATFORMS).forEach(([k, [mod]]) => { if (!only || only.includes(k)) mod.connect().catch(e => notify(`${k}: ${e.message}`)); });
 
 // ---- Song request ----
+// Capa pequena da música: miniatura do YouTube (pelo id do vídeo) ou capa do álbum no Spotify
+function thumbOf(it) {
+  if (it.src === 'spotify') return /^https:\/\/i\.scdn\.co\//.test(it.image || '') ? it.image : '';
+  const m = /(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/.exec(it.url || '') || (/^[\w-]{11}$/.test(it.id || '') ? [0, it.id] : null);
+  return m ? `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg` : '';
+}
 function nowMsg() {   // o que o overlay precisa: música, tempo, quem pediu e a próxima
   const cur = songs.current, nx = songs.peekNext();
   return {
     type: 'nowplaying', title: cur ? cur.title : '', user: cur ? cur.user : '', fromPlaylist: !!(cur && cur.fromPlaylist),
     duration: cur ? cur.durationSec || 0 : 0, pos: cur ? songs.position() : 0, paused: songs.paused, src: cur ? cur.src : '',
+    thumb: cur ? thumbOf(cur) : '',
     next: nx ? { title: nx.title, user: nx.user, fromPlaylist: !!nx.fromPlaylist } : null
   };
 }
@@ -577,7 +584,8 @@ function cleanLayer(l) {
     out.color = col(l.color, '#ffffff'); out.bg = col(l.bg, ''); out.accent = col(l.accent, '#a393ff');
     out.size = n(l.size, 8, 200, 30);
     out.font = /^[\p{L}\p{N} .()_-]{1,60}$/u.test(l.font || '') ? l.font : 'Segoe UI';
-    ['showNext', 'showBy', 'showBar', 'hideIdle'].forEach(k => { out[k] = l[k] !== false; });
+    ['showBy', 'showBar', 'hideIdle', 'showCover'].forEach(k => { out[k] = l[k] !== false; });
+    out.showNext = !!l.showNext;   // a próxima música é opcional (desligada no card novo)
   } else {
     out.text = String(l.text || '').slice(0, 500);
     out.color = col(l.color, '#ffffff');

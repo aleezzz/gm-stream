@@ -12,7 +12,8 @@ const cleanItem = it => {
     url: /^https?:\/\//i.test(url) ? url : '', uri: String((it && it.uri) || '').slice(0, 100),
     durationSec: Math.max(0, Math.round(Number(it && it.durationSec) || 0)), by: String((it && it.by) || '').slice(0, 40),
     // q: música importada do Spotify para tocar pelo YouTube: o vídeo é procurado na hora de tocar
-    ...(src === 'youtube' && it && it.q ? { q: String(it.q).slice(0, 200) } : {})
+    ...(src === 'youtube' && it && it.q ? { q: String(it.q).slice(0, 200) } : {}),
+    ...(src === 'spotify' && it && /^https:\/\/i\.scdn\.co\/[\w/.-]{1,200}$/.test(it.image || '') ? { image: it.image } : {})
   };
 };
 const all = () => (cfg.get().playlists || []);

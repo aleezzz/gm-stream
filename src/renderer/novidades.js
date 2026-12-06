@@ -1,6 +1,15 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.59.1', title: 'Card da música some na pausa', items: [
+      'Quando você pausa a música, o card some do OBS e volta sozinho quando você retoma.'
+    ] },
+    { v: '0.59', title: 'Card da música novo', items: [
+      'O card da música no OBS (camada das Cenas e o link do overlay da música) agora mostra a capa pequena, o nome ao lado, o tempo embaixo do nome e quem pediu embaixo do tempo.',
+      'O tamanho das letras e da capa acompanha a camada: é só redimensionar no editor de cenas. Nome comprido passa devagar, como letreiro.',
+      'Some com um efeito suave quando não tem música tocando e volta quando começa outra.',
+      'Capa: a miniatura do vídeo do YouTube ou a capa do álbum no Spotify. Sem capa, aparece um ícone de música.'
+    ] },
     { v: '0.58', title: 'Visual novo: tema Neon Arcade', items: [
       'Tema novo Neon Arcade (azul-noite, ciano e rosa, letras Inter e Space Grotesk, que já vêm no programa). Ele entra sozinho nesta atualização; para voltar ao seu tema de antes: Personalização > Personalizar > "Voltar ao meu tema anterior".',
       'Topo: selo AO VIVO com o tempo de live correndo, e o olho com quantas pessoas estão assistindo (clique para esconder). Os status (Twitch, Spotify...) ganharam bolinha verde quando conectados.',

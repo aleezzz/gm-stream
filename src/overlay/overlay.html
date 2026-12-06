@@ -11,14 +11,6 @@
   .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
   .layer iframe { width: 100%; height: 100%; border: 0; background: transparent; }
   .layer video { width: 100%; height: 100%; object-fit: fill; }
-  .layer .sc { width: 100%; height: 100%; box-sizing: border-box; padding: .55em .85em; border-radius: .6em; display: flex; flex-direction: column; justify-content: center; gap: .22em; overflow: hidden; }
-  .sc .sc-t { font-weight: 700; font-size: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc .sc-by { font-size: .8em; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc .sc-bar { height: .32em; border-radius: .2em; background: rgba(255,255,255,.22); overflow: hidden; margin-top: .15em; }
-  .sc .sc-bar i { display: block; height: 100%; width: 0; background: var(--acc, #a393ff); border-radius: inherit; }
-  .sc .sc-tm { display: flex; justify-content: space-between; font-size: .72em; opacity: .75; font-variant-numeric: tabular-nums; }
-  .sc .sc-n { font-size: .8em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
-  .sc .sc-n b { color: var(--acc, #a393ff); font-weight: 700; }
   .layer img { width: 100%; height: 100%; object-fit: contain; }
   .layer .txt { width: 100%; height: 100%; display: flex; align-items: center; box-sizing: border-box; padding: 0 .3em; white-space: pre-wrap; word-break: break-word; line-height: 1.2; }
   #alert { position: absolute; inset: 0; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; opacity: 0; transition: opacity .35s; pointer-events: none; }
@@ -33,6 +25,7 @@
 </div>
 <script src="/chatbox.js"></script>
 <script src="/transitions.js"></script>
+<script src="/songcard.js"></script>
 <script src="/frames.js"></script>
 <script src="/alertbox.js"></script>
 <script>
@@ -77,8 +70,7 @@
     } else if (l.type === 'chat') {
       if (window.GMChat) rec.chat = window.GMChat.mount(box, l.style);
     } else if (l.type === 'songcard') {
-      box.innerHTML = '<div class="sc"><div class="sc-t"></div><div class="sc-by"></div><div class="sc-bar"><i></i></div><div class="sc-tm"><span class="a"></span><span class="b"></span></div><div class="sc-n"></div></div>';
-      rec.sc = box.firstChild;
+      if (window.GMSongCard) { rec.card = window.GMSongCard.mount(box); rec.card.set(np); }
     } else if (l.type === 'video') {
       const v = document.createElement('video');
       v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
@@ -106,23 +98,6 @@
     rec.txt.textContent = text;
   }
   const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  function renderCard(rec) {
-    const l = rec.layer, sc = rec.sc, q = s => sc.querySelector(s);
-    if (!l) return;
-    const on = !!np.title;
-    rec.el.style.visibility = (!on && l.hideIdle !== false) ? 'hidden' : 'visible';
-    q('.sc-t').textContent = on ? np.title : 'Nada tocando';
-    q('.sc-by').textContent = on ? (np.fromPlaylist ? 'Da playlist' : 'Pedida por ' + np.user) : '';
-    q('.sc-by').style.display = on && l.showBy !== false ? '' : 'none';
-    const pos = on ? Math.min(np.duration || Infinity, np.paused ? np.pos : np.pos + (performance.now() - np.at) / 1000) : 0;
-    q('.sc-bar').style.display = q('.sc-tm').style.display = on && np.duration && l.showBar !== false ? '' : 'none';
-    q('.sc-bar i').style.width = np.duration ? Math.min(100, pos / np.duration * 100) + '%' : '0%';
-    q('.a').textContent = mmss(pos); q('.b').textContent = mmss(np.duration);
-    const n = q('.sc-n');
-    n.style.display = on && np.next && l.showNext !== false ? '' : 'none';
-    if (on && np.next) { n.textContent = ''; const b = document.createElement('b'); b.textContent = 'Próxima: '; n.append(b, np.next.title + (np.next.fromPlaylist || !np.next.user ? '' : '  (' + np.next.user + ')')); }
-  }
-  setInterval(() => layers.forEach(rec => { if (rec.type === 'songcard') renderCard(rec); }), 250);
   function update(rec, l, z) {
     const s = rec.el.style;
     s.left = l.x + '%'; s.top = l.y + '%'; s.width = l.w + '%'; s.height = l.h + '%';
@@ -135,13 +110,7 @@
       const k = JSON.stringify(l.style || {});
       if (rec.styleKey !== k) { rec.styleKey = k; rec.chat.setStyle(l.style); }
     }
-    if (rec.sc) {
-      rec.layer = l;
-      const t = rec.el.style;
-      t.color = l.color; t.fontSize = l.size + 'px'; t.fontFamily = `"${l.font}", "Segoe UI", sans-serif`; t.setProperty('--acc', l.accent);
-      rec.sc.style.background = l.bg || 'rgba(0,0,0,.62)';
-      renderCard(rec);
-    }
+    if (rec.card) rec.card.style({ color: l.color, bg: l.bg, accent: l.accent, font: l.font, showBy: l.showBy, showBar: l.showBar, showNext: l.showNext, showCover: l.showCover, hideIdle: l.hideIdle });
     if (rec.txt) {
       rec.layer = l;
       const t = rec.txt.style;
@@ -189,8 +158,8 @@
     tr.onDone = () => { left.forEach(([id, rec]) => { if (layers.get(id) === rec && rec.el.parentNode === old) drop(id, rec); }); old.remove(); if (running === tr) running = null; };
   }
   function setNowPlaying(m) {
-    np = { title: m.title || '', user: m.user || '', fromPlaylist: !!m.fromPlaylist, duration: Number(m.duration) || 0, pos: Number(m.pos) || 0, paused: !!m.paused, next: m.next || null, at: performance.now() };
-    layers.forEach(rec => { if (rec.type === 'nowplaying') renderText(rec); else if (rec.type === 'songcard') renderCard(rec); });
+    np = { title: m.title || '', user: m.user || '', fromPlaylist: !!m.fromPlaylist, duration: Number(m.duration) || 0, pos: Number(m.pos) || 0, paused: !!m.paused, next: m.next || null, thumb: m.thumb || '', at: performance.now() };
+    layers.forEach(rec => { if (rec.type === 'nowplaying') renderText(rec); else if (rec.card) rec.card.set(np); });
   }
 
   // ---- Alertas das recompensas (sempre por cima de tudo) ----

@@ -263,6 +263,8 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.59.1:** o card da música também some quando a música está pausada.
+- **0.59.0:** **card da música** novo no OBS: capa, nome, tempo e quem pediu; tamanho segue a camada; some quando não tem música.
 - **0.37.0:** "Modo rápido" opcional nos pedidos de música (player mpv sempre aberto, troca de música quase sem pausa).
 - **0.36.0:** guia "Primeiros passos" com prints, links e campos para preencher (abre na primeira vez).
 - **0.35.1:** passo a passo para conectar o LivePix nas Configurações.
@@ -512,3 +514,11 @@ Em **Playlists do song request**, abra **🎵 Importar playlist do Spotify**:
 - **Painéis:** todos com o mesmo cabeçalho (ícone + título). Avisos (toasts) embaixo à direita.
 - **Chat:** linhas mais espaçadas, ícone da plataforma maior, campo e botão Enviar maiores.
 - **Song request:** cartão "Tocando agora" com capa, título, quem pediu e de onde toca; barra de progresso com o tempo; botões grandes de anterior, pausar/continuar e pular; **+ Playlist** guarda a música atual; o botão de corrente copia o link do overlay da música; fila numerada com quem pediu.
+
+## 66. Card da música (novo)
+Vale para a camada **Card de música** das Cenas e para o **link do overlay da música** (`/musica`). Código em `src/overlay/songcard.js` e `songcard.css` (o editor de cenas usa o mesmo, parado, como prévia).
+- **Layout:** capa pequena à esquerda; ao lado, o nome da música, embaixo o tempo (atual, barra e total) e embaixo quem pediu ("Da playlist" quando veio da playlist). A próxima música é opcional (desligada no card novo).
+- **Capa:** miniatura do YouTube (pelo id do vídeo) ou capa do álbum do Spotify. Se não tiver, aparece um ícone de música na cor de destaque.
+- **Tamanho:** tudo acompanha a altura da camada (as letras, a capa, os cantos). Formato bom: comprido e baixo (ex.: 28% x 13% da tela, ou 520 x 150 no link separado). Nome maior que a caixa passa devagar, como letreiro.
+- **Some sozinho** quando não tem música tocando (some deslizando e volta quando começa outra). Para deixar sempre aparecendo: desmarque "Sumir quando não tem música tocando" na camada, ou use `?idle=1` no link.
+- **Opções da camada:** fonte, cores (texto, fundo, destaque) e mostrar capa, tempo, quem pediu e próxima. No link: `color`, `bg`, `accent`, `font`, `by=0`, `bar=0`, `next=1`, `cover=0`, `idle=1`.
