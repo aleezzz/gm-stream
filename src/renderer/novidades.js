@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.61', title: 'Últimos eventos por tipo, nas Cenas', items: [
+      'Editor de cenas > Adicionar > "Últimos eventos": agora cada tipo é uma camada própria (Último seguidor, Último sub, Último presente, Últimos bits, Última raid, Última doação) para pôr onde quiser na tela.',
+      'Cada tipo tem a sua imagem animada (coração, estrela, presente, diamante, foguete, moedas). Dá para trocar por ícone simples nas opções da camada.',
+      'Novo jeito "Lado a lado": todos um ao lado do outro. Marque só os que quer mostrar e a caixa cresce ou diminui sozinha.'
+    ] },
     { v: '0.60', title: 'Últimos eventos e visual novo das imagens', items: [
       'Overlay novo: último seguidor, sub, presente, bits, raid e doação, nos 7 temas do Estúdio de telas. O nome entra letra por letra do jeito de cada tema (neon acende piscando, retrô digita, sakura cai como pétala...) e o tamanho se ajusta sozinho para caber na caixa.',
       'Onde: Estúdio de telas > Overlay ao vivo, ou Editor de cenas > + Últimos eventos. Dá para mostrar um de cada vez trocando, todos em lista ou só um. Tem link próprio para o OBS também.',

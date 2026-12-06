@@ -358,7 +358,7 @@ handle('lastev:test', type => { overlay.broadcast({ type: 'lastev-test', kind: l
 handle('lastev:to-scene', o => {   // Estúdio: coloca o overlay de últimos eventos na cena atual
   const c = cfg.get();
   if (!(c.scenes || []).some(s => s.id === c.activeScene)) throw new Error('Crie e selecione uma cena primeiro (Editor de cenas).');
-  const layer = cleanLayer({ ...(o || {}), id: newId(), type: 'lastev', name: 'Últimos eventos', x: 66, y: 3, w: 31, h: Number(o && o.h) || 10, visible: true, opacity: 100 });
+  const layer = cleanLayer({ ...(o || {}), id: newId(), type: 'lastev', name: 'Últimos eventos', x: 2, y: 3, w: Number(o && o.w) || 26, h: Number(o && o.h) || 9, visible: true, opacity: 100 });
   saveScenes({ scenes: c.scenes.map(s => (s.id === c.activeScene ? { ...s, layers: [...s.layers, layer] } : s)), globalLayers: c.globalLayers, active: c.activeScene });
 });
 handle('gmalerts:skip', () => gmAlerts.skip());
@@ -602,7 +602,8 @@ function cleanLayer(l) {
     out.font = /^[\p{L}\p{N} .()_-]{1,60}$/u.test(l.font || '') ? l.font : '';
     const ts = Array.isArray(l.types) ? lastEv.KINDS.filter(k => l.types.includes(k)) : lastEv.KINDS.slice();
     out.types = ts.length ? ts : lastEv.KINDS.slice();
-    out.mode = ['rotate', 'list', 'single'].includes(l.mode) ? l.mode : 'rotate';
+    out.mode = ['rotate', 'list', 'row', 'single'].includes(l.mode) ? l.mode : 'rotate';
+    out.iconStyle = l.iconStyle === 'flat' ? 'flat' : 'anim';
     out.interval = Math.round(n(l.interval, 3, 120, 8));
     ['showLabel', 'showDetail', 'showIcon'].forEach(k => { out[k] = l[k] !== false; });
   } else if (type === 'songcard') {
