@@ -31,6 +31,8 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,Media
 const backlog = []; // guarda mensagens enviadas antes da janela terminar de carregar
 const summary = require('./summary');
 const gmAlerts = require('./gmalerts');
+const lastEv = require('./lastevents');
+const STUDIO_THEMES = require('./overlay/stthemes');
 const tts = require('./tts');
 const obscam = require('./obscam');
 const chatbox = require('./overlay/chatbox');
@@ -61,6 +63,7 @@ function chatForOverlay(m) {
 const send = (ch, d) => {
   if (ch === 'event') summary.event(d); else if (ch === 'chat') summary.chat(d);   // o Resumo da live conta tudo o que passa por aqui
   if (ch === 'event') { try { gmAlerts.onEvent(d); } catch (e) { console.error('[Alertas]', e.message); } }   // alertas do próprio GM
+  if (ch === 'event') { try { lastEv.onEvent(d); } catch (e) { console.error('[Últimos eventos]', e.message); } }   // overlay de últimos eventos
   if (ch === 'chat') { try { overlay.broadcast(chatForOverlay(d)); } catch {} }
   else if (ch === 'chat-delete') overlay.broadcast({ type: 'chat-delete', messageId: d && d.messageId, userId: d && d.userId });
   else if (ch === 'chat-clear') overlay.broadcast({ type: 'chat-clear' });
@@ -217,6 +220,10 @@ gmAlerts.init({
   notify: (m, k) => notify(m, k)
 });
 gmAlerts.on('state', st => send('gmalerts-state', st));
+// ---- Últimos eventos (overlay com o último seguidor, sub, bits...) ----
+lastEv.init(app.getPath('userData'));
+lastEv.on('update', d => { overlay.broadcast({ type: 'lastev', data: d }); send('lastev', d); });
+overlay.broadcast({ type: 'lastev', data: lastEv.state() });   // fica guardado: o OBS recebe ao conectar
 function overlayPayload(rw, user, input) {
   const text = (rw.text || '').replace(/\{user\}/g, user).replace(/\{reward\}/g, rw.title).replace(/\{input\}/g, input || '');
   return { type: 'alert', image: mediaUrl(rw.image), sound: mediaUrl(rw.sound), duration: rw.duration || 6, volume: rw.volume == null ? 80 : rw.volume, text };
@@ -345,6 +352,15 @@ handle('gmalerts:preset', id => {   // imagem/som pronto: copia para a pasta de 
   return name;
 });
 handle('gmalerts:test', type => { gmAlerts.test(String(type)); });
+handle('lastev:get', () => lastEv.state());
+handle('lastev:clear', () => { lastEv.clear(); });
+handle('lastev:test', type => { overlay.broadcast({ type: 'lastev-test', kind: lastEv.KINDS.includes(type) ? type : '' }); });
+handle('lastev:to-scene', o => {   // Estúdio: coloca o overlay de últimos eventos na cena atual
+  const c = cfg.get();
+  if (!(c.scenes || []).some(s => s.id === c.activeScene)) throw new Error('Crie e selecione uma cena primeiro (Editor de cenas).');
+  const layer = cleanLayer({ ...(o || {}), id: newId(), type: 'lastev', name: 'Últimos eventos', x: 66, y: 3, w: 31, h: Number(o && o.h) || 10, visible: true, opacity: 100 });
+  saveScenes({ scenes: c.scenes.map(s => (s.id === c.activeScene ? { ...s, layers: [...s.layers, layer] } : s)), globalLayers: c.globalLayers, active: c.activeScene });
+});
 handle('gmalerts:skip', () => gmAlerts.skip());
 handle('gmalerts:pause', on => gmAlerts.pause(on));
 handle('gmalerts:clear', () => gmAlerts.clear());
@@ -353,7 +369,7 @@ handle('tts:say', async ({ text, voice, rate }) => {   // "Ouvir" na tela de con
   const r = await tts.speak(String(text || '').slice(0, 300), { voice: String(voice || ''), rate: Number(rate) || 0 });
   return { url: `${overlay.base()}/tts/${encodeURIComponent(r.file)}`, ms: r.ms };
 });
-handle('overlay:info', () => ({ url: overlay.url(), musicUrl: overlay.base() + '/musica', alertsUrl: overlay.base() + '/alertas', viewersUrl: overlay.base() + '/espectadores', alertsDebugUrl: overlay.base() + '/alertas?debug=1', base: overlay.base(), clients: overlay.count() }));
+handle('overlay:info', () => ({ url: overlay.url(), musicUrl: overlay.base() + '/musica', lastUrl: overlay.base() + '/ultimos', alertsUrl: overlay.base() + '/alertas', viewersUrl: overlay.base() + '/espectadores', alertsDebugUrl: overlay.base() + '/alertas?debug=1', base: overlay.base(), clients: overlay.count() }));
 handle('media:pick', async kind => {
   const filters = kind === 'image'
     ? [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp'] }]
@@ -555,7 +571,7 @@ function cleanLayer(l) {
   l = l || {};
   const n = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
   const col = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v : d);
-  const type = ['web', 'image', 'video', 'text', 'nowplaying', 'songcard', 'camera', 'chat'].includes(l.type) ? l.type : 'text';
+  const type = ['web', 'image', 'video', 'text', 'nowplaying', 'songcard', 'camera', 'chat', 'lastev'].includes(l.type) ? l.type : 'text';
   const out = {
     id: cleanId(l.id), type, name: String(l.name || '').slice(0, 60),
     x: n(l.x, -50, 150, 5), y: n(l.y, -50, 150, 5), w: n(l.w, 0.5, 200, 30), h: n(l.h, 0.5, 200, 20),
@@ -580,6 +596,15 @@ function cleanLayer(l) {
     out.image = l.image ? path.basename(String(l.image)) : '';
   } else if (type === 'video') {
     out.video = l.video ? path.basename(String(l.video)) : '';
+  } else if (type === 'lastev') {   // últimos eventos: tema do Estúdio, o que mostrar e como
+    out.theme = Object.keys(STUDIO_THEMES).includes(l.theme) ? l.theme : 'neon';
+    out.accent = col(l.accent, '');
+    out.font = /^[\p{L}\p{N} .()_-]{1,60}$/u.test(l.font || '') ? l.font : '';
+    const ts = Array.isArray(l.types) ? lastEv.KINDS.filter(k => l.types.includes(k)) : lastEv.KINDS.slice();
+    out.types = ts.length ? ts : lastEv.KINDS.slice();
+    out.mode = ['rotate', 'list', 'single'].includes(l.mode) ? l.mode : 'rotate';
+    out.interval = Math.round(n(l.interval, 3, 120, 8));
+    ['showLabel', 'showDetail', 'showIcon'].forEach(k => { out[k] = l[k] !== false; });
   } else if (type === 'songcard') {
     out.color = col(l.color, '#ffffff'); out.bg = col(l.bg, ''); out.accent = col(l.accent, '#a393ff');
     out.size = n(l.size, 8, 200, 30);
