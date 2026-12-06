@@ -7,7 +7,7 @@
     web: { name: 'Link', x: 0, y: 0, w: 100, h: 100, url: '', refresh: 0 },
     image: { name: 'Imagem', x: 5, y: 5, w: 20, h: 20, image: '' },
     songcard: { name: 'Card de música', x: 2, y: 82, w: 28, h: 13, color: '#ffffff', bg: '#0d1430', accent: '#22d3ee', size: 30, font: 'Segoe UI', showNext: false, showBy: true, showBar: true, showCover: true, hideIdle: true },
-    lastev: { name: 'Últimos eventos', x: 66, y: 3, w: 31, h: 10, theme: 'neon', accent: '', font: '', types: ['follow', 'sub', 'gift', 'bits', 'raid', 'donation'], mode: 'rotate', interval: 8, showLabel: true, showDetail: true, showIcon: true },
+    lastev: { name: 'Últimos eventos', x: 66, y: 3, w: 31, h: 10, theme: 'neon', accent: '', font: '', types: ['follow', 'sub', 'gift', 'bits', 'raid', 'donation'], mode: 'rotate', interval: 8, showLabel: true, showDetail: true, showIcon: true, iconStyle: 'anim' },
     video: { name: 'Vídeo em loop', x: 0, y: 0, w: 100, h: 100, video: '' },
     text: { name: 'Texto', x: 5, y: 5, w: 40, h: 10, text: 'Seu texto aqui', color: '#ffffff', bg: '', size: 64, font: 'Segoe UI', align: 'left', bold: true },
     chat: { name: 'Chat', x: 68, y: 18, w: 30, h: 62, style: window.GMChat ? { ...window.GMChat.DEF } : {} },
@@ -328,7 +328,7 @@
       } else if (l.type === 'lastev') {
         if (window.GMLastEvents) {   // o mesmo overlay do OBS, parado, com nomes de exemplo (ou os de verdade, se já tiver)
           const w = window.GMLastEvents.mount(inner, { static: true });
-          w.style({ theme: l.theme, accent: l.accent, font: l.font, types: l.types, mode: l.mode, interval: l.interval, showLabel: l.showLabel, showDetail: l.showDetail, showIcon: l.showIcon });
+          w.style({ theme: l.theme, accent: l.accent, font: l.font, types: l.types, mode: l.mode, interval: l.interval, showLabel: l.showLabel, showDetail: l.showDetail, showIcon: l.showIcon, iconStyle: l.iconStyle });
           w.set({ ...stamp(window.GMLastEvents.SAMPLE), ...(window.gmLastData || {}) });
         }
       } else if (l.type === 'songcard') {
@@ -398,6 +398,16 @@
     });
   }
   const stamp = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { ...v, at: 1 }]));
+  const LAST_NAMES = { follow: 'Último seguidor', sub: 'Último sub', gift: 'Último presente', bits: 'Últimos bits', raid: 'Última raid', donation: 'Última doação' };
+  function addLast(mode, types) {   // cada tipo é uma camada própria; lado a lado e lista crescem com a quantidade
+    if (!sel) return;
+    const all = ['follow', 'sub', 'gift', 'bits', 'raid', 'donation'], ts = types || all, n = ts.length;
+    const size = mode === 'row' ? { x: 2, y: 2, w: Math.min(96, 16 * n), h: 9 } : mode === 'list' ? { x: 72, y: 2, w: 26, h: Math.min(96, 9 * n) } : { x: 72, y: 2, w: 26, h: 9 };
+    const name = mode === 'single' ? LAST_NAMES[ts[0]] : mode === 'row' ? 'Últimos eventos lado a lado' : mode === 'list' ? 'Últimos eventos em lista' : 'Últimos eventos';
+    const l = { id: uid(), type: 'lastev', visible: true, opacity: 100, locked: false, group: '', ...clone(NEW.lastev), name, mode, types: ts.slice(), ...size };
+    layersOf(sel).push(l); selLayer = l.id;
+    renderCanvas(); renderLayers(); renderProps(); save();
+  }
   function addLayer(type) {
     if (!sel) return;
     const l = { id: uid(), type, visible: true, opacity: 100, locked: false, group: '', ...clone(NEW[type]) };
@@ -429,10 +439,20 @@
       ['💬 Chat (todas as plataformas)', () => addLayer('chat')],
       ['📷 Câmera ou fonte do OBS', () => addLayer('camera')],
       ['🎵 Card de música', () => addLayer('songcard')],
-      ['🏆 Últimos eventos (seguidor, sub...)', () => addLayer('lastev')],
       ['🎶 Música tocando (texto)', () => addLayer('nowplaying')],
       ['👀 Espectadores', () => addWeb('Espectadores', base + '/espectadores', { x: 80, y: 2, w: 18, h: 8 })],
       ['🖼️ Tela do Estúdio', () => { if (sel) $('open-studio').click(); }]
+    ]],
+    ['Últimos eventos (seguidor, sub...)', [
+      ['❤️ Último seguidor', () => addLast('single', ['follow'])],
+      ['⭐ Último sub', () => addLast('single', ['sub'])],
+      ['🎁 Último presente', () => addLast('single', ['gift'])],
+      ['💎 Últimos bits', () => addLast('single', ['bits'])],
+      ['🚀 Última raid', () => addLast('single', ['raid'])],
+      ['💰 Última doação', () => addLast('single', ['donation'])],
+      ['↔️ Todos lado a lado (escolha quais)', () => addLast('row', null)],
+      ['↕️ Todos em lista', () => addLast('list', null)],
+      ['🔁 Um de cada vez, trocando', () => addLast('rotate', null)]
     ]],
     ['Do OBS', [
       ['🖥️ Captura de tela', () => addSrc('screen', 'Captura de tela')],
@@ -485,6 +505,14 @@
   // ---- Propriedades: últimos eventos ----
   function lastEvProps(l, box, field) {
     const redo = () => { renderCanvas(); save(); };
+    // lado a lado / em lista: a caixa acompanha quantos tipos estão marcados (cada um mantém o mesmo tamanho)
+    const per = (mode, n) => ({ w: mode === 'row' ? l.w / Math.max(1, n) : l.w, h: mode === 'list' ? l.h / Math.max(1, n) : l.h });
+    const refit = (wasMode, wasN) => {
+      if (l.mode === 'single' && (l.types || []).length > 1) l.types = l.types.slice(0, 1);
+      const one = per(wasMode, wasN), n = (l.types || []).length;
+      l.w = Math.min(100, l.mode === 'row' ? one.w * n : one.w);
+      l.h = Math.min(100, l.mode === 'list' ? one.h * n : one.h);
+    };
     const TH = window.GMStudioThemes || {};
     const tsel = el('select');
     Object.entries(TH).forEach(([id, T]) => { const o = el('option', '', T.name); o.value = id; tsel.appendChild(o); });
@@ -492,9 +520,9 @@
     tsel.onchange = () => { l.theme = tsel.value; l.accent = ''; renderProps(); redo(); };
     field('Tema (os mesmos do Estúdio de telas)', tsel);
     const msel = el('select');
-    [['rotate', 'Um de cada vez, trocando'], ['list', 'Todos, um embaixo do outro'], ['single', 'Só o primeiro marcado']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; msel.appendChild(o); });
+    [['single', 'Só um tipo'], ['row', 'Lado a lado'], ['list', 'Um embaixo do outro'], ['rotate', 'Um de cada vez, trocando']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; msel.appendChild(o); });
     msel.value = l.mode || 'rotate';
-    msel.onchange = () => { l.mode = msel.value; renderProps(); redo(); };
+    msel.onchange = () => { const was = l.mode; l.mode = msel.value; refit(was, l.types.length); renderProps(); redo(); };
     field('Como mostrar', msel);
     if ((l.mode || 'rotate') === 'rotate') {
       const it = el('input'); it.type = 'number'; it.min = 3; it.max = 120; it.value = l.interval || 8;
@@ -504,10 +532,15 @@
     const g = el('div', 'lev-types');
     window.GMLastEvents.ORDER.forEach(k => {
       const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = (l.types || []).includes(k);
-      c.onchange = () => { const set = new Set(l.types || []); c.checked ? set.add(k) : set.delete(k); l.types = window.GMLastEvents.ORDER.filter(x => set.has(x)); if (!l.types.length) { l.types = [k]; c.checked = true; } redo(); };
+      c.onchange = () => {
+        const before = (l.types || []).length;
+        if (l.mode === 'single') l.types = [k];   // só um tipo: marcar outro troca
+        else { const set = new Set(l.types || []); c.checked ? set.add(k) : set.delete(k); l.types = window.GMLastEvents.ORDER.filter(x => set.has(x)); if (!l.types.length) l.types = [k]; }
+        refit(l.mode, before); renderProps(); redo();
+      };
       lb.append(c, document.createTextNode(' ' + window.GMLastEvents.TYPES[k].label)); g.appendChild(lb);
     });
-    box.appendChild(el('p', 'muted', 'O que mostrar'));
+    box.appendChild(el('p', 'muted', l.mode === 'single' ? 'Qual mostrar' : 'Quais mostrar (a caixa cresce ou diminui junto)'));
     box.appendChild(g);
     const fonts = window.gmFonts ? window.gmFonts() : { system: ['Segoe UI'], custom: [] };
     const fsel = el('select'); const o0 = el('option', '', 'Fonte do tema'); o0.value = ''; fsel.appendChild(o0);
@@ -519,11 +552,17 @@
     const cl = el('label', '', 'Cor de destaque'); cl.appendChild(ci);
     const rc = el('button', '', 'Usar a do tema'); rc.type = 'button'; rc.onclick = () => { l.accent = ''; renderProps(); redo(); };
     row.append(cl, rc); box.appendChild(row);
-    [['showLabel', 'Mostrar o título (Último seguidor...)'], ['showDetail', 'Mostrar o detalhe (meses, bits, valor)'], ['showIcon', 'Mostrar o ícone']].forEach(([k, label]) => {
+    [['showLabel', 'Mostrar o título (Último seguidor...)'], ['showDetail', 'Mostrar o detalhe (meses, bits, valor)'], ['showIcon', 'Mostrar a imagem']].forEach(([k, label]) => {
       const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = l[k] !== false;
-      c.onchange = () => { l[k] = c.checked; redo(); };
+      c.onchange = () => { l[k] = c.checked; renderProps(); redo(); };
       lb.append(c, document.createTextNode(' ' + label)); box.appendChild(lb);
     });
+    if (l.showIcon !== false) {
+      const isel = el('select');
+      [['anim', 'Imagem animada de cada tipo'], ['flat', 'Ícone simples']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; isel.appendChild(o); });
+      isel.value = l.iconStyle === 'flat' ? 'flat' : 'anim'; isel.onchange = () => { l.iconStyle = isel.value; redo(); };
+      field('Imagem', isel);
+    }
     const tr = el('div', 'row wrap');
     const tb = el('button', '', 'Testar no OBS'); tb.type = 'button';
     tb.onclick = () => call('lastev:test', (l.types || [])[0] || 'follow');

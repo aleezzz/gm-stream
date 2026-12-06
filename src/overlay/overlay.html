@@ -116,8 +116,8 @@
       if (rec.styleKey !== k) { rec.styleKey = k; rec.chat.setStyle(l.style); }
     }
     if (rec.last) {
-      const k = JSON.stringify([l.theme, l.accent, l.font, l.types, l.mode, l.interval, l.showLabel, l.showDetail, l.showIcon]);
-      if (rec.lastKey !== k) { rec.lastKey = k; rec.last.style({ theme: l.theme, accent: l.accent, font: l.font, types: l.types, mode: l.mode, interval: l.interval, showLabel: l.showLabel, showDetail: l.showDetail, showIcon: l.showIcon }); rec.last.set(lastData); }
+      const k = JSON.stringify([l.theme, l.accent, l.font, l.types, l.mode, l.interval, l.showLabel, l.showDetail, l.showIcon, l.iconStyle]);
+      if (rec.lastKey !== k) { rec.lastKey = k; rec.last.style({ theme: l.theme, accent: l.accent, font: l.font, types: l.types, mode: l.mode, interval: l.interval, showLabel: l.showLabel, showDetail: l.showDetail, showIcon: l.showIcon, iconStyle: l.iconStyle }); rec.last.set(lastData); }
     }
     if (rec.card) rec.card.style({ color: l.color, bg: l.bg, accent: l.accent, font: l.font, showBy: l.showBy, showBar: l.showBar, showNext: l.showNext, showCover: l.showCover, hideIdle: l.hideIdle });
     if (rec.txt) {

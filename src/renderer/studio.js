@@ -414,7 +414,7 @@
     const L = S.live || (S.live = {}), p = cur();
     const types = Array.isArray(L.types) && L.types.length ? L.types : LE().ORDER.slice();
     return { theme: p.theme, accent: p.accent, font: p.font, types, mode: L.mode || 'rotate', interval: L.interval || 8,
-      showLabel: L.showLabel !== false, showDetail: L.showDetail !== false, showIcon: L.showIcon !== false };
+      showLabel: L.showLabel !== false, showDetail: L.showDetail !== false, showIcon: L.showIcon !== false, iconStyle: L.iconStyle === 'flat' ? 'flat' : 'anim' };
   };
   const sample = () => Object.fromEntries(Object.entries(LE().SAMPLE).map(([k, v], i) => [k, { ...v, at: i + 1 }]));
   function buildLive(sec) {
@@ -441,7 +441,7 @@
     s2.appendChild(tg);
     const s3 = sec('3. Como mostrar');
     const ms = el('select');
-    [['rotate', 'Um de cada vez, trocando'], ['list', 'Todos, um embaixo do outro'], ['single', 'Só o primeiro marcado']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; ms.appendChild(o); });
+    [['rotate', 'Um de cada vez, trocando'], ['row', 'Lado a lado'], ['list', 'Um embaixo do outro'], ['single', 'Só o primeiro marcado']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; ms.appendChild(o); });
     ms.value = liveOpts().mode; ms.onchange = () => { L.mode = ms.value; persist(); build(); render(); };
     const ml = el('label', '', 'Jeito'); ml.appendChild(ms); s3.appendChild(ml);
     if (liveOpts().mode === 'rotate') {
@@ -454,6 +454,10 @@
       c.onchange = () => { L[k] = c.checked; persist(); render(); };
       lb.append(c, document.createTextNode(' ' + label)); s3.appendChild(lb);
     });
+    const is = el('select');
+    [['anim', 'Imagem animada de cada tipo'], ['flat', 'Ícone simples']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; is.appendChild(o); });
+    is.value = liveOpts().iconStyle; is.onchange = () => { L.iconStyle = is.value; persist(); render(); };
+    const isl = el('label', '', 'Imagem'); isl.appendChild(is); s3.appendChild(isl);
     const s4 = sec('4. Fonte e cor');
     const fl = el('label', '', 'Fonte'); const fsel = el('select');
     const g = window.gmFonts ? window.gmFonts() : { system: ['Segoe UI'], custom: [] };
@@ -470,7 +474,7 @@
   let liveW = null, liveKey = '';
   function renderLive() {
     const host = $('studio-live'), o = liveOpts();
-    const n = o.mode === 'list' ? o.types.length : 1;
+    const n = o.mode === 'list' || o.mode === 'row' ? o.types.length : 1;
     const k = JSON.stringify(o);
     if (!liveW || !host.contains(liveW.el)) {
       host.replaceChildren();
@@ -480,7 +484,8 @@
       liveW = LE().mount(slot); liveKey = '';
     }
     const slot = liveW.el.parentElement;
-    slot.style.height = Math.min(88, 16 * n + 2 * (n - 1)) + '%';
+    slot.style.height = (o.mode === 'list' ? Math.min(88, 16 * n + 2 * (n - 1)) : 16) + '%';
+    slot.style.width = (o.mode === 'row' ? Math.min(92, 24 * n) : 52) + '%';
     if (k !== liveKey) { liveKey = k; liveW.style(o); liveW.set(sample()); }
   }
   async function copyLiveLink() {
@@ -490,17 +495,18 @@
     const q = new URLSearchParams({ tema: o.theme, tipos: o.types.join(','), modo: o.mode, tempo: String(o.interval) });
     if (o.accent) q.set('cor', o.accent.replace('#', ''));
     if (o.font) q.set('fonte', o.font);
-    if (!o.showLabel) q.set('rotulo', '0'); if (!o.showDetail) q.set('detalhe', '0'); if (!o.showIcon) q.set('icone', '0');
+    if (!o.showLabel) q.set('rotulo', '0'); if (!o.showDetail) q.set('detalhe', '0'); if (!o.showIcon) q.set('icone', '0'); else if (o.iconStyle === 'flat') q.set('icone', 'simples');
     const url = r.data.lastUrl + '?' + q.toString();
-    const n = o.mode === 'list' ? o.types.length : 1;
-    try { await navigator.clipboard.writeText(url); toast(`Link copiado! No OBS: Fonte > Navegador, cole o link, largura 600 e altura ${n * 120}.`, 'info'); }
+    const n = o.mode === 'list' || o.mode === 'row' ? o.types.length : 1;
+    const [w, h] = o.mode === 'row' ? [300 * n, 100] : [500, o.mode === 'list' ? 100 * n : 100];
+    try { await navigator.clipboard.writeText(url); toast(`Link copiado! No OBS: Fonte > Navegador, cole o link, largura ${w} e altura ${h}.`, 'info'); }
     catch { toast('Não consegui copiar. Link: ' + url, 'warn'); }
   }
   async function liveToScene() {
     const o = liveOpts();
     const ed = window.gmScenesEditor;
-    const n = o.mode === 'list' ? o.types.length : 1;
-    const props = { ...o, h: Math.min(90, 10 * n + 1.5 * (n - 1)) };
+    const n = o.mode === 'list' || o.mode === 'row' ? o.types.length : 1;
+    const props = { ...o, h: o.mode === 'list' ? Math.min(90, 9 * n) : 9, w: o.mode === 'row' ? Math.min(96, 16 * n) : 26 };
     if (ed && ed.isOpen()) { ed.addLast(props); dlg.close(); toast('Últimos eventos adicionado à cena.', 'ok'); return; }
     const r = await call('lastev:to-scene', props);
     if (r.ok) toast('Últimos eventos adicionado à cena atual. Ele já aparece no OBS; para mover e redimensionar, abra o Editor de cenas.', 'info');
