@@ -597,7 +597,7 @@ function cleanLayer(l) {
   } else if (type === 'video') {
     out.video = l.video ? path.basename(String(l.video)) : '';
   } else if (type === 'lastev') {   // últimos eventos: tema do Estúdio, o que mostrar e como
-    out.theme = Object.keys(STUDIO_THEMES).includes(l.theme) ? l.theme : 'neon';
+    out.theme = [...Object.keys(STUDIO_THEMES), ...lastEv.SCENE_THEMES].includes(l.theme) ? l.theme : 'neon';
     out.accent = col(l.accent, '');
     out.font = /^[\p{L}\p{N} .()_-]{1,60}$/u.test(l.font || '') ? l.font : '';
     const ts = Array.isArray(l.types) ? lastEv.KINDS.filter(k => l.types.includes(k)) : lastEv.KINDS.slice();

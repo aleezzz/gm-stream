@@ -27,6 +27,16 @@
   const okFont = v => (/^[\p{L}\p{N} .()_-]{1,60}$/u.test(v || '') ? v : '');
   const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
+  // Temas das cenas realistas do Estúdio (Dragão, Gato...): a foto da cena fica no fundo do card, o texto do lado escuro.
+  const SCENES = {
+    dragao: { name: 'Cena: Dragão', bg: ['#1a0603', '#050101'], text: '#fff6ee', muted: '#ffc9a3', accent: '#ff7a18', accent2: '#ffd166', onAccent: '#1a0600', font: 'Bahnschrift', fx: 'ember' },
+    gato: { name: 'Cena: Gato', bg: ['#141032', '#07061a'], text: '#f6f3ff', muted: '#cfc6f0', accent: '#ffd166', accent2: '#b9a7ff', onAccent: '#1a1240', font: 'Segoe UI', fx: 'twinkle' },
+    cachorro: { name: 'Cena: Cachorro', bg: ['#3a1608', '#160803'], text: '#fff8ef', muted: '#ffdcb8', accent: '#ffb347', accent2: '#ff7a59', onAccent: '#3a1400', font: 'Segoe UI', fx: 'glow' },
+    ceifador: { name: 'Cena: Ceifador', bg: ['#0a1a18', '#030908'], text: '#eafff8', muted: '#a9c9c1', accent: '#4dffc3', accent2: '#9fffe0', onAccent: '#031410', font: 'Bahnschrift', fx: 'fog' },
+    lobo: { name: 'Cena: Lobo', bg: ['#0b1730', '#040a16'], text: '#f3f8ff', muted: '#c9dcef', accent: '#9fd8ff', accent2: '#8ef0c0', onAccent: '#06121f', font: 'Segoe UI', fx: 'snow' }
+  };
+  const allThemes = () => ({ ...(window.GMStudioThemes || {}), ...SCENES });
+
   function mount(container, opts) {
     const isStatic = !!(opts && opts.static);
     const root = H('div', 'gle');
@@ -35,8 +45,9 @@
     let data = {}, test = null, testTimer = 0, rotTimer = 0, idx = 0, slots = [], shown = [];
 
     function themeVars() {
-      const TH = window.GMStudioThemes || {};
+      const TH = allThemes();
       const T = TH[o.theme] || TH.neon || {};
+      const scene = SCENES[o.theme];
       const acc = okColor(o.accent) || T.accent || '#22d3ee';
       const s = root.style;
       s.setProperty('--g1', (T.bg || [])[0] || '#1b0f3d'); s.setProperty('--g2', (T.bg || [])[1] || '#0b0a1a');
@@ -44,7 +55,8 @@
       s.setProperty('--ac', acc); s.setProperty('--ac2', T.accent2 || acc); s.setProperty('--on', T.onAccent || '#000'); s.setProperty('--pn', T.panel || '#111');
       const fam = okFont(o.font) || T.font || 'Segoe UI';
       s.fontFamily = `"${fam}", "Segoe UI", Arial, sans-serif`;
-      root.className = 'gle gle-t-' + (TH[o.theme] ? o.theme : 'neon') + (o.showIcon === false ? ' gle-noico' : '') + (o.showLabel === false ? ' gle-nolab' : '') + (isStatic ? ' gle-static' : '');
+      if (scene) s.setProperty('--photo', `url("${base}cenas/${o.theme}.jpg")`); else s.removeProperty('--photo');
+      root.className = 'gle ' + (scene ? 'gle-scene gle-s-' + o.theme + ' gle-fx-' + scene.fx : 'gle-t-' + (TH[o.theme] ? o.theme : 'neon')) + (o.showIcon === false ? ' gle-noico' : '') + (o.showLabel === false ? ' gle-nolab' : '') + (isStatic ? ' gle-static' : '');
     }
     const itemOf = t => (test && test.type === t ? test.item : data[t]);
     const has = t => { const it = itemOf(t); return !!(it && it.user); };
@@ -163,7 +175,7 @@
     };
     return api;
   }
-  const api = { mount, TYPES, ORDER, SAMPLE };
+  const api = { mount, TYPES, ORDER, SAMPLE, SCENES, allThemes };
   window.GMLastEvents = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

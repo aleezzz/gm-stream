@@ -120,6 +120,12 @@ function start(onError, fonts, report) {
       res.writeHead(200, { 'Content-Type': (css ? 'text/css' : 'text/javascript') + '; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(path.join(__dirname, 'overlay', url.pathname.slice(1))));
     }
+    if (/^\/cenas\/[\w-]+\.jpg$/.test(url.pathname)) {   // fotos das cenas realistas (fundo dos últimos eventos)
+      const f = path.join(__dirname, 'overlay', 'cenas', path.basename(url.pathname));
+      if (!fs.existsSync(f)) { res.statusCode = 404; return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=3600' });
+      return res.end(fs.readFileSync(f));
+    }
     if (/^\/presets\/[\w-]+\.svg$/.test(url.pathname)) {   // imagens prontas (alertas e últimos eventos)
       const f = path.join(__dirname, 'overlay', 'presets', path.basename(url.pathname));
       if (!fs.existsSync(f)) { res.statusCode = 404; return res.end(); }

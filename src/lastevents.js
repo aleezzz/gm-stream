@@ -49,3 +49,4 @@ class LastEvents extends EventEmitter {
 module.exports = new LastEvents();
 module.exports.KINDS = KINDS;
 module.exports.describe = describe;
+module.exports.SCENE_THEMES = ['dragao', 'gato', 'cachorro', 'ceifador', 'lobo'];   // temas das cenas realistas (lastev.js)

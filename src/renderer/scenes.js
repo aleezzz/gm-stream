@@ -513,12 +513,12 @@
       l.w = Math.min(100, l.mode === 'row' ? one.w * n : one.w);
       l.h = Math.min(100, l.mode === 'list' ? one.h * n : one.h);
     };
-    const TH = window.GMStudioThemes || {};
+    const TH = window.GMLastEvents.allThemes();
     const tsel = el('select');
     Object.entries(TH).forEach(([id, T]) => { const o = el('option', '', T.name); o.value = id; tsel.appendChild(o); });
     tsel.value = l.theme || 'neon';
     tsel.onchange = () => { l.theme = tsel.value; l.accent = ''; renderProps(); redo(); };
-    field('Tema (os mesmos do Estúdio de telas)', tsel);
+    field('Tema (os do Estúdio de telas e as cenas realistas)', tsel);
     const msel = el('select');
     [['single', 'Só um tipo'], ['row', 'Lado a lado'], ['list', 'Um embaixo do outro'], ['rotate', 'Um de cada vez, trocando']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; msel.appendChild(o); });
     msel.value = l.mode || 'rotate';

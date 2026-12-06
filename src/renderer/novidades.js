@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.63', title: 'Últimos eventos com as cenas realistas', items: [
+      'Os últimos eventos (seguidor, sub, bits...) ganharam 5 temas novos que combinam com as cenas do Estúdio: Cena: Dragão, Gato, Cachorro, Ceifador e Lobo.',
+      'Cada um tem a foto da cena no fundo do card com um zoom lento, um efeito próprio (brasas, estrelas, luz do sol, neblina, neve) e um jeito próprio do nome entrar.',
+      'No Estúdio > Overlay ao vivo, se você escolheu um cenário realista no Vídeo em loop, o overlay já começa no tema da mesma cena. Também dá para escolher nas opções da camada, no Editor de cenas.'
+    ] },
     { v: '0.62', title: 'Cenários realistas no Estúdio', items: [
       'Estúdio de telas > Vídeo em loop: Dragão, Gato, Cachorro e Ceifador agora são cenas realistas que se mexem de verdade. O dragão vira para a tela e solta fogo, o gato anda no telhado e olha para você, o cachorro se vira abanando o rabo e o ceifador vem para frente e crava a foice no chão.',
       'Cenário novo: Lobo uivando para a lua, com neve caindo.',
