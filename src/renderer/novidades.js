@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.65.2', title: 'Câmera voltando para o lugar certo', items: [
+      'Se a câmera aparecer mais de uma vez na mesma cena do OBS, o GM agora move todas as cópias e esconde as extras. Antes uma cópia podia ficar grande na tela.',
+      'O GM confere se o OBS aceitou mudar a posição e o tamanho da câmera e, se não aceitou, tenta de novo e avisa (por exemplo, quando ela está travada com cadeado ou dentro de um grupo no OBS).',
+      'Nas opções da camada Câmera (Editor de cenas) aparece onde a câmera foi colocada da última vez e um botão "Recolocar câmera no OBS agora".'
+    ] },
     { v: '0.65.1', title: 'Câmera certa ao trocar de cena no OBS', items: [
       'Quando você troca de cena pelo OBS, o GM agora troca junto para a cena dele com o mesmo nome. Assim a câmera vai para o lugar certo (ex.: grande na conversa, pequena no canto no jogo).',
       'Se os nomes forem diferentes, escolha no Editor de cenas, em "Cena do OBS ligada". Também dá para não ligar nenhuma.'
