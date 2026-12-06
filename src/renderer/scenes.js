@@ -681,9 +681,29 @@
       field(T.title, pick);
       const status = el('p', 'muted', '');
       box.appendChild(status);
+      // como ficou no OBS da última vez (para achar o problema quando a câmera não vai para o lugar)
+      const camSt = el('div', 'cam-status muted');
+      const showSt = d => {
+        camSt.replaceChildren();
+        if (!d || !d.obs) { camSt.textContent = 'OBS desconectado: a câmera só muda de lugar com o OBS conectado ao GM.'; return; }
+        const L = d.last;
+        if (!L) { camSt.textContent = 'A câmera ainda não foi colocada no OBS desde que o GM abriu.'; return; }
+        const hora = new Date(L.at).toLocaleTimeString('pt-BR');
+        if (L.error) { camSt.append(el('b', 'bad', 'Erro: '), document.createTextNode(`${L.error} (${hora})`)); return; }
+        if (L.skipped === 'nogm') { camSt.textContent = `A cena atual do OBS ("${L.sceneName}") não tem a fonte Navegador do GM, então o GM não mexe na câmera nela (${hora}).`; return; }
+        if (L.skipped) { camSt.textContent = `Câmera não mexida (${L.skipped}, ${hora}).`; return; }
+        const p = (L.placed || []).map(x => `"${x.name}" em ${x.x},${x.y} com ${x.w}x${x.h}${x.copies ? ` (+${x.copies} cópia escondida)` : ''}`).join('; ');
+        camSt.textContent = `Última vez (${hora}), na cena do OBS "${L.sceneName}": ${p || 'nenhuma câmera nesta cena do GM, escondida'}.`;
+        if ((L.problems || []).length) camSt.appendChild(el('p', 'bad', L.problems.join('. ') + '.'));
+      };
+      box.appendChild(camSt);
+      api.invoke('obs:cam-status').then(r => { if (r && r.ok) showSt(r.data); });
       const row = el('div', 'row wrap');
       const rf = el('button', '', 'Atualizar lista'); rf.type = 'button'; rf.onclick = () => fill(l.source);
       row.appendChild(rf);
+      const rs = el('button', '', 'Recolocar câmera no OBS agora'); rs.type = 'button';
+      rs.onclick = async () => { const r = await call('obs:cam-sync'); if (r.ok) showSt(r.data); };
+      row.appendChild(rs);
       if (T.create) {
         const mk = el('button', '', T.create); mk.type = 'button';
         mk.title = 'Cria a fonte no OBS (se você ainda não tem uma) e já escolhe ela aqui';

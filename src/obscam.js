@@ -7,6 +7,7 @@ const GM_URL = /^https?:\/\/(127\.0\.0\.1|localhost):\d+\/overlay(\b|$|\?)/i;
 const NEW_KIND = { win32: 'dshow_input', darwin: 'av_capture_input_v2', linux: 'v4l2_input' };
 
 let chain = Promise.resolve(), timer = null, lastErr = '', lastErrAt = 0;
+let last = null;   // resultado da última vez que a câmera foi colocada no OBS (aparece no Editor de cenas)
 
 const CAP_KIND = /^(monitor_capture|window_capture|game_capture|screen_capture|display_capture|xshm_input|xcomposite_input|pipewire-(desktop|screen|window)-capture)/;
 async function listInputs(obs) {
@@ -56,8 +57,13 @@ async function apply(obs, active, all, flips) {
   const managed = new Set(all.map(src).filter(Boolean));
   const v = await obs.request('GetVideoSettings');
   const W = v.baseWidth || 1920, H = v.baseHeight || 1080;
-  const problems = [];
+  const problems = [], placed = [];
 
+  // a fonte dentro de um grupo do OBS: o GM não consegue mexer nela de lá (ela ficaria parada, grande ou pequena)
+  for (const g of items.filter(i => i.isGroup)) {
+    const kids = (await obs.request('GetGroupSceneItemList', { sceneName: g.sourceName }).catch(() => ({ sceneItems: [] }))).sceneItems || [];
+    for (const k of kids) if (managed.has(k.sourceName) && k.sceneItemEnabled) problems.push(`"${k.sourceName}" está dentro do grupo "${g.sourceName}" no OBS e fica parada lá. Tire ela do grupo ou esconda essa cópia`);
+  }
   // 1) esconde o que não está na cena atual do GM
   const want = new Map();   // fonte -> camada (a primeira da cena atual que usa a fonte)
   for (const l of active) { const n = src(l); if (n && !want.has(n)) want.set(n, l); }
@@ -89,18 +95,32 @@ async function apply(obs, active, all, flips) {
       const sw = tr && tr.sceneItemTransform && tr.sceneItemTransform.sourceWidth, sh = tr && tr.sceneItemTransform && tr.sceneItemTransform.sourceHeight;
       if (sw && sh) crop = { cropLeft: Math.round(lay.crop.l * sw), cropTop: Math.round(lay.crop.t * sh), cropRight: Math.round(lay.crop.r * sw), cropBottom: Math.round(lay.crop.b * sh) };
     }
-    await setTransform(obs, sceneName, it.sceneItemId, {
+    const want2 = {
       positionX: (lay.x / 100) * W, positionY: (lay.y / 100) * H, alignment: 5, rotation: 0, ...crop,
       boundsType: lay.fit === 'fit' ? 'OBS_BOUNDS_SCALE_INNER' : 'OBS_BOUNDS_SCALE_OUTER', boundsAlignment: 0,
       boundsWidth: Math.max(2, (lay.w / 100) * W), boundsHeight: Math.max(2, (lay.h / 100) * H)
-    });
+    };
+    // a mesma fonte aparece mais de uma vez nesta cena do OBS: todas vão para o mesmo lugar (senão uma cópia fica grande)
+    const copies = items.filter(i => i.sourceName === name && i.sceneItemId !== it.sceneItemId);
+    for (const cp of [it, ...copies]) await setTransform(obs, sceneName, cp.sceneItemId, want2);
+    // confere se o OBS aceitou; se não, tenta de novo do jeito mais simples
+    const got = await obs.request('GetSceneItemTransform', { sceneName, sceneItemId: it.sceneItemId }).then(r => r.sceneItemTransform || {}).catch(() => null);
+    const off = got && (Math.abs((got.positionX || 0) - want2.positionX) > 2 || Math.abs((got.positionY || 0) - want2.positionY) > 2 || Math.abs((got.boundsWidth || 0) - want2.boundsWidth) > 2 || Math.abs((got.boundsHeight || 0) - want2.boundsHeight) > 2);
+    if (off) {
+      await obs.request('SetSceneItemTransform', { sceneName, sceneItemId: it.sceneItemId, sceneItemTransform: { boundsType: want2.boundsType, boundsWidth: want2.boundsWidth, boundsHeight: want2.boundsHeight, boundsAlignment: 0 } }).catch(() => {});
+      await obs.request('SetSceneItemTransform', { sceneName, sceneItemId: it.sceneItemId, sceneItemTransform: { positionX: want2.positionX, positionY: want2.positionY, alignment: 5 } }).catch(() => {});
+      const again = await obs.request('GetSceneItemTransform', { sceneName, sceneItemId: it.sceneItemId }).then(r => r.sceneItemTransform || {}).catch(() => null);
+      if (again && Math.abs((again.boundsWidth || 0) - want2.boundsWidth) > 2) problems.push(`o OBS não aceitou mudar o tamanho de "${name}" (está ${Math.round(again.boundsWidth || again.width || 0)}x${Math.round(again.boundsHeight || again.height || 0)}). Confira se ela não está travada (cadeado) no OBS`);
+    }
+    for (const cp of copies) await obs.request('SetSceneItemEnabled', { sceneName, sceneItemId: cp.sceneItemId, sceneItemEnabled: false }).catch(() => {});
+    placed.push({ name, x: Math.round(want2.positionX), y: Math.round(want2.positionY), w: Math.round(want2.boundsWidth), h: Math.round(want2.boundsHeight), copies: copies.length });
     const [ci, gi] = [await idx(it.sceneItemId), await idx(gm.sceneItemId)];
     if (lay.front) { if (ci !== gi + 1) await obs.request('SetSceneItemIndex', { sceneName, sceneItemId: it.sceneItemId, sceneItemIndex: ci < gi ? gi : gi + 1 }); }
     else if (ci !== gi - 1) await obs.request('SetSceneItemIndex', { sceneName, sceneItemId: it.sceneItemId, sceneItemIndex: ci > gi ? gi : gi - 1 });
     await obs.request('SetSceneItemEnabled', { sceneName, sceneItemId: it.sceneItemId, sceneItemEnabled: true });
   }
   if (all.some(l => !l.source && l.kind !== 'src') && !auto) problems.push('não achei nenhuma câmera no OBS');
-  return { sceneName, problems };
+  return { sceneName, problems, placed };
 }
 
 // Agenda uma sincronização (várias trocas seguidas viram uma só) e roda uma de cada vez.
@@ -108,11 +128,15 @@ function sync(obs, active, all, onProblem, flips) {
   clearTimeout(timer);
   timer = setTimeout(() => {
     chain = chain.then(() => apply(obs, active, all, flips)).then(r => {
+      last = { at: Date.now(), ...(r || {}) };
       if (r && r.problems && r.problems.length && onProblem) {
         const msg = 'Câmera: ' + r.problems.join('; ') + '. Escolha a fonte certa na camada Câmera (Editor de cenas).';
         if (msg !== lastErr || Date.now() - lastErrAt > 60000) { lastErr = msg; lastErrAt = Date.now(); onProblem(msg); }
       }
-    }).catch(e => { if (onProblem && e.message !== lastErr) { lastErr = e.message; lastErrAt = Date.now(); onProblem('Câmera no OBS: ' + e.message); } });
+    }).catch(e => {
+      last = { at: Date.now(), error: e.message };
+      if (onProblem && (e.message !== lastErr || Date.now() - lastErrAt > 20000)) { lastErr = e.message; lastErrAt = Date.now(); onProblem('Câmera no OBS: ' + e.message); }
+    });
   }, 150);
 }
 
@@ -162,4 +186,4 @@ async function setDevice(obs, inputName, value) {
   await obs.request('SetInputSettings', { inputName, inputSettings: { [propertyName]: hit ? hit.value : value } });
 }
 
-module.exports = { listInputs, sync, apply, create, devices, setDevice };
+module.exports = { listInputs, sync, apply, create, devices, setDevice, status: () => last };
