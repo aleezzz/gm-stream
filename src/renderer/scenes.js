@@ -612,7 +612,7 @@
       const colorIn = (label, key, def) => { const c = el('input'); c.type = 'color'; c.value = l[key] || def; c.oninput = () => { l[key] = c.value; renderCanvas(); save(); }; const lb = el('label', '', label); lb.appendChild(c); return lb; };
       row.append(colorIn('Texto', 'color', '#ffffff'), colorIn('Fundo', 'bg', '#14141c'), colorIn('Destaque', 'accent', '#a393ff'));
       box.appendChild(row);
-      [['showCover', 'Mostrar a capa da música'], ['showBar', 'Mostrar o tempo da música'], ['showBy', 'Mostrar quem pediu'], ['showNext', 'Mostrar a próxima música'], ['hideIdle', 'Sumir quando não tem música tocando']].forEach(([k, label]) => {
+      [['showCover', 'Mostrar a capa da música'], ['showBar', 'Mostrar o tempo da música'], ['showBy', 'Mostrar quem pediu'], ['showNext', 'Mostrar a próxima música'], ['hideIdle', 'Sumir quando não tem música tocando ou está pausada']].forEach(([k, label]) => {
         const lb = el('label', 'check'), c = el('input'); c.type = 'checkbox'; c.checked = k === 'showNext' ? !!l[k] : l[k] !== false;
         c.onchange = () => { l[k] = c.checked; renderCanvas(); save(); };
         lb.append(c, document.createTextNode(' ' + label)); box.appendChild(lb);
