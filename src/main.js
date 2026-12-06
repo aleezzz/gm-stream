@@ -1097,6 +1097,8 @@ handle('fx:calibrate', async name => {
   }
 });
 handle('obs:video-inputs', () => obscam.listInputs(obs));
+handle('obs:cam-status', () => ({ obs: !!(obs.state && obs.state.connected), last: obscam.status() }));
+handle('obs:cam-sync', () => new Promise(res => { camSync(); setTimeout(() => res({ obs: !!(obs.state && obs.state.connected), last: obscam.status() }), 1200); }));
 handle('obs:cam-create', what => obscam.create(obs, ['camera', 'screen', 'window', 'game'].includes(what) ? what : 'camera'));
 handle('obs:cam-devices', name => obscam.devices(obs, String(name || '')));
 handle('obs:cam-device', (name, value) => obscam.setDevice(obs, String(name || ''), value).then(() => camSync()));
