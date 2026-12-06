@@ -1,6 +1,12 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.64', title: 'Ações na tela pelo chat e pelos pontos do canal', items: [
+      'Bot do GM > Ações na tela: o público faz algo aparecer no OBS por um tempo digitando um comando (ex.: !qrcode) ou resgatando com pontos do canal da Twitch. Depois do tempo, tudo volta sozinho.',
+      'Cada ação pode mostrar uma camada das Cenas (ex.: a imagem do QR code), trocar para outra cena por alguns segundos ou mostrar uma imagem com som e texto.',
+      'Dá para escolher quem pode usar, o tempo de espera geral e por pessoa, e uma resposta no chat. Tem o botão "+ Exemplo: QR code" e o "Testar".',
+      'Funciona mesmo com o bot desligado. Se a ação der erro num resgate, os pontos são devolvidos.'
+    ] },
     { v: '0.63', title: 'Últimos eventos com as cenas realistas', items: [
       'Os últimos eventos (seguidor, sub, bits...) ganharam 5 temas novos que combinam com as cenas do Estúdio: Cena: Dragão, Gato, Cachorro, Ceifador e Lobo.',
       'Cada um tem a foto da cena no fundo do card com um zoom lento, um efeito próprio (brasas, estrelas, luz do sol, neblina, neve) e um jeito próprio do nome entrar.',
