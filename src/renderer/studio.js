@@ -1,6 +1,7 @@
 // Estúdio de telas: cria imagens 1920x1080 para o OBS (iniciando, volto já, encerrando, moldura de gameplay, conversa).
 (() => {
-  const W = 1920, H = 1080, DUR = 8000;
+  const W = 1920, H = 1080, DUR0 = 8000;
+  let DUR = DUR0;   // vídeos realistas: a gravação tem o tamanho exato do loop do vídeo, para repetir sem corte
   const M = window.gmMotifs;
 
   HELP.studio = {
@@ -9,7 +10,7 @@
       'Troque os textos à esquerda. A prévia atualiza na hora. Escolha um tema nas miniaturas, a fonte e, se quiser, uma cor de destaque só sua.',
       'Baixar PNG salva a imagem no seu PC, para usar em qualquer programa. Adicionar à cena atual coloca a imagem direto numa cena do GM Stream, que já aparece no OBS pelo link único.',
       'Gameplay e Só conversando têm áreas transparentes (webcam, jogo e chat). Ao clicar em "Adicionar à cena atual", o GM já cria a camada Câmera na janela da webcam e o OBS mostra a sua câmera ali. O jogo (captura de jogo do OBS) fica ATRÁS da fonte do GM no OBS.',
-      'Vídeo em loop: troque o formato para "Vídeo em loop", escolha um cenário (Relevo, Dragão, Gato, Cachorro, Ceifador) e clique em gravar. São 8 segundos que repetem sem corte. Ele entra na cena como uma camada de vídeo.',
+      'Vídeo em loop: troque o formato para "Vídeo em loop", escolha um cenário (Relevo, Dragão, Gato, Cachorro, Ceifador, Lobo) e clique em gravar. O vídeo repete sem corte. Dragão, Gato, Cachorro e Ceifador são cenas realistas que se mexem de verdade; o Lobo é uma foto com neve caindo. Ele entra na cena como uma camada de vídeo.',
       'Overlay ao vivo: mostra o último seguidor, sub, presente, bits, raid e doação no tema escolhido. O nome entra animado e se ajusta sozinho ao tamanho. "Adicionar à cena atual" coloca na cena do GM; "Copiar link para o OBS" serve para uma fonte Navegador separada. Também dá para adicionar pelo Editor de cenas (+ Últimos eventos).'
     ],
     note: 'Tudo fica salvo: ao reabrir, seus textos e escolhas estão lá. A imagem é estática; para trocar o texto, edite aqui e adicione de novo.'
@@ -258,7 +259,10 @@
     drawVideo(ctx, p, S.tpl);
   }
   function startLoop() { if (!running) { running = true; requestAnimationFrame(loop); } }
-  function record(label) {
+  async function record(label) {
+    const mo = M[cur().motif];
+    DUR = (mo && mo.loopMs && mo.loopMs()) || DUR0;
+    if (mo && mo.restart && DUR !== DUR0) await mo.restart();
     return new Promise((resolve, reject) => {
       if (!window.MediaRecorder) return reject(new Error('Este computador não consegue gravar vídeo.'));
       const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
@@ -383,7 +387,7 @@
     canvas.hidden = live; $('studio-live').hidden = !live;
     if (live) { $('studio-export').textContent = 'Copiar link para o OBS'; $('studio-scene').textContent = 'Adicionar à cena atual'; return; }
     const v = S.mode === 'video';
-    $('studio-export').textContent = v ? 'Gravar e salvar vídeo (8 s)' : 'Baixar PNG';
+    $('studio-export').textContent = v ? 'Gravar e salvar vídeo em loop' : 'Baixar PNG';
     $('studio-scene').textContent = v ? 'Gravar e adicionar à cena' : 'Adicionar à cena atual';
   }
   $('studio-export').onclick = async () => {

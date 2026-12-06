@@ -314,6 +314,48 @@
     vignette(c);
   }
 
+  // ---------- Cenários realistas: foto e vídeo em loop gerados com IA (pasta cenarios/) ----------
+  // O vídeo começa e termina no mesmo quadro, então repete sem corte. Enquanto ele carrega (ou se faltar), aparece a foto;
+  // sem os dois, cai no desenho antigo. O lobo é só foto, com neve feita aqui por cima.
+  const media = {};
+  function realMedia(id, video) {
+    if (media[id]) return media[id];
+    const img = new Image(); img.src = `cenarios/${id}.jpg`;
+    let v = null;
+    if (video) {
+      v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+      v.addEventListener('error', () => { v.failed = true; });
+      v.src = `cenarios/${id}.mp4`; v.play().catch(() => {});
+    }
+    return (media[id] = { img, v });
+  }
+  function cover(c, src, sw, sh) { const k = Math.max(W / sw, H / sh), w = sw * k, h = sh * k; c.drawImage(src, (W - w) / 2, (H - h) / 2, w, h); }
+  function real(id, video, fallback, extra) {
+    return (c, p, T) => {
+      const m = realMedia(id, video);
+      if (m.v && !m.v.failed && m.v.readyState >= 2) { if (m.v.paused) m.v.play().catch(() => {}); cover(c, m.v, m.v.videoWidth, m.v.videoHeight); }
+      else if (m.img.complete && m.img.naturalWidth) cover(c, m.img, m.img.naturalWidth, m.img.naturalHeight);
+      else return fallback(c, p, T);
+      if (extra) extra(c, p, T);
+    };
+  }
+  function snow(c, p) {   // neve caindo em loop perfeito (cada floco anda um número inteiro de telas por volta)
+    const r = rng(61);
+    for (let i = 0; i < 140; i++) {
+      const x0 = r() * W, y0 = r() * H, s = 1.5 + r() * 3.5, sp = 1 + Math.floor(r() * 2), ph = r() * TAU;
+      const y = mod(y0 + p * H * sp, H + 20) - 10, x = x0 + Math.sin(p * TAU * sp + ph) * 30;
+      c.fillStyle = rgba('#ffffff', .35 + s / 10); c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+    }
+  }
+  const loopMs = id => () => { const m = media[id]; return m && m.v && !m.v.failed && m.v.duration ? m.v.duration * 1000 : 0; };
+  const restart = id => async () => {   // para gravar: volta o vídeo ao começo e espera ele estar pronto
+    const m = realMedia(id, true), v = m.v;
+    if (!v || v.failed) return;
+    v.currentTime = 0;
+    await new Promise(res => { if (v.readyState >= 2 && !v.seeking) return res(); v.addEventListener('seeked', res, { once: true }); setTimeout(res, 1500); });
+    await v.play().catch(() => {});
+  };
+
   let noise = null;
   function grain(c, p) {   // ruído fino: esconde as faixas dos degradês
     if (!noise) {
@@ -329,9 +371,10 @@
   window.gmMotifs = {
     grain,
     relevo: { name: 'Relevo', accent: '#ff3b30', bg1: '#2a0606', draw: relevo },
-    dragao: { name: 'Dragão', accent: '#ff7a18', bg1: '#2a0606', draw: dragao },
-    gato: { name: 'Gato', accent: '#ffd166', bg1: '#1b1240', draw: gato },
-    cachorro: { name: 'Cachorro', accent: '#ff9f43', bg1: '#3b1f5e', draw: cachorro },
-    ceifador: { name: 'Ceifador', accent: '#7cffb2', bg1: '#0b1f1c', draw: ceifador }
+    dragao: { name: 'Dragão', accent: '#ff7a18', bg1: '#2a0606', draw: real('dragao', true, dragao), loopMs: loopMs('dragao'), restart: restart('dragao') },
+    gato: { name: 'Gato', accent: '#ffd166', bg1: '#1b1240', draw: real('gato', true, gato), loopMs: loopMs('gato'), restart: restart('gato') },
+    cachorro: { name: 'Cachorro', accent: '#ff9f43', bg1: '#3b1f5e', draw: real('cachorro', true, cachorro), loopMs: loopMs('cachorro'), restart: restart('cachorro') },
+    ceifador: { name: 'Ceifador', accent: '#7cffb2', bg1: '#0b1f1c', draw: real('ceifador', true, ceifador), loopMs: loopMs('ceifador'), restart: restart('ceifador') },
+    lobo: { name: 'Lobo', accent: '#9fd8ff', bg1: '#0a1426', draw: real('lobo', false, gato, snow) }
   };
 })();
