@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.65', title: 'Controle pelo celular', items: [
+      'Adicionais > Controle pelo celular: ligue e leia o QR code com o celular (no mesmo Wi-Fi). Dá para adicionar na tela inicial e usar como um app.',
+      'Pelo celular: trocar de cena, mostrar e esconder camadas, disparar as Ações na tela, controlar a música (pausar, pular, volume, fila e playlist), ver e mandar mensagens no chat, modos do chat, pular e pausar alertas, e controlar o OBS (live, gravação, microfone, replay e cenas), além de marcador, clipe e comercial.',
+      'Protegido por senha dentro do QR code. Se precisar, clique em "Trocar a senha" para desconectar os celulares.'
+    ] },
     { v: '0.64', title: 'Ações na tela pelo chat e pelos pontos do canal', items: [
       'Bot do GM > Ações na tela: o público faz algo aparecer no OBS por um tempo digitando um comando (ex.: !qrcode) ou resgatando com pontos do canal da Twitch. Depois do tempo, tudo volta sozinho.',
       'Cada ação pode mostrar uma camada das Cenas (ex.: a imagem do QR code), trocar para outra cena por alguns segundos ou mostrar uma imagem com som e texto.',
