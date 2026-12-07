@@ -1,26 +1,9 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
-    { v: '0.68.2', title: 'Câmera e captura de tela aparecem na hora', items: [
-      'Depois da transição, a câmera demorava 1 a 2 segundos para aparecer e a captura de tela/jogo deixava a tela preta. Era o OBS religando essas fontes, porque o GM desligava elas.',
-      'Agora o GM não desliga mais: quando uma câmera ou captura não está na cena, ela fica fora da tela, mas ligada. Assim volta na hora. (A luz da webcam pode ficar acesa mesmo quando ela não aparece na live.)'
-    ] },
-    { v: '0.68.1', title: 'Sem tela preta no fim da transição', items: [
-      'Com "cena nova só no fim", aparecia um instante de tela preta depois do vídeo (stinger). Agora a cena entra colada no fim do vídeo, na hora, sem esmaecer.',
-      'A câmera do OBS é pedida um pouco antes do fim, para aparecer junto com o resto da cena.'
-    ] },
-    { v: '0.68.0', title: 'Cena nova só no fim da transição', items: [
-      'Nas transições Vídeo (stinger), Esmaecer, Cortina, Faixas, Flash e Glitch, a cena nova inteira (camadas, imagens, textos e a câmera) fica escondida enquanto a transição passa e aparece toda junta quando ela termina.',
-      'Vem ligado. Para voltar ao jeito antigo, desmarque "Mostrar a cena nova só quando a transição terminar" em Transições.',
+    { v: '0.68.3', title: 'Transições como eram na 0.67.0', items: [
+      'As mudanças de transição e câmera feitas nas versões de teste 0.67.1 a 0.68.2 foram desfeitas. Transições, câmera e captura do OBS voltaram a funcionar exatamente como na 0.67.0.',
       'Novidades: a etiqueta "sua versão" agora fica na versão certa (antes ficava na 0.67 mesmo depois de atualizar).'
-    ] },
-    { v: '0.67.2', title: 'Câmera só no fim de todas as transições', items: [
-      'Agora vale para todas as transições, inclusive Vídeo (stinger), Cortina, Faixas, Flash e Glitch: a câmera que muda de lugar some no começo e só volta quando a transição termina.',
-      'No Vídeo (stinger), o GM espera o vídeo acabar de verdade (seja qual for a duração dele) antes de mostrar a câmera de novo.'
-    ] },
-    { v: '0.67.1', title: 'Câmera acompanha a transição', items: [
-      'Nas transições Esmaecer, Deslizar, Empurrar, Zoom, Desfocar e Círculo, a câmera aparecia na metade da troca, por cima do fundo da cena nova que ainda estava entrando. Agora ela some no começo e volta quando a transição termina, já no lugar certo.',
-      'Se a câmera fica no mesmo lugar nas duas cenas, ela continua na tela sem piscar. Nas transições que cobrem a tela (Cortina colorida, Faixas, Flash, Glitch e Vídeo), a troca continua acontecendo por baixo da cobertura.'
     ] },
     { v: '0.67', title: 'Atualização pelo próprio GM', items: [
       'O GM procura versão nova sozinho (ao abrir e a cada 6 horas). Quando tiver, aparece o botão verde "Atualizar para ..." no topo, ao lado de Novidades.',
