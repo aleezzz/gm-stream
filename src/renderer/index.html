@@ -78,6 +78,7 @@
     <div class="profile-box" title="Perfil de layout">
       <select id="profile-sel" aria-label="Perfil de layout"></select>
       <button type="button" id="profile-manage" title="Gerenciar perfis">Perfis</button>
+      <button type="button" id="upd-btn" class="upd-btn" hidden title="Tem uma versão nova do GM Stream"></button>
       <button type="button" id="open-news" title="Novidades da atualização">Novidades<span id="news-dot" class="news-dot" hidden></span></button>
     </div>
   </header>
@@ -441,8 +442,14 @@
   </dialog>
   <dialog id="news-dlg">
     <div class="stack">
-      <div class="sc-head"><h2>Novidades <span id="news-ver" class="muted"></span></h2><button type="button" id="news-close">Fechar</button></div>
+      <div class="sc-head"><h2>Novidades <span id="news-ver" class="muted"></span></h2><div class="row"><button type="button" id="news-upd">Procurar atualização</button><button type="button" id="news-close">Fechar</button></div></div>
       <div id="news-body" class="stack"></div>
+    </div>
+  </dialog>
+  <dialog id="upd-dlg">
+    <div class="stack">
+      <div class="sc-head"><h2>Atualização do GM Stream</h2><button type="button" id="upd-close">Fechar</button></div>
+      <div id="upd-body" class="stack"></div>
     </div>
   </dialog>
   <dialog id="profile-dlg">
@@ -824,6 +831,7 @@
   <script src="playlists-ui.js"></script>
   <script src="plpanel.js"></script>
   <script src="remote-ui.js"></script>
+  <script src="update-ui.js"></script>
   <script src="triggers-ui.js"></script>
   <script src="bot-ui.js"></script>
   <script src="alerts-ui.js"></script>
