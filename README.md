@@ -263,6 +263,13 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.69.0:** topo só com os serviços conectados; caixinha "Essencial" por serviço em Configurações (`ess_<serviço>`, Twitch já marcada): essencial aparece sempre, vermelha (`.pill.down`) quando cai; aviso ao abrir (`startupCheck`, 20 s) dos essenciais e configurados que não conectaram.
+- **0.68.3:** desfeitas as mudanças de transição/câmera da 0.67.1 à 0.68.2 (`main.js`, `obscam.js`, `transitions.js`, `overlay.html`, `transitions-ui.js` iguais à 0.67.0); fica só a correção da etiqueta "sua versão" em Novidades.
+- **0.68.2:** `obscam.apply` não desliga mais as fontes fora da cena: leva para fora da tela (-3x a tela) e deixa ligadas, para não demorarem a religar (webcam/captura).
+- **0.68.1:** sem tela preta no fim: cena nova entra sem esmaecer, no stinger 40 ms antes do fim do vídeo; o overlay manda `trNear` ~300 ms antes do fim e o GM já pede a câmera ao OBS.
+- **0.68.0:** transição com a cena nova só no fim (`late` em `transitions.js`, tipos `LATE`); o overlay avisa troca e fim (`trSwap`/`trDone`) e a câmera do OBS acompanha; Novidades marca a versão exata.
+- **0.67.2:** câmera só no fim de todas as transições; no stinger o overlay avisa o fim (`/report` com `trDone`) e o GM mostra a câmera nessa hora (reserva de 8 s).
+- **0.67.1:** câmera do OBS na transição: nas que não cobrem a tela ela some no começo e volta no fim (`camHideForTransition` no `main.js`); se o lugar não muda, não pisca.
 - **0.67.0:** atualização pelo próprio GM: lê o `gm-versao.json` público no Drive, avisa, baixa o instalador, confere o SHA-256 e instala em silêncio.
 - **0.66.1:** o OBS reconecta sozinho (vigia a cada 15 s, tempo limite de conexão e ao voltar da suspensão); correção: os segredos (logins, senha do OBS) eram lidos antes do app ficar pronto e podiam ser gravados em branco; agora só são abertos depois e nunca são apagados.
 - **0.66.0:** playlists pelo celular (trocar e adicionar por link/nome) e importar link de playlist do YouTube/Spotify como playlist nova.

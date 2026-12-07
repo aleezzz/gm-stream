@@ -1,6 +1,15 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.69.0', title: 'Topo só com o que está conectado', items: [
+      'No topo, ao lado do nome GM Stream, só aparecem os serviços conectados (Streamlabs, StreamElements, Spotify, YouTube, Kick, TikTok). O que não está conectado some.',
+      'Em Configurações, cada serviço tem a caixinha "Essencial: mostrar sempre no topo". Marcado, ele aparece sempre: verde quando conectado, amarelo enquanto reconecta e vermelho quando cai (clique nele vermelho para abrir as Configurações). A Twitch já vem marcada.',
+      'Ao abrir o GM, depois de uns 20 segundos, aparece um aviso com o que não conectou: os essenciais e os que você configurou. O TikTok só entra no aviso se for essencial, porque ele só conecta quando você está ao vivo lá.'
+    ] },
+    { v: '0.68.3', title: 'Transições como eram na 0.67.0', items: [
+      'As mudanças de transição e câmera feitas nas versões de teste 0.67.1 a 0.68.2 foram desfeitas. Transições, câmera e captura do OBS voltaram a funcionar exatamente como na 0.67.0.',
+      'Novidades: a etiqueta "sua versão" agora fica na versão certa (antes ficava na 0.67 mesmo depois de atualizar).'
+    ] },
     { v: '0.67', title: 'Atualização pelo próprio GM', items: [
       'O GM procura versão nova sozinho (ao abrir e a cada 6 horas). Quando tiver, aparece o botão verde "Atualizar para ..." no topo, ao lado de Novidades.',
       'Clique, veja o que mudou e use "Baixar e instalar". O GM baixa, confere se o arquivo é o original, fecha, instala e abre de novo sozinho. Configurações, logins, cenas e playlists continuam.',
@@ -323,10 +332,12 @@
   function draw() {
     const body = $('news-body'); body.replaceChildren();
     $('news-ver').textContent = cur ? 'Versão ' + cur : '';
+    // "sua versão": a entrada exata (0.67.2); se não tiver, a da série (0.67)
+    const mine = cur ? (CHANGELOG.find(e => e.v === cur) || CHANGELOG.find(e => e.v === major(cur))) : null;
     for (const e of CHANGELOG) {
-      const box = el('div', 'news-ver' + (cur && major(cur) === e.v ? ' cur' : ''));
+      const box = el('div', 'news-ver' + (e === mine ? ' cur' : ''));
       const h = el('h3', '', (/^\d/.test(e.v) ? e.v + ' - ' : '') + e.title);
-      if (cur && major(cur) === e.v) h.appendChild(el('span', 'tag', 'sua versão'));
+      if (e === mine) h.appendChild(el('span', 'tag', 'sua versão'));
       box.appendChild(h);
       const ul = el('ul'); e.items.forEach(t => ul.appendChild(el('li', '', t))); box.appendChild(ul);
       body.appendChild(box);
