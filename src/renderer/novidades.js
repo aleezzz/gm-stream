@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.68.2', title: 'Câmera e captura de tela aparecem na hora', items: [
+      'Depois da transição, a câmera demorava 1 a 2 segundos para aparecer e a captura de tela/jogo deixava a tela preta. Era o OBS religando essas fontes, porque o GM desligava elas.',
+      'Agora o GM não desliga mais: quando uma câmera ou captura não está na cena, ela fica fora da tela, mas ligada. Assim volta na hora. (A luz da webcam pode ficar acesa mesmo quando ela não aparece na live.)'
+    ] },
     { v: '0.68.1', title: 'Sem tela preta no fim da transição', items: [
       'Com "cena nova só no fim", aparecia um instante de tela preta depois do vídeo (stinger). Agora a cena entra colada no fim do vídeo, na hora, sem esmaecer.',
       'A câmera do OBS é pedida um pouco antes do fim, para aparecer junto com o resto da cena.'
