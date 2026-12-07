@@ -861,3 +861,9 @@ header .pills { gap: 6px; }
 .setup-plats { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; }
 .setup-plat { padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--btn); font-weight: 600; }
 .setup-plat:has(input:checked) { border-color: var(--accent); }
+
+/* Editor de cenas: prévia ao vivo das camadas Link */
+#sc-canvas .sc-live { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; color-scheme: normal; z-index: 0; }
+#sc-canvas.live .lbox.web { background: transparent; }
+#sc-canvas.live .lbox.web .lbl { opacity: .55; }
+.sc-live-opt { margin-top: 6px; }

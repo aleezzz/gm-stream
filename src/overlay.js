@@ -163,6 +163,10 @@ function start(onError, fonts, report) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(html);
     }
+    if (url.pathname === '/links-previa') {   // prévia ao vivo das camadas Link no Editor de cenas (só dentro do GM)
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(__dirname, 'overlay', 'linksprevia.html'), 'utf8'));
+    }
     if (url.pathname === '/alertas') {   // só os alertas (links) posicionados no GM, para um browser source separado no OBS
       const html = fs.readFileSync(path.join(__dirname, 'overlay', 'alertas.html'), 'utf8').replace('__VERSION__', version());
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });

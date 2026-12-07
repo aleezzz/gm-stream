@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.71.0', title: 'Prévia ao vivo dos links nas cenas', items: [
+      'No Editor de cenas, as camadas Link (QR code, alertas, metas, widgets de sites) agora aparecem de verdade no quadro, como em Alertas por link. Elas acompanham enquanto você arrasta, muda o tamanho ou corta.',
+      'Para desligar (por exemplo, se um alerta tocar som enquanto você edita), desmarque "Prévia ao vivo dos links" embaixo do quadro.'
+    ] },
     { v: '0.70.0', title: 'GM para quem faz live no Kick ou no YouTube', items: [
       'Primeiros passos: a primeira pergunta agora é "Onde você faz live?" (Twitch, Kick, YouTube, TikTok; pode marcar mais de uma). O guia mostra só os passos dessas plataformas, e elas viram "essenciais" no topo.',
       'Comandos pelo chat do Kick, do YouTube e do TikTok: !sr, !musica, !fila, !remover, os comandos do Bot do GM e as Ações na tela (ex.: !qrcode) funcionam lá também.',
