@@ -659,13 +659,29 @@ function sceneMessage() {
   return { type: 'scene', id: scene ? scene.id : '', name: scene ? scene.name : '', layers, transition: sceneTransition(c, scene) };
 }
 // Câmera: o OBS mostra a webcam no lugar da camada "Câmera" da cena ativa
-function camSync() {
+function camLayers() {
   const c = cfg.get();
   const scene = (c.scenes || []).find(s => s.id === c.activeScene);
   const isCam = l => l.type === 'camera';
   const all = [...(c.scenes || []).flatMap(s => s.layers), ...(c.globalLayers || [])].filter(isCam);
   const active = [...(scene ? scene.layers : []), ...(c.globalLayers || [])].filter(l => isCam(l) && l.visible !== false);
+  return { c, all, active };
+}
+// "assinatura" de onde a câmera fica: se for igual nas duas cenas, ela não precisa sumir na transição
+const camKey = l => JSON.stringify([l.source || '', l.kind || '', l.x, l.y, l.w, l.h, l.fit || '', !!l.front, l.crop || null]);
+let camShown = new Set();
+function camSync() {
+  const { c, all, active } = camLayers();
+  camShown = new Set(active.map(camKey));
   obscam.sync(obs, active, all, msg => notify(msg), c.camFx || {});
+}
+// Transições que não cobrem a tela (esmaecer, deslizar, zoom...): a câmera que muda de lugar some no começo
+// e só volta no fim, junto com a cena nova já inteira (antes ela aparecia na metade, por cima do fundo ainda entrando).
+function camHideForTransition() {
+  const { c, all, active } = camLayers();
+  const keep = active.filter(l => camShown.has(camKey(l)));
+  camShown = new Set(keep.map(camKey));
+  obscam.sync(obs, keep, all, msg => notify(msg), c.camFx || {});
 }
 obs.on('ready', camSync);
 // Cena trocada no OBS: se ela estiver ligada a uma cena do GM (pelo nome, ou escolhida no Editor de cenas),
@@ -689,8 +705,14 @@ function pushScene() {
   lastPushed = msg.id;
   clearTimeout(camTimer);
   const t = msg.transition;
-  const wait = changed && t.type !== 'cut' ? (t.type === 'stinger' ? 1500 * t.cut / 100 : t.type === 'bars' ? t.ms * 0.62 : t.ms / 2) : 0;
-  if (wait) camTimer = setTimeout(camSync, wait); else camSync();
+  const covers = ['flash', 'wipe', 'bars', 'glitch', 'stinger'].includes(t.type);   // a tela fica coberta na metade: troca ali
+  if (changed && t.type !== 'cut' && !covers) {
+    camHideForTransition();
+    camTimer = setTimeout(camSync, Math.max(0, t.ms - 120));   // ~120 ms para o OBS aplicar: aparece quando a transição termina
+  } else {
+    const wait = changed && t.type !== 'cut' ? (t.type === 'stinger' ? 1500 * t.cut / 100 : t.type === 'bars' ? t.ms * 0.62 : t.ms / 2) : 0;
+    if (wait) camTimer = setTimeout(camSync, wait); else camSync();
+  }
   {   // estilo do chat para a página só de chat (/chat): a camada Chat da cena ativa, senão a primeira que existir
     const c = cfg.get(), sc = (c.scenes || []).find(s => s.id === c.activeScene);
     const all = [...(sc ? sc.layers : []), ...(c.globalLayers || []), ...(c.scenes || []).flatMap(s => s.layers)];
