@@ -4,7 +4,7 @@
   const DIRS = ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'];
   const TYPE_NAME = { web: 'Link', image: 'Imagem', video: 'Vídeo', songcard: 'Card de música', text: 'Texto', nowplaying: 'Música tocando', camera: 'Câmera', chat: 'Chat', lastev: 'Últimos eventos' };
   const NEW = {
-    web: { name: 'Link', x: 0, y: 0, w: 100, h: 100, url: '', refresh: 0 },
+    web: { name: 'Link', x: 0, y: 0, w: 100, h: 100, url: '', refresh: 0, scale: true, pageW: 1920, pageH: 1080 },
     image: { name: 'Imagem', x: 5, y: 5, w: 20, h: 20, image: '' },
     songcard: { name: 'Card de música', x: 2, y: 82, w: 28, h: 13, color: '#ffffff', bg: '#0d1430', accent: '#22d3ee', size: 30, font: 'Segoe UI', showNext: false, showBy: true, showBar: true, showCover: true, hideIdle: true },
     lastev: { name: 'Últimos eventos', x: 66, y: 3, w: 31, h: 10, theme: 'neon', accent: '', font: '', types: ['follow', 'sub', 'gift', 'bits', 'raid', 'donation'], mode: 'rotate', interval: 8, showLabel: true, showDetail: true, showIcon: true, iconStyle: 'anim' },
@@ -335,7 +335,7 @@
   function linkLayers() {
     const g = (sel === GLOBAL ? [] : data.globalLayers || []).map(l => ({ l, g: true })), mine = layersOf(sel).map(l => ({ l, g: false }));
     return [...mine, ...g].filter(({ l }) => l.type === 'web' && l.visible !== false && /^https?:\/\//i.test(l.url || ''))
-      .map(({ l }) => ({ id: l.id, url: l.url, x: l.x, y: l.y, w: l.w, h: l.h, opacity: l.opacity, inner: window.GMXform.cropStyle(window.GMXform.cropOf(l)) }));
+      .map(({ l }) => ({ id: l.id, url: l.url, x: l.x, y: l.y, w: l.w, h: l.h, opacity: l.opacity, crop: l.crop || null, scale: !!l.scale, pageW: l.pageW, pageH: l.pageH, inner: window.GMXform.cropStyle(window.GMXform.cropOf(l)) }));
   }
   function sendLinks() {
     cancelAnimationFrame(linkRaf);
@@ -666,6 +666,25 @@
         redraw();
       }));
       field('Recarregar a cada (segundos, 0 = nunca)', number(l.refresh || 0, 0, 86400, 1, v => { l.refresh = v; save(); }));
+      // Encolher junto (como no OBS): a página fica no tamanho dela e diminui/aumenta com a caixa, sem cortar
+      const boxPx = () => { const c = window.GMXform.cropOf(l), fw = Math.max(0.05, 1 - c.l - c.r), fh = Math.max(0.05, 1 - c.t - c.b); return [Math.round(l.w * 19.2 / fw), Math.round(l.h * 10.8 / fh)]; };
+      const scl = el('label', 'check'), scc = el('input'); scc.type = 'checkbox'; scc.checked = !!l.scale;
+      scc.onchange = () => {
+        l.scale = scc.checked;
+        if (l.scale && !(l.pageW > 0 && l.pageH > 0)) [l.pageW, l.pageH] = boxPx();
+        renderProps(); sendLinks(); save();
+      };
+      scl.append(scc, document.createTextNode(' Diminuir e aumentar o conteúdo junto com a caixa (sem cortar)'));
+      box.appendChild(scl);
+      if (l.scale) {
+        field('Tamanho da página do link (largura x altura em px)', (() => {
+          const r = el('div', 'row');
+          r.append(number(l.pageW || 1920, 50, 7680, 1, v => { l.pageW = v; sendLinks(); save(); }), number(l.pageH || 1080, 50, 4320, 1, v => { l.pageH = v; sendLinks(); save(); }),
+            (() => { const b = el('button', '', 'Usar o tamanho atual da caixa'); b.type = 'button'; b.onclick = () => { [l.pageW, l.pageH] = boxPx(); renderProps(); sendLinks(); save(); }; return b; })());
+          return r;
+        })());
+        box.appendChild(el('p', 'muted', 'Igual à largura e altura da fonte Navegador no OBS. Ajuste a caixa até o conteúdo ficar inteiro, clique em "Usar o tamanho atual da caixa" e depois diminua à vontade: tudo encolhe junto.'));
+      }
       box.appendChild(el('p', 'muted', 'Cole o endereço do widget do site (alertas, metas, chat...). Alguns sites não permitem aparecer dentro de outra página.'));
     }
     if (l.type === 'chat') {
