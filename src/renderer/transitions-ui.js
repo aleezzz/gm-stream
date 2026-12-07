@@ -40,11 +40,11 @@
   }
   function get() {
     const v = vals[scope] || T.DEF;
-    return T.norm({ ...v, ms: Number($('tr-ms').value), dir: $('tr-dir').value, color: $('tr-c1').value, color2: $('tr-c2').value, cut: Number($('tr-cut').value), sound: $('tr-sound').checked, video: v.video, type: v.type });
+    return T.norm({ ...v, ms: Number($('tr-ms').value), dir: $('tr-dir').value, color: $('tr-c1').value, color2: $('tr-c2').value, cut: Number($('tr-cut').value), sound: $('tr-sound').checked, late: $('tr-late').checked, video: v.video, type: v.type });
   }
   function fill(t) {
     t = T.norm(t);
-    $('tr-ms').value = t.ms; $('tr-dir').value = t.dir; $('tr-c1').value = t.color; $('tr-c2').value = t.color2; $('tr-cut').value = t.cut; $('tr-sound').checked = t.sound;
+    $('tr-ms').value = t.ms; $('tr-dir').value = t.dir; $('tr-c1').value = t.color; $('tr-c2').value = t.color2; $('tr-cut').value = t.cut; $('tr-sound').checked = t.sound; $('tr-late').checked = t.late;
     $('tr-video-name').textContent = t.video ? t.video.replace(/^\d+_/, '') : 'Nenhum vídeo';
     vals[scope] = t;
     setType(t.type);
@@ -52,7 +52,7 @@
   }
   function labels() { $('tr-ms-v').textContent = (Number($('tr-ms').value) / 1000).toFixed(2).replace('.', ',') + ' s'; $('tr-cut-v').textContent = $('tr-cut').value + '%'; }
   ['tr-ms', 'tr-cut'].forEach(id => $(id).addEventListener('input', () => { labels(); vals[scope] = get(); }));
-  ['tr-ms', 'tr-dir', 'tr-c1', 'tr-c2', 'tr-cut', 'tr-sound'].forEach(id => $(id).addEventListener('change', () => { vals[scope] = get(); restart(); }));
+  ['tr-ms', 'tr-dir', 'tr-c1', 'tr-c2', 'tr-cut', 'tr-sound', 'tr-late'].forEach(id => $(id).addEventListener('change', () => { vals[scope] = get(); restart(); }));
   $('tr-video').onclick = async () => {
     const r = await call('media:pick', 'video');
     if (r.ok && r.data) { vals[scope] = { ...get(), video: r.data }; $('tr-video-name').textContent = r.data.replace(/^\d+_/, ''); restart(); }

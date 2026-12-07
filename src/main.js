@@ -697,7 +697,18 @@ obs.on('program', name => {
   if (hit && hit.id !== c.activeScene) { cfg.set({ activeScene: hit.id }); pushScene(); return; }
   camSync();
 });
-let lastPushed = null, camTimer = null, camWaitFor = '';
+let lastPushed = null, camTimer = null, camWaitFor = '', camSwapFor = '', camSwapTimer = null;
+function camSwapNow() {
+  if (!camSwapFor) return;
+  camSwapFor = ''; clearTimeout(camSwapTimer);
+  const { c, all } = camLayers();
+  camShown = new Set();
+  obscam.sync(obs, [], all, msg => notify(msg), c.camFx || {});
+}
+function onTransitionReport(r) {
+  if (r.trSwap && r.trSwap === camSwapFor) camSwapNow();
+  if (r.trDone && r.trDone === camWaitFor) { camWaitFor = ''; clearTimeout(camTimer); camSwapNow(); camSync(); }
+}
 function pushScene() {
   const msg = sceneMessage();
   overlay.broadcast(msg);
@@ -705,15 +716,17 @@ function pushScene() {
   lastPushed = msg.id;
   clearTimeout(camTimer);
   const t = msg.transition;
-  camWaitFor = '';
+  camWaitFor = ''; camSwapFor = ''; clearTimeout(camSwapTimer);
   if (changed && t.type !== 'cut') {
-    // a câmera que muda de lugar some no começo e só volta quando a transição termina
-    camHideForTransition();
-    if (t.type === 'stinger') {
-      // o vídeo tem a duração dele: o overlay do OBS avisa quando acabou (trDone); se não avisar, volta mesmo assim
-      camWaitFor = String(msg.id || msg.name);
-      camTimer = setTimeout(() => { camWaitFor = ''; camSync(); }, 8000);
-    } else camTimer = setTimeout(camSync, Math.max(0, t.ms - 120));   // ~120 ms para o OBS aplicar
+    const key = String(msg.id || msg.name), late = t.late && transitions.LATE.includes(t.type);
+    camWaitFor = key;
+    if (late) {
+      // "cena nova só no fim": a câmera sai junto com a cena antiga (no momento da troca) e volta com a cena nova, no fim.
+      // O overlay do OBS avisa a troca (trSwap) e o fim (trDone); os tempos abaixo são só reserva.
+      camSwapFor = key;
+      camSwapTimer = setTimeout(camSwapNow, t.type === 'stinger' ? 4000 : t.type === 'bars' ? t.ms * 0.62 : t.ms / 2);
+    } else camHideForTransition();   // a câmera que muda de lugar some no começo e volta no fim
+    camTimer = setTimeout(() => { camWaitFor = ''; camSwapNow(); camSync(); }, t.type === 'stinger' ? 8000 : late ? t.ms + 60 : Math.max(0, t.ms - 120));
   } else camSync();
   {   // estilo do chat para a página só de chat (/chat): a camada Chat da cena ativa, senão a primeira que existir
     const c = cfg.get(), sc = (c.scenes || []).find(s => s.id === c.activeScene);
@@ -1679,7 +1692,7 @@ app.whenReady().then(() => {
   updater.start();
   try { require('electron').powerMonitor.on('resume', () => obs.wake()); } catch {}
   remoteApply();
-  overlay.start(m => notify(m), listFonts, r => (r && r.trDone ? (r.trDone === camWaitFor && (camWaitFor = '', clearTimeout(camTimer), camSync())) : r && r.info ? send('event', withTime({ kind: 'music', user: 'OBS', text: String(r.what || '').slice(0, 120), message: r.name || '' })) : notify('OBS' + (r && r.name ? ` (${String(r.name).slice(0, 60)})` : '') + ': ' + String((r && r.what) || 'erro') + (r && r.url ? ' (' + String(r.url).slice(0, 120) + ')' : ''))));
+  overlay.start(m => notify(m), listFonts, r => (r && (r.trDone || r.trSwap) ? onTransitionReport(r) : r && r.info ? send('event', withTime({ kind: 'music', user: 'OBS', text: String(r.what || '').slice(0, 120), message: r.name || '' })) : notify('OBS' + (r && r.name ? ` (${String(r.name).slice(0, 60)})` : '') + ': ' + String((r && r.what) || 'erro') + (r && r.url ? ' (' + String(r.url).slice(0, 120) + ')' : ''))));
   if (!(cfg.get().scenes || []).length) saveScenes({ scenes: [{ id: newId(), name: 'Cena 1', layers: [] }], globalLayers: [], active: '' });
   else pushScene();
   if (cfg.get().twitchAccess) twitch.connect().catch(e => notify(e.message));
