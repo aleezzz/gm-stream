@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.67.2', title: 'Câmera só no fim de todas as transições', items: [
+      'Agora vale para todas as transições, inclusive Vídeo (stinger), Cortina, Faixas, Flash e Glitch: a câmera que muda de lugar some no começo e só volta quando a transição termina.',
+      'No Vídeo (stinger), o GM espera o vídeo acabar de verdade (seja qual for a duração dele) antes de mostrar a câmera de novo.'
+    ] },
     { v: '0.67.1', title: 'Câmera acompanha a transição', items: [
       'Nas transições Esmaecer, Deslizar, Empurrar, Zoom, Desfocar e Círculo, a câmera aparecia na metade da troca, por cima do fundo da cena nova que ainda estava entrando. Agora ela some no começo e volta quando a transição termina, já no lugar certo.',
       'Se a câmera fica no mesmo lugar nas duas cenas, ela continua na tela sem piscar. Nas transições que cobrem a tela (Cortina colorida, Faixas, Flash, Glitch e Vídeo), a troca continua acontecendo por baixo da cobertura.'
