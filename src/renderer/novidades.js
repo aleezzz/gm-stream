@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.68.0', title: 'Cena nova só no fim da transição', items: [
+      'Nas transições Vídeo (stinger), Esmaecer, Cortina, Faixas, Flash e Glitch, a cena nova inteira (camadas, imagens, textos e a câmera) fica escondida enquanto a transição passa e aparece toda junta quando ela termina.',
+      'Vem ligado. Para voltar ao jeito antigo, desmarque "Mostrar a cena nova só quando a transição terminar" em Transições.',
+      'Novidades: a etiqueta "sua versão" agora fica na versão certa (antes ficava na 0.67 mesmo depois de atualizar).'
+    ] },
     { v: '0.67.2', title: 'Câmera só no fim de todas as transições', items: [
       'Agora vale para todas as transições, inclusive Vídeo (stinger), Cortina, Faixas, Flash e Glitch: a câmera que muda de lugar some no começo e só volta quando a transição termina.',
       'No Vídeo (stinger), o GM espera o vídeo acabar de verdade (seja qual for a duração dele) antes de mostrar a câmera de novo.'
@@ -331,10 +336,12 @@
   function draw() {
     const body = $('news-body'); body.replaceChildren();
     $('news-ver').textContent = cur ? 'Versão ' + cur : '';
+    // "sua versão": a entrada exata (0.67.2); se não tiver, a da série (0.67)
+    const mine = cur ? (CHANGELOG.find(e => e.v === cur) || CHANGELOG.find(e => e.v === major(cur))) : null;
     for (const e of CHANGELOG) {
-      const box = el('div', 'news-ver' + (cur && major(cur) === e.v ? ' cur' : ''));
+      const box = el('div', 'news-ver' + (e === mine ? ' cur' : ''));
       const h = el('h3', '', (/^\d/.test(e.v) ? e.v + ' - ' : '') + e.title);
-      if (cur && major(cur) === e.v) h.appendChild(el('span', 'tag', 'sua versão'));
+      if (e === mine) h.appendChild(el('span', 'tag', 'sua versão'));
       box.appendChild(h);
       const ul = el('ul'); e.items.forEach(t => ul.appendChild(el('li', '', t))); box.appendChild(ul);
       body.appendChild(box);

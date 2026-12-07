@@ -7,7 +7,9 @@
     ['blur', 'Desfocar'], ['circle', 'Círculo'], ['wipe', 'Cortina colorida'], ['bars', 'Faixas'], ['glitch', 'Glitch'],
     ['flash', 'Flash'], ['stinger', 'Vídeo (stinger)']
   ];
-  const DEF = { type: 'fade', ms: 600, color: '#a393ff', color2: '#36d6ff', dir: 'left', video: '', cut: 50, sound: true };
+  const DEF = { type: 'fade', ms: 600, color: '#a393ff', color2: '#36d6ff', dir: 'left', video: '', cut: 50, sound: true, late: true };
+  // tipos em que dá para mostrar a cena nova só no fim (a tela fica coberta ou esvazia no meio)
+  const LATE = ['fade', 'flash', 'wipe', 'bars', 'glitch', 'stinger'];
   const hex = v => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
   function norm(t) {
     t = t || {};
@@ -18,7 +20,8 @@
       dir: ['left', 'right', 'up', 'down'].includes(t.dir) ? t.dir : DEF.dir,
       video: String(t.video || '').replace(/[\\/]/g, '').slice(0, 200),
       cut: Math.round(Math.min(90, Math.max(10, Number(t.cut) || DEF.cut))),
-      sound: t.sound !== false
+      sound: t.sound !== false,
+      late: t.late !== false
     };
   }
   const VEC = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };   // para onde a cena antiga vai
@@ -28,7 +31,10 @@
     t = norm(t);
     const ms = t.ms, anims = [], extra = [];
     let swapped = false, done = false, timers = [];
-    const swap = () => { if (swapped) return; swapped = true; oldStage.style.visibility = 'hidden'; newStage.style.visibility = ''; if (onSwap) onSwap(); };
+    // late: a cena nova fica escondida durante a transição e aparece inteira (camadas, câmera...) quando ela termina
+    const late = t.late && LATE.includes(t.type);
+    if (late) newStage.style.visibility = 'hidden';
+    const swap = () => { if (swapped) return; swapped = true; oldStage.style.visibility = 'hidden'; if (!late) newStage.style.visibility = ''; if (onSwap) onSwap(); };
     const A = (el, kf, o) => { const a = el.animate(kf, { duration: ms, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards', ...(o || {}) }); anims.push(a); return a; };
     const later = (fn, at) => timers.push(setTimeout(fn, at));
     function finish() {
@@ -38,6 +44,10 @@
       anims.forEach(a => { try { a.cancel(); } catch {} });
       extra.forEach(e => e.remove());
       newStage.style.visibility = ''; newStage.style.clipPath = '';
+      if (late) {
+        oldStage.style.visibility = 'hidden';
+        try { newStage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); } catch {}
+      }
       Promise.resolve().then(() => { if (api.onDone) api.onDone(); });   // avisa depois que quem chamou já pôs o onDone
     }
     const api = { finish, onDone: null };
@@ -47,7 +57,7 @@
     switch (t.type) {
       case 'cut': finish(); break;
       case 'fade':
-        A(oldStage, [{ opacity: 1 }, { opacity: 0 }]); A(newStage, [{ opacity: 0 }, { opacity: 1 }]);
+        A(oldStage, [{ opacity: 1 }, { opacity: 0 }]); if (!late) A(newStage, [{ opacity: 0 }, { opacity: 1 }]);
         later(() => { if (onSwap && !swapped) { swapped = true; onSwap(); } }, ms / 2); later(finish, ms + 30); break;
       case 'slide': case 'push': {
         const [x, y] = VEC[t.dir];
@@ -122,7 +132,7 @@
     }
     return api;
   }
-  const api = { TYPES, DEF, norm, run };
+  const api = { TYPES, DEF, LATE, norm, run };
   if (typeof window !== 'undefined') window.GMTrans = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
