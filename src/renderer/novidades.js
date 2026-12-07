@@ -1,6 +1,12 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.70.0', title: 'GM para quem faz live no Kick ou no YouTube', items: [
+      'Primeiros passos: a primeira pergunta agora é "Onde você faz live?" (Twitch, Kick, YouTube, TikTok; pode marcar mais de uma). O guia mostra só os passos dessas plataformas, e elas viram "essenciais" no topo.',
+      'Comandos pelo chat do Kick, do YouTube e do TikTok: !sr, !musica, !fila, !remover, os comandos do Bot do GM e as Ações na tela (ex.: !qrcode) funcionam lá também.',
+      'A resposta volta para o mesmo chat de onde veio o comando. Kick: conecte a conta em Configurações > Kick > "Bot respondendo no chat do Kick". YouTube: entre com a conta Google em Live no YouTube. O TikTok não deixa programas escreverem no chat, então lá os comandos funcionam sem resposta.',
+      'Sem Twitch, o "Ao vivo" do topo, o tempo de live, as mensagens automáticas do bot e o aviso no Discord usam a live do Kick ou do YouTube.'
+    ] },
     { v: '0.69.0', title: 'Topo só com o que está conectado', items: [
       'No topo, ao lado do nome GM Stream, só aparecem os serviços conectados (Streamlabs, StreamElements, Spotify, YouTube, Kick, TikTok). O que não está conectado some.',
       'Em Configurações, cada serviço tem a caixinha "Essencial: mostrar sempre no topo". Marcado, ele aparece sempre: verde quando conectado, amarelo enquanto reconecta e vermelho quando cai (clique nele vermelho para abrir as Configurações). A Twitch já vem marcada.',
