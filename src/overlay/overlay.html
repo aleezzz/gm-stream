@@ -164,7 +164,7 @@
     const tr = window.GMTrans.run(canvas, old, nu, t, null, t.videoUrl || '');
     running = tr;
     // só apaga o que ficou na cena antiga (uma troca rápida pode ter levado a camada para a cena nova)
-    tr.onDone = () => { left.forEach(([id, rec]) => { if (layers.get(id) === rec && rec.el.parentNode === old) drop(id, rec); }); old.remove(); if (running === tr) running = null; };
+    tr.onDone = () => { fetch('/report', { method: 'POST', body: JSON.stringify({ trDone: String(key) }) }).catch(() => {}); left.forEach(([id, rec]) => { if (layers.get(id) === rec && rec.el.parentNode === old) drop(id, rec); }); old.remove(); if (running === tr) running = null; };
   }
   function setNowPlaying(m) {
     np = { title: m.title || '', user: m.user || '', fromPlaylist: !!m.fromPlaylist, duration: Number(m.duration) || 0, pos: Number(m.pos) || 0, paused: !!m.paused, next: m.next || null, thumb: m.thumb || '', at: performance.now() };
