@@ -263,7 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
-- **0.69.0:** topo só com os serviços conectados; Twitch essencial sempre visível (vermelha `.pill.down` quando cai, abre Configurações); aviso ao abrir (`startupCheck`, 20 s) do que está configurado e não conectou (sem TikTok).
+- **0.69.0:** topo só com os serviços conectados; caixinha "Essencial" por serviço em Configurações (`ess_<serviço>`, Twitch já marcada): essencial aparece sempre, vermelha (`.pill.down`) quando cai; aviso ao abrir (`startupCheck`, 20 s) dos essenciais e configurados que não conectaram.
 - **0.68.3:** desfeitas as mudanças de transição/câmera da 0.67.1 à 0.68.2 (`main.js`, `obscam.js`, `transitions.js`, `overlay.html`, `transitions-ui.js` iguais à 0.67.0); fica só a correção da etiqueta "sua versão" em Novidades.
 - **0.68.2:** `obscam.apply` não desliga mais as fontes fora da cena: leva para fora da tela (-3x a tela) e deixa ligadas, para não demorarem a religar (webcam/captura).
 - **0.68.1:** sem tela preta no fim: cena nova entra sem esmaecer, no stinger 40 ms antes do fim do vídeo; o overlay manda `trNear` ~300 ms antes do fim e o GM já pede a câmera ao OBS.

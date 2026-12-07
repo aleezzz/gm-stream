@@ -3,8 +3,8 @@
   const CHANGELOG = [
     { v: '0.69.0', title: 'Topo só com o que está conectado', items: [
       'No topo, ao lado do nome GM Stream, só aparecem os serviços conectados (Streamlabs, StreamElements, Spotify, YouTube, Kick, TikTok). O que não está conectado some.',
-      'A Twitch é essencial e aparece sempre: verde quando conectada, amarela enquanto reconecta e vermelha quando cai. Clique nela vermelha para abrir as Configurações.',
-      'Ao abrir o GM, depois de uns 20 segundos, aparece um aviso com o que você configurou e não conectou. O TikTok fica fora do aviso, porque ele só conecta quando você está ao vivo lá.'
+      'Em Configurações, cada serviço tem a caixinha "Essencial: mostrar sempre no topo". Marcado, ele aparece sempre: verde quando conectado, amarelo enquanto reconecta e vermelho quando cai (clique nele vermelho para abrir as Configurações). A Twitch já vem marcada.',
+      'Ao abrir o GM, depois de uns 20 segundos, aparece um aviso com o que não conectou: os essenciais e os que você configurou. O TikTok só entra no aviso se for essencial, porque ele só conecta quando você está ao vivo lá.'
     ] },
     { v: '0.68.3', title: 'Transições como eram na 0.67.0', items: [
       'As mudanças de transição e câmera feitas nas versões de teste 0.67.1 a 0.68.2 foram desfeitas. Transições, câmera e captura do OBS voltaram a funcionar exatamente como na 0.67.0.',
