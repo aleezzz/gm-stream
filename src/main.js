@@ -636,6 +636,9 @@ function cleanLayer(l) {
     const url = String(l.url || '').trim().slice(0, 2000);
     out.url = /^https?:\/\//i.test(url) ? url : '';   // só http(s): nada de javascript: ou file:
     out.refresh = Math.round(n(l.refresh, 0, 86400, 0));
+    // scale: a página do link tem tamanho fixo (pageW x pageH) e encolhe/aumenta junto com a caixa, como no OBS (sem cortar)
+    out.scale = !!l.scale;
+    out.pageW = Math.round(n(l.pageW, 50, 7680, 1920)); out.pageH = Math.round(n(l.pageH, 50, 4320, 1080));
   } else if (type === 'image') {
     out.image = l.image ? path.basename(String(l.image)) : '';
   } else if (type === 'video') {

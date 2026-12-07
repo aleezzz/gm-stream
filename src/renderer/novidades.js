@@ -1,6 +1,10 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.71.1', title: 'Link diminui sem cortar', items: [
+      'Camadas Link (QR code, alertas, widgets) agora podem diminuir e aumentar o conteúdo junto com a caixa, sem cortar, igual à fonte Navegador do OBS.',
+      'Nas propriedades do link, marque "Diminuir e aumentar o conteúdo junto com a caixa". Deixe a caixa do tamanho em que o conteúdo aparece inteiro, clique em "Usar o tamanho atual da caixa" e depois diminua à vontade. Links novos já vêm com a opção ligada.'
+    ] },
     { v: '0.71.0', title: 'Prévia ao vivo dos links nas cenas', items: [
       'No Editor de cenas, as camadas Link (QR code, alertas, metas, widgets de sites) agora aparecem de verdade no quadro, como em Alertas por link. Elas acompanham enquanto você arrasta, muda o tamanho ou corta.',
       'Para desligar (por exemplo, se um alerta tocar som enquanto você edita), desmarque "Prévia ao vivo dos links" embaixo do quadro.'

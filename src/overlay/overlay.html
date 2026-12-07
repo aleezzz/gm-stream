@@ -103,6 +103,13 @@
     rec.txt.textContent = text;
   }
   const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // Link com "encolher junto": a página fica no tamanho dela (pageW x pageH) e é escalada para caber na caixa
+  function fitPage(f, l, fw, fh) {
+    if (!f || f.tagName !== 'IFRAME') return;
+    if (!l.scale || !(l.pageW > 0) || !(l.pageH > 0)) { f.style.width = f.style.height = f.style.transform = f.style.transformOrigin = ''; return; }
+    const bw = l.w / 100 * 1920 / fw, bh = l.h / 100 * 1080 / fh;
+    Object.assign(f.style, { width: l.pageW + 'px', height: l.pageH + 'px', transformOrigin: '0 0', transform: `scale(${bw / l.pageW}, ${bh / l.pageH})` });
+  }
   function update(rec, l, z) {
     const s = rec.el.style;
     s.left = l.x + '%'; s.top = l.y + '%'; s.width = l.w + '%'; s.height = l.h + '%';
@@ -111,6 +118,7 @@
     bs.left = (-cl / fw * 100) + '%'; bs.top = (-ct / fh * 100) + '%'; bs.width = (100 / fw) + '%'; bs.height = (100 / fh) + '%';
     s.opacity = (l.opacity == null ? 100 : l.opacity) / 100;
     s.zIndex = z + 1;
+    if (rec.type === 'web') fitPage(rec.box.firstChild, l, fw, fh);
     if (rec.chat) {
       const k = JSON.stringify(l.style || {});
       if (rec.styleKey !== k) { rec.styleKey = k; rec.chat.setStyle(l.style); }
