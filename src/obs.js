@@ -33,7 +33,8 @@ class Obs extends EventEmitter {
     this.token++;
     this.drop();
     const c = this.conf();
-    if (!c.enabled) { this.state = this.blank(); this.push(); return; }
+    if (!c.enabled) { this.state = this.blank(); this.push(); clearInterval(this.beat); return; }
+    this.watch();
     this.connect();
   }
   drop() {
@@ -43,10 +44,31 @@ class Obs extends EventEmitter {
     this.pending.clear();
   }
   retry(ms) {
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); this.waiting = false;
     if (!this.conf().enabled) return;
-    this.timer = setTimeout(() => this.connect(), ms);
+    this.waiting = true;
+    this.timer = setTimeout(() => { this.waiting = false; this.connect(); }, ms);
   }
+  // Vigia: se a conexão travar sem avisar (OBS congelado, PC que dormiu, rede caiu), percebe e reconecta sozinho.
+  watch() {
+    clearInterval(this.beat);
+    this.beat = setInterval(() => {
+      if (!this.conf().enabled) return;
+      if (this.state.connected && this.ws && this.ws.identified) {
+        this.request('GetVersion').catch(() => this.lost());
+      } else if (!this.ws && !this.timerPending()) {
+        this.connect();
+      }
+    }, 15000);
+  }
+  timerPending() { return !!this.waiting; }
+  lost() {
+    if (!this.state.connected) return;
+    this.state = { ...this.blank(), error: 'O OBS parou de responder. Tentando reconectar...' }; this.push();
+    this.drop(); this.retry(2000);
+  }
+  // Chamado quando o PC volta da suspensão: reconecta na hora em vez de esperar.
+  wake() { if (this.conf().enabled) { this.token++; this.drop(); this.state.connected = false; this.retry(3000); } }
   connect() {
     if (!this.WS) { this.state = { ...this.blank(), error: 'O módulo "ws" não está instalado.' }; this.push(); return; }
     const c = this.conf(), my = this.token;
@@ -55,15 +77,17 @@ class Obs extends EventEmitter {
     catch (e) { this.fail('Endereço do OBS inválido.', 30000); return; }
     this.ws = ws;
     let opened = false;
+    const hang = setTimeout(() => { if (my === this.token && this.ws === ws && !ws.identified) this.fail('O OBS não respondeu à conexão. Tentando de novo...', 5000); }, 12000);
     ws.on('open', () => { opened = true; });
     ws.on('message', raw => { if (my === this.token) { try { this.onMessage(ws, JSON.parse(String(raw)), c); } catch {} } });
     ws.on('error', () => {});
     ws.on('close', code => {
+      clearTimeout(hang);
       if (my !== this.token || this.ws !== ws) return;
       this.ws = null;
       for (const p of this.pending.values()) p.reject(new Error('Conexão com o OBS fechada.'));
       this.pending.clear();
-      if (code === 4009) return this.fail('Senha do OBS incorreta. Confira em OBS > Ferramentas > Configurações do servidor WebSocket.', 30000);
+      if (code === 4009) return this.fail('Senha do OBS incorreta. Confira em OBS > Ferramentas > Configurações do servidor WebSocket.', 15000);
       if (this.state.connected) { this.state = { ...this.blank(), error: 'O OBS foi fechado ou desconectou. Tentando reconectar...' }; this.push(); }
       else if (!this.state.error || opened) { this.state = { ...this.blank(), error: opened ? 'O OBS recusou a conexão.' : 'Não achei o OBS. Abra o OBS e ative o servidor WebSocket (Ferramentas > Configurações do servidor WebSocket).' }; this.push(); }
       this.retry(5000);
@@ -76,7 +100,7 @@ class Obs extends EventEmitter {
       const d = { rpcVersion: 1, eventSubscriptions: SUBS };
       const a = m.d && m.d.authentication;
       if (a) {
-        if (!c.password) return this.fail('O OBS pede senha. Informe a senha do WebSocket do OBS.', 30000);
+        if (!c.password) return this.fail('O OBS pede senha. Informe a senha do WebSocket do OBS (painel Controle do OBS > Configurar).', 15000);
         d.authentication = sha(sha(c.password + a.salt) + a.challenge);
       }
       ws.send(JSON.stringify({ op: 1, d }));

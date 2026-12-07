@@ -517,6 +517,23 @@ handle('links:open', url => {   // só abre links que são de um painel de link 
   return shell.openExternal(hit.url);
 });
 handle('app:version', () => app.getVersion());
+const updater = require('./updater');
+updater.on('state', v => send('update', v));
+handle('update:get', () => updater.view());
+handle('update:check', () => updater.check());
+handle('update:set', patch => {
+  const out = {};
+  if (patch && 'url' in patch) {
+    const u = String(patch.url || '').trim().slice(0, 400);
+    if (u && !updater.helpers.direct(u)) throw new Error('Cole o link de compartilhamento do Drive (ou um link https).');
+    out.updateUrl = u;
+  }
+  if (patch && 'auto' in patch) out.updateAuto = !!patch.auto;
+  cfg.set(out); updater.start();
+  return updater.view();
+});
+handle('update:download', () => updater.download());
+handle('update:install', () => updater.install());
 handle('alerts:get', () => cfg.get().alertWidgets || []);
 handle('alerts:save', list => {
   const items = cleanAlerts(list);
@@ -1635,6 +1652,8 @@ app.whenReady().then(() => {
   yt.player.setFast(!!cfg.get().srFastMode);
   setTimeout(pollViewers, 15000); setInterval(pollViewers, 60000);
   obs.start();
+  updater.start();
+  try { require('electron').powerMonitor.on('resume', () => obs.wake()); } catch {}
   remoteApply();
   overlay.start(m => notify(m), listFonts, r => (r && r.info ? send('event', withTime({ kind: 'music', user: 'OBS', text: String(r.what || '').slice(0, 120), message: r.name || '' })) : notify('OBS' + (r && r.name ? ` (${String(r.name).slice(0, 60)})` : '') + ': ' + String((r && r.what) || 'erro') + (r && r.url ? ' (' + String(r.url).slice(0, 120) + ')' : ''))));
   if (!(cfg.get().scenes || []).length) saveScenes({ scenes: [{ id: newId(), name: 'Cena 1', layers: [] }], globalLayers: [], active: '' });

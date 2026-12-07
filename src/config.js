@@ -5,7 +5,7 @@ const path = require('path');
 const SECRET = ['twitchAccess', 'twitchRefresh', 'spotifyAccess', 'spotifyRefresh', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'deckToken', 'botAccess', 'botRefresh', 'discordWebhook', 'obsPassword', 'ytClientSecret', 'ytAccess', 'ytRefresh', 'livepixClientSecret'];
 const defaults = {
   twitchClientId: '', spotifyClientId: '', streamlabsToken: '', streamelementsToken: '',
-  deckToken: '', obsEnabled: false, obsHost: '127.0.0.1', obsPort: 4455, obsPassword: '', bot: null, discordWebhook: '', botAccess: '', botRefresh: '', botExpires: 0, botUserId: '', botUserName: '', discordLastAt: 0, discordLastSeen: 0, discordLastStream: '', studio: null, about: null, playlists: [], srPlaylist: { active: '', autoplay: false, shuffle: true, saveRequests: false, interrupt: true }, youtubeApiKey: '', youtubeLive: '', kickChannel: '', kickChatroomId: '', tiktokUser: '',
+  deckToken: '', updateUrl: '', updateAuto: true, obsEnabled: false, obsHost: '127.0.0.1', obsPort: 4455, obsPassword: '', bot: null, discordWebhook: '', botAccess: '', botRefresh: '', botExpires: 0, botUserId: '', botUserName: '', discordLastAt: 0, discordLastSeen: 0, discordLastStream: '', studio: null, about: null, playlists: [], srPlaylist: { active: '', autoplay: false, shuffle: true, saveRequests: false, interrupt: true }, youtubeApiKey: '', youtubeLive: '', kickChannel: '', kickChatroomId: '', tiktokUser: '',
   twitchAccess: '', twitchRefresh: '', twitchExpires: 0,
   spotifyAccess: '', spotifyRefresh: '', spotifyExpires: 0,
   srProvider: 'youtube', srOnly: false, srFastMode: false, srPrefix: '!', srMaxPerUser: 2, srMaxMinutes: 8,
@@ -14,6 +14,9 @@ const defaults = {
 let data = null;
 const file = () => path.join(app.getPath('userData'), 'config.json');
 
+// O cofre do sistema (safeStorage) só funciona depois que o app fica pronto. Se a configuração for lida antes disso,
+// os segredos (login da Twitch, senha do OBS...) ficam guardados como estão no arquivo e só são abertos depois;
+// assim nunca são trocados por vazio nem gravados em branco.
 const enc = v => (!v ? '' : safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(v).toString('base64') : v);
 const dec = v => {
   if (v && v.startsWith('enc:')) {
@@ -21,19 +24,30 @@ const dec = v => {
   }
   return v || '';
 };
+let raw = {}, secretsOpen = false;
+const ready = () => { try { return app.isReady(); } catch { return false; } };
 
 function get() {
-  if (data) return data;
-  let raw = {};
-  try { raw = JSON.parse(fs.readFileSync(file(), 'utf8')); } catch {}
-  data = { ...defaults, ...raw };
-  for (const k of SECRET) data[k] = dec(data[k]);
+  if (!data) {
+    let disk = {};
+    try { disk = JSON.parse(fs.readFileSync(file(), 'utf8')); } catch {}
+    data = { ...defaults, ...disk };
+    for (const k of SECRET) { raw[k] = disk[k] || ''; data[k] = ''; }
+  }
+  if (!secretsOpen && ready()) {
+    for (const k of SECRET) if (!data[k]) data[k] = dec(raw[k]);   // um segredo novo definido antes de abrir prevalece
+    secretsOpen = true;
+  }
   return data;
 }
 function set(patch) {
-  Object.assign(get(), patch);
+  get();
+  Object.assign(data, patch);
   const out = { ...data };
-  for (const k of SECRET) out[k] = enc(out[k]);
+  for (const k of SECRET) {
+    if (secretsOpen) { out[k] = enc(out[k]); raw[k] = out[k]; }
+    else out[k] = k in (patch || {}) ? patch[k] : raw[k];   // ainda fechado: mantém o que estava no arquivo
+  }
   fs.mkdirSync(path.dirname(file()), { recursive: true });
   fs.writeFileSync(file(), JSON.stringify(out, null, 2));
 }

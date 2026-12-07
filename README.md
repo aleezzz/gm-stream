@@ -263,6 +263,8 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.67.0:** atualização pelo próprio GM: lê o `gm-versao.json` público no Drive, avisa, baixa o instalador, confere o SHA-256 e instala em silêncio.
+- **0.66.1:** o OBS reconecta sozinho (vigia a cada 15 s, tempo limite de conexão e ao voltar da suspensão); correção: os segredos (logins, senha do OBS) eram lidos antes do app ficar pronto e podiam ser gravados em branco; agora só são abertos depois e nunca são apagados.
 - **0.66.0:** playlists pelo celular (trocar e adicionar por link/nome) e importar link de playlist do YouTube/Spotify como playlist nova.
 - **0.65.2:** câmera: move todas as cópias da fonte na cena do OBS, confere se o OBS aceitou, avisa sobre grupo/cadeado e mostra o último resultado na camada Câmera.
 - **0.65.1:** trocar de cena no OBS troca a cena do GM ligada (mesmo nome ou a escolhida no editor), e a câmera vai para o lugar certo.
@@ -554,3 +556,9 @@ Bot do GM > **Ações na tela**. Cada ação tem um comando no chat (ex.: `!qrco
 ## 70. Controle pelo celular (novo)
 
 Adicionais > **Controle pelo celular**. Liga um servidor só para o celular (`src/remote.js`, porta 7790 por padrão, em todas as interfaces da rede) separado do servidor do OBS. A página (`src/remote/controle.html`, com manifest e service worker para instalar como app) abre pelo QR code, que leva a senha (`#k=...`, guardada no celular). Toda chamada da API pede a senha; 10 erros bloqueiam o aparelho por 10 minutos. Só ações da lista `REMOTE_ACTIONS` do `main.js` (mais `acao` para as Ações na tela e `musica-remover`). "Trocar a senha" desconecta os celulares. No Windows, na primeira vez, é preciso permitir o GM no firewall (redes privadas).
+
+## 71. Atualização pelo próprio GM (novo)
+
+`src/updater.js` lê o arquivo de versão público (`gm-versao.json`) pelo link do Drive (`DEFAULT_URL` no código, ou o link colado em Novidades > Procurar atualização > Link do arquivo de versão). Procura 20 s depois de abrir e a cada 6 horas (dá para desligar). Se a versão for maior que a instalada, mostra o botão verde no topo. No Windows baixa o instalador pelo link do Drive (`drive.usercontent.google.com/download?...&confirm=t`, sem a página de aviso), confere se começa com `MZ` e se o SHA-256 bate com o do arquivo de versão, e roda `GMStream-Setup.exe /S --updated --force-run` (instala em silêncio e abre o GM de novo). No Linux abre o link do AppImage/.deb no navegador.
+
+Para publicar uma versão: depois do build, `node tools/versao-json.js` gera `dist/gm-versao.json` (versão, notas da Novidades, SHA-256 e tamanho do instalador, links de `build/atualizacao-links.json`). Ele também copia o instalador como `dist/GMStream-Setup.exe` (nome fixo). No Drive, arraste `GMStream-Setup.exe` e `gm-versao.json` para a pasta e escolha "Substituir o arquivo existente": assim os links não mudam. Os dois precisam estar em "Qualquer pessoa com o link".
