@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.69.0', title: 'Topo só com o que está conectado', items: [
+      'No topo, ao lado do nome GM Stream, só aparecem os serviços conectados (Streamlabs, StreamElements, Spotify, YouTube, Kick, TikTok). O que não está conectado some.',
+      'A Twitch é essencial e aparece sempre: verde quando conectada, amarela enquanto reconecta e vermelha quando cai. Clique nela vermelha para abrir as Configurações.',
+      'Ao abrir o GM, depois de uns 20 segundos, aparece um aviso com o que você configurou e não conectou. O TikTok fica fora do aviso, porque ele só conecta quando você está ao vivo lá.'
+    ] },
     { v: '0.68.3', title: 'Transições como eram na 0.67.0', items: [
       'As mudanças de transição e câmera feitas nas versões de teste 0.67.1 a 0.68.2 foram desfeitas. Transições, câmera e captura do OBS voltaram a funcionar exatamente como na 0.67.0.',
       'Novidades: a etiqueta "sua versão" agora fica na versão certa (antes ficava na 0.67 mesmo depois de atualizar).'
