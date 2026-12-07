@@ -944,7 +944,8 @@ function remoteState() {
     layers: [...(active ? active.layers : []).filter(l => l.type !== 'camera').map(l => lay(l, false)), ...(c.globalLayers || []).filter(l => l.type !== 'camera').map(l => lay(l, true))],
     actions: triggers.conf().list.filter(t => t.enabled).map(t => ({ id: t.id, name: t.name, cmd: t.cmd })),
     music: { title: cur ? cur.title : '', user: cur ? cur.user : '', fromPlaylist: !!(cur && cur.fromPlaylist), duration: cur ? cur.durationSec || 0 : 0, position: sr.position || 0,
-      paused: !!sr.paused, volume: sr.volume == null ? 60 : sr.volume, queue: sr.queue.slice(0, 20).map(i => ({ uid: i.uid, title: i.title, user: i.user })), playlist: sr.playlist },
+      paused: !!sr.paused, volume: sr.volume == null ? 60 : sr.volume, queue: sr.queue.slice(0, 20).map(i => ({ uid: i.uid, title: i.title, user: i.user })), playlist: sr.playlist,
+      playlists: (() => { const P = playlists.state(); return P.playlists.map(x => ({ id: x.id, name: x.name, count: x.items.length, active: x.id === P.settings.active })); })() },
     alerts: gmAlerts.state(),
     obs: { connected: !!o.connected, streaming: !!o.streaming, recording: !!o.recording, paused: !!o.paused, scene: o.scene || '', scenes: o.scenes || [], audio: (o.audio || []).map(a => ({ key: a.key, label: a.label, muted: !!a.muted })) },
     live: lastLive ? { live: !!lastLive.live, startedAt: lastLive.startedAt || '', title: lastLive.title || '' } : { live: false },
@@ -954,6 +955,14 @@ function remoteState() {
 async function remoteRun(action, p) {
   if (action === 'acao') { triggers.test(String(p.id || ''), 'Celular'); return 'Ação na tela!'; }
   if (action === 'musica-remover') { songs.remove(String(p.uid || '')); return 'Música removida.'; }
+  if (action === 'playlist-play') return playlistPlay(String(p.id || ''));
+  if (action === 'musica-pedir') { const r = await songs.add(String(p.q || '').slice(0, 300), twitch.user ? twitch.user.display_name : 'Você', true, 'panel'); return 'Na fila: ' + r.item.title; }
+  if (action === 'playlist-adicionar') {
+    const q = String(p.q || '').slice(0, 500);
+    if (!p.id) return (await plAddNew(q)).msg;
+    if (!playlists.find(String(p.id))) throw new Error('Playlist não encontrada.');
+    return plAdd(String(p.id), q);
+  }
   if (!REMOTE_ACTIONS.has(action) || !DECK[action]) throw new Error('Ação não liberada no controle.');
   const msg = await DECK[action](p || {});
   return typeof msg === 'string' ? msg : 'Feito.';
@@ -1522,20 +1531,41 @@ async function importSpotify(id, link, via) {
 }
 handle('pl:spotify-list', () => spotify.myPlaylists());
 handle('pl:spotify-import', (id, link, via) => importSpotify(id, String(link || ''), via === 'spotify' ? 'spotify' : 'youtube'));
-handle('pl:add', async (id, query) => {
+async function plAdd(id, query, out) {   // música ou playlist inteira (YouTube ou Spotify) por link ou nome
   query = String(query || '').trim();
-  if (spotify.isPlaylistLink(query)) return importSpotify(id, query, 'youtube');
+  if (!query) throw new Error('Cole o link ou escreva o nome da música.');
+  if (spotify.isPlaylistLink(query)) {
+    const r = await spotify.playlist(query, 500);
+    if (out) out.title = r.title;
+    const items = r.items.map(i => ({ src: 'youtube', id: 'sp-' + i.id, title: i.title, url: '', q: i.title, durationSec: i.durationSec, by: 'Spotify' }));
+    const n = playlists.add(id, items); plChanged();
+    return `${n} música(s) importadas de "${r.title}"${r.skipped ? ` (${r.skipped} ignorada(s))` : ''}.`;
+  }
   if (/^https?:\/\/(www\.|music\.|m\.)?youtube\.com\/playlist\?/i.test(query)) {   // link de playlist inteira do YouTube
     const r = await yt.playlist(query, 200);
+    if (out) out.title = r.title;
     const n = playlists.add(id, r.items.map(i => ({ ...i, by: 'Importada' })));
     plChanged();
     return `${n} música(s) importadas de "${r.title || 'playlist'}".`;
   }
   const { src, info } = await songs.lookup(query);
+  if (out) out.title = info.title;
   const n = playlists.add(id, { src, ...info, by: 'Você' });
   plChanged();
   return n ? `Adicionada: ${info.title}` : 'Essa música já está na playlist.';
-});
+}
+async function plAddNew(query) {   // cria uma playlist nova com o nome do link (ou da música) e já adiciona
+  const id = playlists.create('Nova playlist'), out = {};
+  try {
+    const msg = await plAdd(id, query, out);
+    if (out.title) playlists.rename(id, String(out.title).slice(0, 60));
+    if (!playlists.settings().active) playlists.setSettings({ active: id });
+    plChanged();
+    return { id, msg: `Playlist "${out.title || 'Nova playlist'}" criada. ${msg}` };
+  } catch (e) { playlists.remove(id); plChanged(); throw e; }
+}
+handle('pl:add', (id, query) => plAdd(id, query));
+handle('pl:add-new', query => plAddNew(query));
 handle('pl:add-from-queue', (id, uid) => {   // salva uma música da fila (ou a que está tocando) na playlist
   const it = uid === 'current' ? songs.current : [songs.current, ...songs.queue].find(i => i && i.uid === uid);
   if (!it) throw new Error('Essa música não está mais na fila.');
