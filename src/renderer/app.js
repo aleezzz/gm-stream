@@ -219,6 +219,16 @@ document.querySelectorAll('[data-reconnect]').forEach(b => { b.onclick = async (
 $('twitch-logout').onclick = () => call('twitch:logout');
 $('spotify-login').onclick = async () => { await call('cfg:set', readSettings()); call('spotify:login'); };
 $('spotify-logout').onclick = () => call('spotify:logout');
+// Kick: conta para o bot responder no chat
+function drawKick(v) {
+  if (!v) return;
+  $('kick-redirect').value = v.redirect || '';
+  $('kick-who').textContent = v.loggedIn ? `Conectado como ${v.name}. O bot responde no chat do Kick.` : 'Não conectado: o GM lê o chat do Kick, mas não responde lá.';
+}
+$('kick-login').onclick = async () => { await call('cfg:set', readSettings()); const r = await call('kick:login'); if (r.ok) { drawKick(r.data); toast('Autorize no navegador que abriu. Depois volte aqui.', 'info'); } };
+$('kick-logout').onclick = async () => { const r = await call('kick:logout'); if (r.ok) drawKick(r.data); };
+api.on('kick-login', drawKick);
+$('open-settings').addEventListener('click', () => call('kick:view').then(r => r.ok && drawKick(r.data)));
 $('create-reward').onclick = async () => {
   await call('cfg:set', readSettings());
   const r = await call('reward:create');
@@ -476,6 +486,17 @@ HELP.kick = {
   ],
   note: 'O Kick não tem API oficial de chat para isso: usamos a mesma conexão do site. Funciona hoje, mas o Kick pode mudar sem avisar.',
   links: [{ label: 'Abrir Kick', url: 'https://kick.com/' }]
+};
+HELP.kickbot = {
+  steps: [
+    'Entre no Kick e abra kick.com/settings/developer (Configurações > Developer). Se pedir, ative a autenticação em dois fatores da sua conta.',
+    'Clique em "Create new app". Dê um nome (ex.: GM Stream da sua conta) e em "Redirect URL" cole o endereço de retorno mostrado aqui no GM.',
+    'Marque as permissões de ler usuário (user:read) e escrever no chat (chat:write) e salve.',
+    'Copie o Client ID e o Client Secret do app e cole aqui. Clique em Salvar.',
+    'Clique em Conectar Kick, entre com a conta do seu canal e autorize. Pronto: os comandos e o bot respondem no chat do Kick.'
+  ],
+  note: 'As mensagens saem com o nome da conta que você conectar. Para elas saírem com o nome de um bot, crie uma conta de bot no Kick e conecte com ela (deixe ela como moderadora do seu canal).',
+  links: [{ label: 'Abrir Kick > Developer', url: 'https://kick.com/settings/developer' }]
 };
 HELP.tiktok = {
   steps: [

@@ -5,6 +5,10 @@
   const body = document.getElementById('setup-body'), dots = document.getElementById('setup-dots');
   const bPrev = document.getElementById('setup-prev'), bNext = document.getElementById('setup-next'), bSkip = document.getElementById('setup-skip');
   let cfg = {}, urls = {}, cur = 0;
+  // onde a pessoa faz live (escolhido na etapa 2). Sem escolha ainda: Twitch, como sempre foi.
+  const plats = () => (Array.isArray(cfg.livePlatforms) && cfg.livePlatforms.length ? cfg.livePlatforms : ['twitch']);
+  const uses = p => plats().includes(p);
+  const LIVE_OPTS = [['twitch', 'Twitch'], ['kick', 'Kick'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']];
 
   const open = u => call('open:url', u).then(r => { if (!r.ok) toast(r.error || 'Não consegui abrir o link.'); });
   const copy = async (text, what = 'Copiado.') => { try { await navigator.clipboard.writeText(text); toast(what, 'ok'); } catch { toast('Não consegui copiar. Selecione e copie com Ctrl+C.'); } };
@@ -42,13 +46,33 @@
 
   // ---- etapas ----
   const STEPS = [
-    { title: 'Bem-vinda ao GM Stream', build: () => [
+    { key: 'inicio', title: 'Bem-vinda ao GM Stream', build: () => [
       B.p('O GM Stream junta tudo da sua live em um lugar só: chat de várias plataformas, alertas, pedidos de música, clipes, controle do OBS e muito mais.'),
-      B.p('Só a conexão com a Twitch é obrigatória. O resto você liga quando quiser, e este guia mostra cada etapa com links e prints. Leva uns 5 minutos.'),
+      B.p('Só a conexão com a plataforma onde você faz live é obrigatória (Twitch, Kick ou YouTube). O resto você liga quando quiser, e este guia mostra cada etapa com links e prints. Leva uns 5 minutos.'),
       B.img('img/setup-visao.png', 'Tela principal do GM Stream', 'A tela principal: 1 chat de todas as plataformas, 2 alertas (follows, subs, doações), 3 pedidos de música, 4 controle do OBS, 5 configurações.'),
       B.note('Dica: em qualquer janela do GM existe o botão "? Como usar" com a ajuda daquele assunto. Você pode reabrir este guia quando quiser em "Primeiros passos", no menu da esquerda.')
     ] },
-    { title: 'Conectar a Twitch', tag: 'Obrigatório', build: () => [
+    { key: 'onde', title: 'Onde você faz live?', tag: 'Obrigatório', build: () => {
+      const box = el('div', 'setup-plats');
+      LIVE_OPTS.forEach(([k, n]) => {
+        const l = el('label', 'check setup-plat'), c = el('input'); c.type = 'checkbox'; c.checked = uses(k);
+        c.onchange = async () => {
+          const set = new Set(plats()); if (c.checked) set.add(k); else set.delete(k);
+          const list = LIVE_OPTS.map(([x]) => x).filter(x => set.has(x));
+          if (!list.length) { c.checked = true; toast('Escolha pelo menos uma plataforma.'); return; }
+          // as escolhidas viram "essenciais": aparecem sempre no topo, verdes ou vermelhas
+          const patch = { livePlatforms: list }; LIVE_OPTS.forEach(([x]) => { patch['ess_' + x] = list.includes(x); });
+          const r = await call('cfg:set', patch); if (r.ok) { Object.assign(cfg, patch); render(); }
+        };
+        l.append(c, document.createTextNode(' ' + n)); box.appendChild(l);
+      });
+      return [
+        B.p('Marque onde você faz suas lives. Pode marcar mais de uma. O guia mostra só os passos das plataformas marcadas.'),
+        box,
+        B.note('Sem Twitch, os comandos (!sr, !musica, Ações na tela...) e o bot funcionam pelo chat do Kick e do YouTube. Os alertas de sub, presente e Super Chat aparecem na tela. Doações chegam pelo Streamlabs, StreamElements ou LivePix. Clipes e pontos do canal são só da Twitch.')
+      ];
+    } },
+    { key: 'twitch', when: () => uses('twitch'), title: 'Conectar a Twitch', tag: 'Obrigatório', build: () => [
       B.p('Esta é a única etapa obrigatória: ela liga o chat, os alertas e os clipes. A Twitch exige que você crie um "app" seu (é grátis e leva 2 minutos).'),
       B.steps([
         'Ative a verificação em duas etapas na sua conta da Twitch (a Twitch exige isso para criar apps).',
@@ -72,7 +96,41 @@
       B.status(),
       B.img('img/setup-twitch.png', 'Campo do Client ID nas Configurações', 'Fora deste guia, o mesmo campo fica em Configurações: 1 Client ID, 2 botão Conectar Twitch.')
     ] },
-    { title: 'Mostrar tudo na live (OBS)', tag: 'Opcional', build: () => [
+    { key: 'kick', when: () => uses('kick'), title: 'Conectar o Kick', tag: 'Obrigatório', build: () => {
+      const f = B.fields([{ label: 'Seu canal no Kick', key: 'kickChannel', ph: 'seucanal (o que aparece em kick.com/seucanal)' }], 'Salvar canal');
+      const app = B.fields([{ label: 'Client ID do app do Kick', key: 'kickClientId', ph: 'cole aqui' }, { label: 'Client Secret do app do Kick', key: 'kickClientSecret', ph: 'cole aqui', type: 'password' }], 'Salvar e conectar Kick');
+      const save = app.lastChild;
+      save.onclick = async function () {
+        const patch = { kickClientId: app.inputs.kickClientId.value.trim(), kickClientSecret: app.inputs.kickClientSecret.value.trim() };
+        if (!patch.kickClientId || !patch.kickClientSecret) { toast('Cole o Client ID e o Client Secret primeiro.'); return; }
+        await call('cfg:set', patch); Object.assign(cfg, patch);
+        const r = await call('kick:login'); if (r.ok) toast('Autorize no navegador que abriu. Depois volte aqui.', 'info');
+      };
+      const redirect = el('div');
+      call('kick:view').then(r => { if (r.ok) redirect.appendChild(B.values([['Redirect URL', r.data.redirect, true]])); });
+      return [
+        B.p('1. Coloque o nome do seu canal: com isso o GM já mostra o chat do Kick e os alertas de sub e sub presenteado.'),
+        f,
+        B.p('2. Para os comandos e o bot responderem no chat do Kick, conecte a sua conta com um app do Kick (grátis, uns 2 minutos):'),
+        B.steps([
+          'Abra **Kick > Configurações > Developer** e clique em **Create new app** (se pedir, ative a verificação em duas etapas).',
+          'Dê um nome ao app e, em **Redirect URL**, cole o endereço abaixo.',
+          'Marque as permissões **user:read** e **chat:write** e salve.',
+          'Copie o **Client ID** e o **Client Secret**, cole aqui e clique em **Salvar e conectar Kick**. Autorize com a conta do seu canal.'
+        ]),
+        B.links([{ label: 'Abrir Kick > Developer', url: 'https://kick.com/settings/developer' }]),
+        redirect, app,
+        B.note('Sem conectar a conta, o GM lê o chat do Kick e mostra os alertas, mas não responde lá. Follows do Kick ainda não chegam ao GM.')
+      ];
+    } },
+    { key: 'youtube', when: () => uses('youtube'), title: 'Conectar o YouTube', tag: 'Obrigatório', build: () => [
+      B.p('O jeito mais fácil é a aba **Live no YouTube** (menu da esquerda): você entra com a conta Google, o GM cria a live e liga o chat sozinho. Com essa conta conectada, os comandos e o bot também respondem no chat do YouTube.'),
+      B.p('Para ver o chat de uma live criada fora do GM, preencha a chave de API e o link (veja "? Como obter" do YouTube em Configurações):'),
+      B.fields([{ label: 'Chave de API (YouTube Data API v3)', key: 'youtubeApiKey', ph: 'cole aqui', type: 'password' }, { label: 'Link da live ou @canal', key: 'youtubeLive', ph: 'https://youtube.com/watch?v=... ou @seucanal' }]),
+      (() => { const r = el('div', 'row wrap'); r.append(btn('Abrir "Live no YouTube"', () => closeAnd(() => document.getElementById('open-ytlive').click()), 'primary')); return r; })(),
+      B.note('Super Chat, Super Sticker e novos membros aparecem como alertas na tela.')
+    ] },
+    { key: 'obs', title: 'Mostrar tudo na live (OBS)', tag: 'Opcional', build: () => [
       B.p('O GM cria "overlays": telas que aparecem na sua live pelo OBS. Para cada uma você adiciona uma fonte do tipo Navegador no OBS e cola o endereço.'),
       B.steps([
         'No OBS, na caixa **Fontes**, clique em **+** e escolha **Navegador**.',
@@ -93,7 +151,7 @@
       u.append(B.url('Tela principal (cenas e recompensas)', 'url', 'largura 1920 · altura 1080'), B.url('Música tocando', 'musicUrl', 'largura 520 · altura 150'), B.url('Alertas por link', 'alertsUrl', 'largura 1920 · altura 1080'), B.url('Contador de espectadores', 'viewersUrl', 'largura 400 · altura 100'));
       const row = root.lastElementChild; row.appendChild(btn('Abrir conexão com o OBS', () => closeAnd(() => document.getElementById('obs-config').click()), 'primary'));
     } },
-    { title: 'Pedidos de música', tag: 'Opcional', build: () => [
+    { key: 'musica', title: 'Pedidos de música', tag: 'Opcional', build: () => [
       B.p('Os espectadores pedem músicas no chat e elas tocam na sua live. O instalador já traz tudo para tocar músicas do YouTube.'),
       B.steps([
         'No chat, a pessoa escreve **!sr nome da música** (ou cola o link do YouTube/Spotify). Outros comandos: **!fila**, **!musica**, **!remover** e **!skip** (só moderadores).',
@@ -105,7 +163,7 @@
       B.links([{ label: 'Painel de recompensas da Twitch', url: 'https://dashboard.twitch.tv/viewer-rewards/channel-points/rewards' }, { label: 'Dashboard do Spotify', url: 'https://developer.spotify.com/dashboard' }]),
       (() => { const r = el('div', 'row wrap'); r.appendChild(btn('Abrir Configurações', () => closeAnd(() => document.getElementById('open-settings').click()))); return r; })()
     ] },
-    { title: 'Alertas de doação', tag: 'Opcional', build: () => [
+    { key: 'doacao', title: 'Alertas de doação', tag: 'Opcional', build: () => [
       B.p('Follows, inscrições e bits já chegam direto da Twitch. Para as **doações** aparecerem nos alertas, conecte o Streamlabs e/ou o StreamElements.'),
       B.steps([
         '**Streamlabs:** entre com a conta da live, abra Settings > API Settings > aba **API Tokens** e copie o **Socket API Token**.',
@@ -117,34 +175,46 @@
       B.note('Esses tokens são como senhas: não compartilhe nem mostre na live.'),
       B.status()
     ] },
-    { title: 'Chat de outras plataformas', tag: 'Opcional', build: () => [
-      B.p('Quer ver o chat do Kick, do TikTok e do YouTube na mesma tela? Preencha o que você usa. É só leitura: o GM mostra as mensagens, não envia.'),
+    { key: 'outras', when: () => !uses('kick') || !uses('tiktok'), title: 'Chat de outras plataformas', tag: 'Opcional', build: () => [
+      B.p('Quer ver o chat do Kick, do TikTok e do YouTube na mesma tela? Preencha o que você usa. O GM mostra as mensagens e os comandos funcionam por lá também.'),
       B.fields([{ label: 'Seu canal no Kick', key: 'kickChannel', ph: 'seucanal' }, { label: 'Seu @ no TikTok', key: 'tiktokUser', ph: '@seuusuario' }]),
       B.note('O TikTok só conecta quando a sua live do TikTok está no ar. Se o Kick não conectar sozinho, veja o "? Como obter" dele em Configurações.'),
       B.p('**YouTube:** o jeito mais fácil é a aba **Live no YouTube** (menu da esquerda): ela cria a live pelo GM e liga o chat sozinha.'),
       (() => { const r = el('div', 'row wrap'); r.append(btn('Abrir "Live no YouTube"', () => closeAnd(() => document.getElementById('open-ytlive').click())), btn('Abrir Configurações', () => closeAnd(() => document.getElementById('open-settings').click()))); return r; })()
     ] },
-    { title: 'Conheça o menu', build: () => [
+    { key: 'menu', title: 'Conheça o menu', build: () => [
       B.p('O menu da esquerda leva a tudo. Passe o mouse (ou abra o menu pelo botão de três linhas) para ver os nomes:'),
       (() => { const g = el('div', 'setup-menu'); g.appendChild(B.img('img/setup-menu.png', 'Menu lateral aberto'));
         const l = el('ul', 'setup-legend'); [['Clipe', 'cria um clipe da live com um clique'], ['Clipes', 'lista dos clipes criados'], ['Stream Deck', 'atalhos e comandos para controlar o GM'], ['Estúdio de telas', 'cria telas de início, intervalo e fim para o OBS'], ['Sobre do canal', 'cria os painéis do Sobre da Twitch'], ['Live no YouTube', 'prepara e cria a live no YouTube'], ['Recompensas', 'recompensas com imagem e som'], ['Personalizar', 'cores e aparência'], ['Alertas por link', 'alertas de outros sites dentro do GM'], ['Bot do GM', 'respostas e comandos automáticos'], ['Painéis', 'fecha e reabre painéis da tela'], ['Editar layout', 'muda a posição e o tamanho dos painéis'], ['Configurações', 'todas as conexões e opções']].forEach(([a, b]) => { const li = el('li'); li.append(el('b', '', a), document.createTextNode(': ' + b)); l.appendChild(li); });
         g.appendChild(l); return g; })()
     ] },
-    { title: 'Tudo pronto', build: () => [
+    { key: 'fim', title: 'Tudo pronto', build: () => [
       B.p('Veja o que já está ligado. O que estiver pendente você pode fazer agora, ou depois pelo menu "Primeiros passos".'),
       (() => {
-        const rows = [['Twitch (obrigatório)', /connected/.test(pill('st-twitch')) && !/disconnected/.test(pill('st-twitch')), 1], ['Controle do OBS', !!document.querySelector('#obs-dot.on'), 2], ['Streamlabs (doações)', /connected/.test(pill('st-streamlabs')) && !/disconnected/.test(pill('st-streamlabs')), 4], ['StreamElements (doações)', /connected/.test(pill('st-streamelements')) && !/disconnected/.test(pill('st-streamelements')), 4], ['Chat do Kick', !!cfg.kickChannel, 5], ['Chat do TikTok', !!cfg.tiktokUser, 5]];
+        const on = id => /connected/.test(pill(id)) && !/disconnected/.test(pill(id));
+        const rows = [
+          ...(uses('twitch') ? [['Twitch (obrigatório)', on('st-twitch'), 'twitch']] : []),
+          ...(uses('kick') ? [['Kick (obrigatório)', !!cfg.kickChannel, 'kick'], ['Bot respondendo no Kick', !!cfg.kickUserId, 'kick']] : []),
+          ...(uses('youtube') ? [['YouTube (obrigatório)', !!(cfg.ytRefresh || cfg.youtubeApiKey || cfg.ytChannel), 'youtube']] : []),
+          ['Controle do OBS', !!document.querySelector('#obs-dot.on'), 'obs'],
+          ['Streamlabs (doações)', on('st-streamlabs'), 'doacao'], ['StreamElements (doações)', on('st-streamelements'), 'doacao'],
+          ...(!uses('kick') ? [['Chat do Kick', !!cfg.kickChannel, 'outras']] : []), ['Chat do TikTok', !!cfg.tiktokUser, 'outras']];
         const ul = el('ul', 'setup-check');
-        rows.forEach(([n, ok, step]) => { const li = el('li', ok ? 'ok' : ''); li.append(el('span', 'ic', ok ? '✓' : '○'), el('span', '', n)); if (!ok) li.appendChild(btn('Fazer agora', () => go(step))); ul.appendChild(li); });
+        rows.forEach(([n, ok, step]) => { const li = el('li', ok ? 'ok' : ''); li.append(el('span', 'ic', ok ? '✓' : '○'), el('span', '', n)); if (!ok) li.appendChild(btn('Fazer agora', () => goKey(step))); ul.appendChild(li); });
         return ul;
       })(),
-      B.note('Se a Twitch ainda não estiver conectada, volte à etapa 2: sem ela o GM não mostra chat nem alertas.'),
+      B.note('Se a plataforma onde você faz live ainda não estiver conectada, use "Fazer agora": sem ela o GM não mostra o chat nem os alertas.'),
       B.p('Qualquer dúvida, procure o botão "? Como usar" dentro de cada janela. Boa live! 💜')
     ] }
   ];
 
-  const go = i => { cur = Math.max(0, Math.min(STEPS.length - 1, i)); render(); };
+  // só as etapas das plataformas escolhidas
+  const vis = () => STEPS.filter(st => !st.when || st.when());
+  const go = i => { cur = Math.max(0, Math.min(vis().length - 1, i)); render(); };
+  const goKey = k => { const i = vis().findIndex(st => st.key === k); go(i < 0 ? cur : i); };
   function render() {
+    const STEPS = vis();
+    if (cur > STEPS.length - 1) cur = STEPS.length - 1;
     const s = STEPS[cur];
     dots.textContent = '';
     STEPS.forEach((st, i) => { const d = el('button', 'setup-dot' + (i === cur ? ' on' : i < cur ? ' done' : ''), String(i + 1)); d.type = 'button'; d.title = st.title; d.onclick = () => go(i); dots.appendChild(d); });
@@ -163,7 +233,7 @@
   const finish = () => { call('cfg:set', { setupDone: true }); cfg.setupDone = true; };
   bPrev.onclick = () => go(cur - 1);
   bSkip.onclick = () => go(cur + 1);
-  bNext.onclick = () => { if (cur === STEPS.length - 1) { finish(); dlg.close(); } else go(cur + 1); };
+  bNext.onclick = () => { if (cur === vis().length - 1) { finish(); dlg.close(); } else go(cur + 1); };
   document.getElementById('setup-close').onclick = () => { finish(); dlg.close(); };
   dlg.addEventListener('cancel', finish);
 
@@ -175,5 +245,5 @@
   document.getElementById('open-setup').onclick = () => show(0);
   window.gmSetup = { open: show };
   // Primeira vez: sem Client ID da Twitch e sem ter fechado o guia antes, abre sozinho.
-  (async () => { await load(); if (!cfg.setupDone && !cfg.twitchClientId) show(0); })();
+  (async () => { await load(); if (!cfg.setupDone && !cfg.twitchClientId && !cfg.kickChannel && !cfg.youtubeLive && !cfg.ytRefresh) show(0); })();
 })();

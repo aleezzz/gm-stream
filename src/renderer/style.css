@@ -856,3 +856,8 @@ header .pills { gap: 6px; }
 /* Status do topo: serviço essencial (Twitch) desconectado */
 .pill.down { color: #fff; background: color-mix(in srgb, var(--bad) 22%, var(--btn)); border-color: var(--bad); cursor: pointer; }
 .pill.down::before { background: var(--bad); opacity: 1; box-shadow: 0 0 6px var(--bad); }
+
+/* Primeiros passos: onde você faz live */
+.setup-plats { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; }
+.setup-plat { padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--btn); font-weight: 600; }
+.setup-plat:has(input:checked) { border-color: var(--accent); }

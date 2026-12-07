@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.70.0:** GM sem Twitch: Primeiros passos perguntam onde faz live (`livePlatforms`, essenciais); chat do Kick/YouTube/TikTok passa por Ações na tela, comandos e bot, com resposta na mesma plataforma (`bot.say(texto, plataforma)`); login oficial do Kick (OAuth PKCE, `/kick-callback`) para responder; YouTube responde com a conta da Live no YouTube; ao vivo sem Twitch vem do Kick/YouTube.
 - **0.69.0:** topo só com os serviços conectados; caixinha "Essencial" por serviço em Configurações (`ess_<serviço>`, Twitch já marcada): essencial aparece sempre, vermelha (`.pill.down`) quando cai; aviso ao abrir (`startupCheck`, 20 s) dos essenciais e configurados que não conectaram.
 - **0.68.3:** desfeitas as mudanças de transição/câmera da 0.67.1 à 0.68.2 (`main.js`, `obscam.js`, `transitions.js`, `overlay.html`, `transitions-ui.js` iguais à 0.67.0); fica só a correção da etiqueta "sua versão" em Novidades.
 - **0.68.2:** `obscam.apply` não desliga mais as fontes fora da cena: leva para fora da tela (-3x a tela) e deixa ligadas, para não demorarem a religar (webcam/captura).
@@ -569,3 +570,14 @@ Adicionais > **Controle pelo celular**. Liga um servidor só para o celular (`sr
 `src/updater.js` lê o arquivo de versão público (`gm-versao.json`) pelo link do Drive (`DEFAULT_URL` no código, ou o link colado em Novidades > Procurar atualização > Link do arquivo de versão). Procura 20 s depois de abrir e a cada 6 horas (dá para desligar). Se a versão for maior que a instalada, mostra o botão verde no topo. No Windows baixa o instalador pelo link do Drive (`drive.usercontent.google.com/download?...&confirm=t`, sem a página de aviso), confere se começa com `MZ` e se o SHA-256 bate com o do arquivo de versão, e roda `GMStream-Setup.exe /S --updated --force-run` (instala em silêncio e abre o GM de novo). No Linux abre o link do AppImage/.deb no navegador.
 
 Para publicar uma versão: depois do build, `node tools/versao-json.js` gera `dist/gm-versao.json` (versão, notas da Novidades, SHA-256 e tamanho do instalador, links de `build/atualizacao-links.json`). Ele também copia o instalador como `dist/GMStream-Setup.exe` (nome fixo). No Drive, arraste `GMStream-Setup.exe` e `gm-versao.json` para a pasta e escolha "Substituir o arquivo existente": assim os links não mudam. Os dois precisam estar em "Qualquer pessoa com o link".
+
+## 72. GM sem Twitch: Kick e YouTube (novo)
+
+Os Primeiros passos começam perguntando onde a pessoa faz live (`livePlatforms`); as plataformas marcadas viram essenciais no topo (`ess_<plataforma>`) e o guia mostra só as etapas delas (`when` em `setup.js`).
+
+Todo chat (Twitch, Kick, YouTube, TikTok) passa por `onAnyChat` no `main.js`: Ações na tela, comandos do GM (`handleCommand`) e Bot do GM. A resposta volta para a mesma plataforma: `bot.say(texto, plataforma)`. Sem plataforma (doações, clipes, mensagens automáticas), vai para a Twitch; sem Twitch, para o Kick e o YouTube.
+
+- **Kick:** login oficial (`kick.js`: `login`/`finishLogin`, OAuth 2.1 com PKCE em `id.kick.com`, escopos `user:read chat:write`). O app é criado pela pessoa em kick.com/settings/developer, com o endereço de retorno `http://localhost:<porta do overlay>/kick-callback` (rota do servidor do overlay). Envia em `api.kick.com/public/v1/chat`. Segredos (`kickClientSecret`, `kickAccess`, `kickRefresh`) ficam no cofre.
+- **YouTube:** responde com a conta Google da Live no YouTube (`ytlive`), pelo `liveChat/messages` do chat lido em `youtube.js`.
+- **Ao vivo sem Twitch:** `kick.info` e `ytchat.info` (atualizados com os espectadores, de minuto em minuto) alimentam o "Ao vivo", o bot e o aviso do Discord.
+- Follows do Kick ainda não chegam (a API oficial só manda por webhook público). Clipes e pontos do canal continuam só da Twitch.
