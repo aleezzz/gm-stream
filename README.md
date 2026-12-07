@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.67.2:** câmera só no fim de todas as transições; no stinger o overlay avisa o fim (`/report` com `trDone`) e o GM mostra a câmera nessa hora (reserva de 8 s).
 - **0.67.1:** câmera do OBS na transição: nas que não cobrem a tela ela some no começo e volta no fim (`camHideForTransition` no `main.js`); se o lugar não muda, não pisca.
 - **0.67.0:** atualização pelo próprio GM: lê o `gm-versao.json` público no Drive, avisa, baixa o instalador, confere o SHA-256 e instala em silêncio.
 - **0.66.1:** o OBS reconecta sozinho (vigia a cada 15 s, tempo limite de conexão e ao voltar da suspensão); correção: os segredos (logins, senha do OBS) eram lidos antes do app ficar pronto e podiam ser gravados em branco; agora só são abertos depois e nunca são apagados.

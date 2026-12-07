@@ -697,7 +697,7 @@ obs.on('program', name => {
   if (hit && hit.id !== c.activeScene) { cfg.set({ activeScene: hit.id }); pushScene(); return; }
   camSync();
 });
-let lastPushed = null, camTimer = null;
+let lastPushed = null, camTimer = null, camWaitFor = '';
 function pushScene() {
   const msg = sceneMessage();
   overlay.broadcast(msg);
@@ -705,14 +705,16 @@ function pushScene() {
   lastPushed = msg.id;
   clearTimeout(camTimer);
   const t = msg.transition;
-  const covers = ['flash', 'wipe', 'bars', 'glitch', 'stinger'].includes(t.type);   // a tela fica coberta na metade: troca ali
-  if (changed && t.type !== 'cut' && !covers) {
+  camWaitFor = '';
+  if (changed && t.type !== 'cut') {
+    // a câmera que muda de lugar some no começo e só volta quando a transição termina
     camHideForTransition();
-    camTimer = setTimeout(camSync, Math.max(0, t.ms - 120));   // ~120 ms para o OBS aplicar: aparece quando a transição termina
-  } else {
-    const wait = changed && t.type !== 'cut' ? (t.type === 'stinger' ? 1500 * t.cut / 100 : t.type === 'bars' ? t.ms * 0.62 : t.ms / 2) : 0;
-    if (wait) camTimer = setTimeout(camSync, wait); else camSync();
-  }
+    if (t.type === 'stinger') {
+      // o vídeo tem a duração dele: o overlay do OBS avisa quando acabou (trDone); se não avisar, volta mesmo assim
+      camWaitFor = String(msg.id || msg.name);
+      camTimer = setTimeout(() => { camWaitFor = ''; camSync(); }, 8000);
+    } else camTimer = setTimeout(camSync, Math.max(0, t.ms - 120));   // ~120 ms para o OBS aplicar
+  } else camSync();
   {   // estilo do chat para a página só de chat (/chat): a camada Chat da cena ativa, senão a primeira que existir
     const c = cfg.get(), sc = (c.scenes || []).find(s => s.id === c.activeScene);
     const all = [...(sc ? sc.layers : []), ...(c.globalLayers || []), ...(c.scenes || []).flatMap(s => s.layers)];
@@ -1677,7 +1679,7 @@ app.whenReady().then(() => {
   updater.start();
   try { require('electron').powerMonitor.on('resume', () => obs.wake()); } catch {}
   remoteApply();
-  overlay.start(m => notify(m), listFonts, r => (r && r.info ? send('event', withTime({ kind: 'music', user: 'OBS', text: String(r.what || '').slice(0, 120), message: r.name || '' })) : notify('OBS' + (r && r.name ? ` (${String(r.name).slice(0, 60)})` : '') + ': ' + String((r && r.what) || 'erro') + (r && r.url ? ' (' + String(r.url).slice(0, 120) + ')' : ''))));
+  overlay.start(m => notify(m), listFonts, r => (r && r.trDone ? (r.trDone === camWaitFor && (camWaitFor = '', clearTimeout(camTimer), camSync())) : r && r.info ? send('event', withTime({ kind: 'music', user: 'OBS', text: String(r.what || '').slice(0, 120), message: r.name || '' })) : notify('OBS' + (r && r.name ? ` (${String(r.name).slice(0, 60)})` : '') + ': ' + String((r && r.what) || 'erro') + (r && r.url ? ' (' + String(r.url).slice(0, 120) + ')' : ''))));
   if (!(cfg.get().scenes || []).length) saveScenes({ scenes: [{ id: newId(), name: 'Cena 1', layers: [] }], globalLayers: [], active: '' });
   else pushScene();
   if (cfg.get().twitchAccess) twitch.connect().catch(e => notify(e.message));
