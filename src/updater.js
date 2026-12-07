@@ -8,7 +8,7 @@ const { app, net, shell } = require('electron');
 const cfg = require('./config');
 
 // Link público do gm-versao.json no Drive da alexa (vale para todo mundo que usa o GM).
-const DEFAULT_URL = '';
+const DEFAULT_URL = 'https://drive.google.com/file/d/1HymGRf1BbcNPaHtbVsmttG4xqPuY9LXc/view';
 const EVERY = 6 * 60 * 60 * 1000;
 
 const driveId = s => {
