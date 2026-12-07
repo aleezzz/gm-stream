@@ -170,22 +170,26 @@
       <h2>Configurações</h2>
       <fieldset>
         <legend>Twitch</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_twitch"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="twitch">? Como obter</button>
         <label>Client ID (app do tipo Public)<input name="twitchClientId"></label>
         <div class="row"><button type="button" id="twitch-login">Conectar Twitch</button><button type="button" id="twitch-logout">Desconectar</button></div>
       </fieldset>
       <fieldset>
         <legend>Streamlabs</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_streamlabs"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="streamlabs">? Como obter</button>
         <label>Socket API Token<input name="streamlabsToken" type="password"></label>
       </fieldset>
       <fieldset>
         <legend>StreamElements</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_streamelements"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="streamelements">? Como obter</button>
         <label>JWT Token<input name="streamelementsToken" type="password"></label>
       </fieldset>
       <fieldset>
         <legend>Chat do YouTube (só leitura)</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_youtube"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="youtube">? Como obter</button>
         <label>Chave de API (YouTube Data API v3)<input name="youtubeApiKey" type="password"></label>
         <label>Link da live ou @canal<input name="youtubeLive" placeholder="https://youtube.com/watch?v=... ou @seucanal"></label>
@@ -193,6 +197,7 @@
       </fieldset>
       <fieldset>
         <legend>Chat do Kick (só leitura)</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_kick"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="kick">? Como obter</button>
         <label>Seu canal no Kick<input name="kickChannel" placeholder="seucanal"></label>
         <label>Número do chatroom (só se o automático falhar)<input name="kickChatroomId" inputmode="numeric"></label>
@@ -200,12 +205,14 @@
       </fieldset>
       <fieldset>
         <legend>Chat do TikTok (só leitura, experimental)</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_tiktok"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="tiktok">? Como obter</button>
         <label>Seu @ no TikTok<input name="tiktokUser" placeholder="@seuusuario"></label>
         <div class="row"><button type="button" data-reconnect="tiktok">Reconectar TikTok</button></div>
       </fieldset>
       <fieldset>
         <legend>Spotify</legend>
+        <label class="check ess-check" title="Aparece sempre no topo: verde quando conectado, vermelho quando cai. Desmarcado, só aparece quando está conectado."><input type="checkbox" name="ess_spotify"> Essencial: mostrar sempre no topo (verde ou vermelho)</label>
         <button type="button" class="help-btn" data-help="spotify">? Como obter</button>
         <label>Client ID<input name="spotifyClientId"></label>
         <div class="row"><button type="button" id="spotify-login">Conectar Spotify</button><button type="button" id="spotify-logout">Desconectar</button></div>

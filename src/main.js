@@ -79,7 +79,10 @@ const send = (ch, d) => {
   if (!win || win.isDestroyed()) return;
   if (!loaded) backlog.push([ch, d]); else win.webContents.send(ch, d);
 };
-const pushStatus = () => { status.spotify.state = spotify.loggedIn() ? 'connected' : 'disconnected'; send('status', status); };
+// essential: serviços marcados como "essencial" em Configurações (aparecem sempre no topo, verde ou vermelho)
+const ESS = ['twitch', 'streamlabs', 'streamelements', 'youtube', 'kick', 'tiktok', 'spotify'];
+const essentialList = () => { const c = cfg.get(); return ESS.filter(k => c['ess_' + k]); };
+const pushStatus = () => { status.spotify.state = spotify.loggedIn() ? 'connected' : 'disconnected'; send('status', { ...status, essential: essentialList() }); };
 const notify = (msg, kind = 'error') => send('toast', { msg, kind });
 const withTime = e => ({ ...e, time: Date.now() });
 
@@ -303,7 +306,7 @@ const handle = (name, fn) => ipcMain.handle(name, async (_, ...a) => {
   try { return { ok: true, data: await fn(...a) }; } catch (e) { return { ok: false, error: e.message }; }
 });
 const hidden = ['obsPassword', 'botAccess', 'botRefresh', 'botExpires', 'twitchAccess', 'twitchRefresh', 'twitchExpires', 'spotifyAccess', 'spotifyRefresh', 'spotifyExpires', 'ytClientSecret', 'ytAccess', 'ytRefresh', 'ytExpires'];
-const EDITABLE = ['summaryAutoOpen', 'summaryDiscord', 'srFastMode', 'mediaKeys', 'chatEmotes', 'setupDone', 'viewersShow', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'clipDuration', 'clipHotkey', 'clipAnnounce', 'clipChatCmd', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes', 'chatEmotes', 'srChatEnabled', 'srRewardCost', 'blacklist'];
+const EDITABLE = ['ess_twitch', 'ess_streamlabs', 'ess_streamelements', 'ess_youtube', 'ess_kick', 'ess_tiktok', 'ess_spotify', 'summaryAutoOpen', 'summaryDiscord', 'srFastMode', 'mediaKeys', 'chatEmotes', 'setupDone', 'viewersShow', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'clipDuration', 'clipHotkey', 'clipAnnounce', 'clipChatCmd', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes', 'chatEmotes', 'srChatEnabled', 'srRewardCost', 'blacklist'];
 
 handle('cfg:get', () => { const c = { ...cfg.get() }; hidden.forEach(k => delete c[k]); return c; });
 handle('cfg:set', patch => {
@@ -318,6 +321,7 @@ handle('cfg:set', patch => {
   streamlabs.connect();
   streamelements.connect();
   if ('srFastMode' in p) yt.player.setFast(!!p.srFastMode);
+  if (ESS.some(k => 'ess_' + k in p)) pushStatus();
   if (['srLivepix', 'livepixClientId', 'livepixClientSecret'].some(k => k in p)) livepix.restart();
 });
 handle('platform:reconnect', name => { if (!PLATFORMS[name]) throw new Error('Plataforma desconhecida.'); connectPlatforms([name]); });
@@ -1642,16 +1646,14 @@ app.setAppUserModelId(AUMID);
 // Ao abrir: depois de dar tempo de conectar, avisa o que está configurado e não conectou.
 // TikTok fica de fora: ele só conecta quando você está ao vivo lá.
 function startupCheck() {
-  const c = cfg.get(), off = [];
-  const not = k => !status[k] || status[k].state !== 'connected';
-  if (not('twitch')) off.push('Twitch');
-  if (c.streamlabsToken && not('streamlabs')) off.push('Streamlabs');
-  if (c.streamelementsToken && not('streamelements')) off.push('StreamElements');
-  if (c.spotifyRefresh && !spotify.loggedIn()) off.push('Spotify');
-  for (const [k, n] of [['youtube', 'YouTube'], ['kick', 'Kick']]) if (status[k] && status[k].state !== 'off' && not(k)) off.push(n);
+  const c = cfg.get(), off = [], ess = essentialList();
+  const NAME = { twitch: 'Twitch', streamlabs: 'Streamlabs', streamelements: 'StreamElements', spotify: 'Spotify', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok' };
+  const not = k => k === 'spotify' ? !spotify.loggedIn() : (!status[k] || status[k].state !== 'connected');
+  const setUp = { twitch: true, streamlabs: !!c.streamlabsToken, streamelements: !!c.streamelementsToken, spotify: !!c.spotifyRefresh,
+    youtube: !!(status.youtube && status.youtube.state !== 'off'), kick: !!(status.kick && status.kick.state !== 'off'), tiktok: false };
+  for (const k of ESS) if (not(k) && (ess.includes(k) || setUp[k])) off.push(NAME[k] + (ess.includes(k) ? ' (essencial)' : ''));
   if (!off.length) return;
-  const ess = off.includes('Twitch');
-  send('toast', { msg: `Não conectado: ${off.join(', ')}.${ess ? ' A Twitch é essencial (chat, alertas e bot).' : ''} Confira em Configurações.`, kind: 'error' });
+  send('toast', { msg: `Não conectado: ${off.join(', ')}. Confira em Configurações.`, kind: 'error' });
 }
 app.whenReady().then(() => {
   setTimeout(startupCheck, 20000);

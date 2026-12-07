@@ -26,15 +26,14 @@ function addTo(container, node, max, top) {
 const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 // ---- Status ----
-// No topo só aparece o que está conectado. A Twitch é essencial: aparece sempre, vermelha quando cai.
-const ESSENTIAL = ['twitch'];
+// No topo só aparece o que está conectado. Os marcados como "essencial" (Configurações) aparecem sempre: verde ou vermelho.
 const ST_NAMES = { twitch: 'Twitch', streamlabs: 'Streamlabs', streamelements: 'StreamElements', spotify: 'Spotify', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok' };
 api.on('status', s => {
   for (const k of Object.keys(ST_NAMES)) {
     const p = $('st-' + k);
     if (!s[k] || !p) continue;
     const st = s[k].state, on = st === 'connected', trying = st === 'connecting' || st === 'reconnecting';
-    const ess = ESSENTIAL.includes(k);
+    const ess = (s.essential || ['twitch']).includes(k);
     p.hidden = !on && !ess;
     p.className = 'pill ' + (on ? 'connected' : ess && trying ? 'reconnecting' : ess ? 'down' : st);
     p.title = on ? (s[k].detail ? `${ST_NAMES[k]}: ${s[k].detail}` : `${ST_NAMES[k]} conectado`)
