@@ -54,7 +54,7 @@ function convert(it) {
 
 class YouTube extends EventEmitter {
   constructor() { super(); this.gen = 0; }
-  disconnect() { this.gen++; this.videoId = ''; }
+  disconnect() { this.gen++; this.videoId = ''; this.liveChatId = ''; this.info = { live: false }; }
 
   async get(path, params) {
     const q = new URLSearchParams({ ...params, key: cfg.get().youtubeApiKey });
@@ -95,12 +95,25 @@ class YouTube extends EventEmitter {
   }
 
   // Quantas pessoas assistem agora (1 unidade da cota por consulta). null se não há live ou ela acabou.
+  // Guarda também o estado da live (this.info) para o GM sem Twitch.
   async viewerCount() {
-    if (!this.videoId || !cfg.get().youtubeApiKey) return null;
-    const v = await this.get('/videos', { part: 'liveStreamingDetails', id: this.videoId });
-    const d = v.items && v.items[0] && v.items[0].liveStreamingDetails;
-    if (!d || d.actualEndTime) return null;
-    return d.concurrentViewers != null ? Number(d.concurrentViewers) : null;
+    if (!this.videoId || !cfg.get().youtubeApiKey) { this.info = { live: false }; return null; }
+    const v = await this.get('/videos', { part: 'liveStreamingDetails,snippet', id: this.videoId });
+    const it = v.items && v.items[0], d = it && it.liveStreamingDetails;
+    if (!d || d.actualEndTime || !d.actualStartTime) { this.info = { live: false }; return null; }
+    const n = d.concurrentViewers != null ? Number(d.concurrentViewers) : null;
+    this.info = { live: true, platform: 'youtube', title: (it.snippet && it.snippet.title) || '', game: '', startedAt: d.actualStartTime, viewers: n || 0 };
+    return n;
+  }
+  // Fala no chat da live com a conta Google conectada em "Live no YouTube" (precisa da live aberta).
+  canSay() { const c = cfg.get(); return !!(c.ytRefresh && this.liveChatId); }
+  async say(text) {
+    text = String(text || '').trim().slice(0, 200);
+    if (!text || !this.canSay()) return false;
+    try {
+      await require('./ytlive').call('/liveChat/messages?part=snippet', { method: 'POST', body: JSON.stringify({ snippet: { liveChatId: this.liveChatId, type: 'textMessageEvent', textMessageDetails: { messageText: text } } }) });
+      return true;
+    } catch (e) { this.emit('error', 'não consegui responder no chat: ' + e.message); return false; }
   }
 
   async connect() {
@@ -114,6 +127,7 @@ class YouTube extends EventEmitter {
     const started = Date.now();
     try {
       const liveChatId = await this.resolveChatId(target);
+      this.liveChatId = liveChatId;
       let token = '', announced = false;
       while (this.gen === gen) {
         let j;

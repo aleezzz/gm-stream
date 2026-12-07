@@ -55,6 +55,87 @@ class Kick extends EventEmitter {
     return String(id);
   }
 
+  // ---- Login oficial do Kick (só para o bot responder no chat) ----
+  // App criado em kick.com/settings/developer: Client ID + Client Secret, endereço de retorno = redirectUri().
+  // O Kick exige PKCE (S256) mesmo com o secret.
+  redirectUri(port) { return `http://localhost:${port}/kick-callback`; }
+  login(port) {
+    const c = cfg.get();
+    if (!c.kickClientId || !c.kickClientSecret) throw new Error('Preencha o Client ID e o Client Secret do app do Kick primeiro (Configurações > Kick).');
+    const crypto = require('crypto');
+    const b64 = b => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const verifier = b64(crypto.randomBytes(48)), state = b64(crypto.randomBytes(16));
+    const challenge = b64(crypto.createHash('sha256').update(verifier).digest());
+    const redirect = this.redirectUri(port);
+    this.pending = { verifier, state, redirect, at: Date.now() };
+    const q = new URLSearchParams({ response_type: 'code', client_id: c.kickClientId, redirect_uri: redirect, scope: 'user:read chat:write', state, code_challenge: challenge, code_challenge_method: 'S256' });
+    require('electron').shell.openExternal('https://id.kick.com/oauth/authorize?' + q);
+  }
+  async finishLogin(url) {
+    const p = this.pending;
+    if (!p || Date.now() - p.at > 10 * 60000) throw new Error('Esse login expirou. Clique de novo em "Conectar Kick" no GM.');
+    if (url.searchParams.get('state') !== p.state) throw new Error('Login do Kick inválido (state diferente). Tente de novo pelo GM.');
+    if (url.searchParams.get('error')) throw new Error('O Kick recusou: ' + (url.searchParams.get('error_description') || url.searchParams.get('error')));
+    const code = url.searchParams.get('code');
+    if (!code) throw new Error('O Kick não mandou o código de login.');
+    this.pending = null;
+    const c = cfg.get();
+    await this.saveToken(await this.tokenCall({ grant_type: 'authorization_code', code, client_id: c.kickClientId, client_secret: c.kickClientSecret, redirect_uri: p.redirect, code_verifier: p.verifier }));
+    const me = await this.api('/users');
+    const u = me && me.data && me.data[0];
+    if (!u) throw new Error('Não consegui ler a sua conta do Kick.');
+    cfg.set({ kickUserId: String(u.user_id), kickUserName: u.name || '' });
+    this.emit('login', u.name || '');
+    return u.name || '';
+  }
+  async tokenCall(body) {
+    const r = await fetch('https://id.kick.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body), signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) throw new Error('O Kick recusou o login: ' + (j.error_description || j.message || j.error || r.status));
+    return j;
+  }
+  saveToken(j) {
+    const p = { kickAccess: j.access_token, kickExpires: Date.now() + (Number(j.expires_in) || 3600) * 1000 - 60000 };
+    if (j.refresh_token) p.kickRefresh = j.refresh_token;   // o Kick troca o refresh a cada uso
+    cfg.set(p);
+  }
+  logout() { cfg.set({ kickAccess: '', kickRefresh: '', kickExpires: 0, kickUserId: '', kickUserName: '' }); }
+  loggedIn() { const c = cfg.get(); return !!(c.kickRefresh && c.kickUserId); }
+  async token() {
+    const c = cfg.get();
+    if (!c.kickRefresh) throw new Error('Conecte a conta do Kick (Configurações > Kick) para o bot responder lá.');
+    if (!c.kickAccess || Date.now() > (c.kickExpires || 0)) {
+      try { this.saveToken(await this.tokenCall({ grant_type: 'refresh_token', refresh_token: c.kickRefresh, client_id: c.kickClientId, client_secret: c.kickClientSecret })); }
+      catch (e) { this.logout(); throw new Error('O login do Kick expirou. Conecte de novo em Configurações > Kick.'); }
+    }
+    return cfg.get().kickAccess;
+  }
+  async api(path, opts = {}) {
+    const r = await fetch('https://api.kick.com/public/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + await this.token(), Accept: 'application/json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('Kick: ' + (j.message || r.status));
+    return j;
+  }
+  // Fala no chat do Kick com a conta conectada (fila com 1 s entre mensagens).
+  say(text) {
+    text = String(text || '').trim().slice(0, 480);
+    if (!text || !this.loggedIn()) return Promise.resolve(false);
+    this.q = this.q || [];
+    if (this.q.length >= 12) this.q.shift();
+    return new Promise(res => { this.q.push({ text, res }); this.pump(); });
+  }
+  async pump() {
+    if (this.sending) return;
+    this.sending = true;
+    while (this.q.length) {
+      const { text, res } = this.q.shift();
+      try { await this.api('/chat', { method: 'POST', body: JSON.stringify({ type: 'user', content: text, broadcaster_user_id: Number(cfg.get().kickUserId) }) }); res(true); }
+      catch (e) { this.emit('error', e.message); res(false); }
+      await new Promise(r => setTimeout(r, 1000));
+    }
+    this.sending = false;
+  }
+
   // Espectadores ao vivo (API não oficial do Kick: pode ser bloqueada). null = offline.
   async viewerCount() {
     const slug = String(cfg.get().kickChannel || '').trim().toLowerCase().replace(/^.*kick\.com\//, '').replace(/[/?#].*$/, '');
@@ -63,7 +144,10 @@ class Kick extends EventEmitter {
     if (!r.ok) throw new Error(r.status === 403 ? 'o Kick bloqueou a consulta' : 'o Kick respondeu ' + r.status);
     const j = await r.json();
     const ls = j && j.livestream;
-    return ls && ls.is_live !== false && ls.viewer_count != null ? Number(ls.viewer_count) : null;
+    const on = !!(ls && ls.is_live !== false);
+    // guarda o estado da live (para o GM sem Twitch mostrar "Ao vivo" e o bot saber o título/categoria)
+    this.info = on ? { live: true, platform: 'kick', title: ls.session_title || '', game: (ls.categories && ls.categories[0] && ls.categories[0].name) || '', startedAt: ls.start_time ? new Date(String(ls.start_time).replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(ls.start_time) ? '' : 'Z')).toISOString() : (ls.created_at || ''), viewers: Number(ls.viewer_count) || 0 } : { live: false };
+    return on && ls.viewer_count != null ? Number(ls.viewer_count) : null;
   }
 
   async credentials() {   // lista de chaves para tentar, a mais provável primeiro

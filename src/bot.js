@@ -4,6 +4,8 @@ const EventEmitter = require('events');
 const { shell } = require('electron');
 const cfg = require('./config');
 const twitch = require('./twitch');
+const kick = require('./kick');
+const ytchat = require('./youtube');
 
 const FORM = { 'Content-Type': 'application/x-www-form-urlencoded' };
 const BOT_SCOPES = ['user:write:chat'];
@@ -170,9 +172,14 @@ class Bot extends EventEmitter {
 
   // ---- Envio de mensagens ----
   // Com a conta do bot conectada a mensagem sai com o nome dele; senão sai pela sua conta (como era antes).
-  say(text) {
+  // platform: onde responder ('twitch', 'kick', 'youtube'). Sem plataforma: na Twitch; sem Twitch, no Kick e no YouTube.
+  say(text, platform) {
     text = str(text, 450).trim();
     if (!text) return Promise.resolve();
+    if (platform === 'kick') return kick.say(text);
+    if (platform === 'youtube') return ytchat.say(text);
+    if (platform === 'tiktok') return Promise.resolve();   // o TikTok não deixa programas escreverem no chat
+    if (!platform && !twitch.user) return Promise.all([kick.say(text), ytchat.say(text)]);
     if (!twitch.user) return Promise.resolve();
     if (!cfg.get().botAccess || !this.conf().enabled) return twitch.say(text);
     if (this.q.length >= 12) this.q.shift();
@@ -199,7 +206,7 @@ class Bot extends EventEmitter {
     const up = live.startedAt ? Math.max(0, Date.now() - new Date(live.startedAt).getTime()) : 0;
     const h = Math.floor(up / 3600000), m = Math.floor(up % 3600000 / 60000);
     const all = {
-      canal: twitch.user ? twitch.user.display_name : '', musica: cur ? cur.title : 'nenhuma música tocando',
+      canal: twitch.user ? twitch.user.display_name : (cfg.get().kickUserName || cfg.get().kickChannel || cfg.get().ytChannel || ''), musica: cur ? cur.title : 'nenhuma música tocando',
       proxima: nxt ? nxt.title : 'nada na fila', fila: String(s ? s.queue.length : 0),
       uptime: live.live ? (h ? `${h}h${String(m).padStart(2, '0')}` : `${m} min`) : 'offline',
       titulo: live.title || '', jogo: live.game || '', viewers: String(live.viewers || 0), ...vars
@@ -220,7 +227,8 @@ class Bot extends EventEmitter {
     const name = cmdName(raw);
     if (!name || RESERVED.includes(name)) return;
     const level = levelOf(m.badges);
-    const reply = t => this.say(`@${m.user} ${t}`);
+    const where = m.platform || 'twitch';
+    const reply = t => this.say(`@${m.user} ${t}`, where);
     const ctl = CONTROLS[name];
     if (ctl) {
       if (!b.controls.enabled || b.controls.off.includes(name)) return;
@@ -241,7 +249,7 @@ class Bot extends EventEmitter {
     c.uses = (c.uses || 0) + 1;
     cfg.set({ bot: { ...b, commands: b.commands.map(x => (x.id === c.id ? c : x)) } });
     const alvo = (args[0] || '').replace(/^@/, '') || m.user;
-    this.say(this.fill(c.text, { user: m.user, alvo, args: args.join(' '), contagem: String(c.uses) }));
+    this.say(this.fill(c.text, { user: m.user, alvo, args: args.join(' '), contagem: String(c.uses) }), where);
   }
 
   // ---- Eventos (follow, sub, raid...) ----
@@ -250,13 +258,13 @@ class Bot extends EventEmitter {
     if (!b.enabled || !e) return;
     const t = b.events[e.kind];
     if (!t || !t.on) return;
-    this.say(this.fill(t.text, { user: e.user || '', detalhe: e.text || '', mensagem: e.message || '' }));
+    this.say(this.fill(t.text, { user: e.user || '', detalhe: e.text || '', mensagem: e.message || '' }), e.platform || undefined);
   }
 
   // ---- Mensagens automáticas ----
   tick() {
     const b = this.conf();
-    if (!b.enabled || !twitch.user || !this.live || !this.live.live) return;
+    if (!b.enabled || !this.live || !this.live.live) return;
     const now = Date.now();
     for (const t of b.timers) {
       if (!t.enabled || !t.text) continue;
@@ -290,8 +298,12 @@ class Bot extends EventEmitter {
     const c = cfg.get();
     if (!DISCORD_RE.test(c.discordWebhook || '')) throw new Error('O link do webhook do Discord não parece válido.');
     const live = this.live && this.live.live ? this.live : { live: true, title: 'Teste do GM Stream', game: '' };
+    // link da live: Twitch; sem Twitch, o da plataforma que está ao vivo (Kick ou YouTube)
     const login = (twitch.user && twitch.user.login) || '';
-    const text = this.fill(this.conf().discord.text, { link: login ? `https://twitch.tv/${login}` : '', titulo: live.title || '' });
+    const kslug = String(c.kickChannel || '').trim().replace(/^.*kick\.com\//, '').replace(/[/?#].*$/, '');
+    const ylink = /^https?:\/\//.test(c.youtubeLive || '') ? c.youtubeLive : c.youtubeLive ? `https://youtube.com/${String(c.youtubeLive).startsWith('@') ? c.youtubeLive : '@' + c.youtubeLive}/live` : '';
+    const link = login ? `https://twitch.tv/${login}` : live.platform === 'youtube' ? ylink : kslug ? `https://kick.com/${kslug}` : ylink;
+    const text = this.fill(this.conf().discord.text, { link, titulo: live.title || '' });
     const r = await fetch(c.discordWebhook, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content: text.slice(0, 1900), username: 'GM Stream', allowed_mentions: { parse: ['everyone', 'roles'] } })

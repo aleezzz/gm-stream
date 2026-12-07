@@ -2,10 +2,10 @@ const { app, safeStorage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-const SECRET = ['twitchAccess', 'twitchRefresh', 'spotifyAccess', 'spotifyRefresh', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'deckToken', 'botAccess', 'botRefresh', 'discordWebhook', 'obsPassword', 'ytClientSecret', 'ytAccess', 'ytRefresh', 'livepixClientSecret'];
+const SECRET = ['twitchAccess', 'twitchRefresh', 'spotifyAccess', 'spotifyRefresh', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'deckToken', 'botAccess', 'botRefresh', 'discordWebhook', 'obsPassword', 'ytClientSecret', 'ytAccess', 'ytRefresh', 'livepixClientSecret', 'kickClientSecret', 'kickAccess', 'kickRefresh'];
 const defaults = {
   twitchClientId: '', spotifyClientId: '', streamlabsToken: '', streamelementsToken: '',
-  deckToken: '', ess_twitch: true, updateUrl: '', updateAuto: true, obsEnabled: false, obsHost: '127.0.0.1', obsPort: 4455, obsPassword: '', bot: null, discordWebhook: '', botAccess: '', botRefresh: '', botExpires: 0, botUserId: '', botUserName: '', discordLastAt: 0, discordLastSeen: 0, discordLastStream: '', studio: null, about: null, playlists: [], srPlaylist: { active: '', autoplay: false, shuffle: true, saveRequests: false, interrupt: true }, youtubeApiKey: '', youtubeLive: '', kickChannel: '', kickChatroomId: '', tiktokUser: '',
+  deckToken: '', ess_twitch: true, kickClientId: '', kickClientSecret: '', kickAccess: '', kickRefresh: '', kickExpires: 0, kickUserId: '', kickUserName: '', livePlatforms: null, updateUrl: '', updateAuto: true, obsEnabled: false, obsHost: '127.0.0.1', obsPort: 4455, obsPassword: '', bot: null, discordWebhook: '', botAccess: '', botRefresh: '', botExpires: 0, botUserId: '', botUserName: '', discordLastAt: 0, discordLastSeen: 0, discordLastStream: '', studio: null, about: null, playlists: [], srPlaylist: { active: '', autoplay: false, shuffle: true, saveRequests: false, interrupt: true }, youtubeApiKey: '', youtubeLive: '', kickChannel: '', kickChatroomId: '', tiktokUser: '',
   twitchAccess: '', twitchRefresh: '', twitchExpires: 0,
   spotifyAccess: '', spotifyRefresh: '', spotifyExpires: 0,
   srProvider: 'youtube', srOnly: false, srFastMode: false, srPrefix: '!', srMaxPerUser: 2, srMaxMinutes: 8,

@@ -194,6 +194,7 @@
         <label>Chave de API (YouTube Data API v3)<input name="youtubeApiKey" type="password"></label>
         <label>Link da live ou @canal<input name="youtubeLive" placeholder="https://youtube.com/watch?v=... ou @seucanal"></label>
         <div class="row"><button type="button" data-reconnect="youtube">Reconectar YouTube</button></div>
+        <p class="muted">Para o bot responder no chat do YouTube, entre com a sua conta Google em "Live no YouTube" (menu da esquerda). Com isso, os comandos do GM respondem lá também.</p>
       </fieldset>
       <fieldset>
         <legend>Chat do Kick (só leitura)</legend>
@@ -202,6 +203,16 @@
         <label>Seu canal no Kick<input name="kickChannel" placeholder="seucanal"></label>
         <label>Número do chatroom (só se o automático falhar)<input name="kickChatroomId" inputmode="numeric"></label>
         <div class="row"><button type="button" data-reconnect="kick">Reconectar Kick</button></div>
+        <details class="kick-bot">
+          <summary>Bot respondendo no chat do Kick</summary>
+          <p class="muted">Para os comandos e o bot do GM responderem no Kick, conecte a sua conta com um app do Kick (é grátis, igual ao Client ID da Twitch).</p>
+          <button type="button" class="help-btn" data-help="kickbot">? Como criar o app do Kick</button>
+          <label>Endereço de retorno (cole no app do Kick)<input id="kick-redirect" readonly></label>
+          <label>Client ID do app do Kick<input name="kickClientId"></label>
+          <label>Client Secret do app do Kick<input name="kickClientSecret" type="password"></label>
+          <p class="muted" id="kick-who"></p>
+          <div class="row"><button type="button" id="kick-login">Conectar Kick</button><button type="button" id="kick-logout">Desconectar</button></div>
+        </details>
       </fieldset>
       <fieldset>
         <legend>Chat do TikTok (só leitura, experimental)</legend>
