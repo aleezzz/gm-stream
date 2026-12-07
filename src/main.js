@@ -1639,7 +1639,22 @@ app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(
 // Rodando pela pasta (npm start / atalho) usa outro identificador: assim o Windows não confunde com o programa instalado e mostra o ícone certo.
 const AUMID = app.isPackaged ? 'com.livehub.app' : 'com.livehub.app.dev';
 app.setAppUserModelId(AUMID);
+// Ao abrir: depois de dar tempo de conectar, avisa o que está configurado e não conectou.
+// TikTok fica de fora: ele só conecta quando você está ao vivo lá.
+function startupCheck() {
+  const c = cfg.get(), off = [];
+  const not = k => !status[k] || status[k].state !== 'connected';
+  if (not('twitch')) off.push('Twitch');
+  if (c.streamlabsToken && not('streamlabs')) off.push('Streamlabs');
+  if (c.streamelementsToken && not('streamelements')) off.push('StreamElements');
+  if (c.spotifyRefresh && !spotify.loggedIn()) off.push('Spotify');
+  for (const [k, n] of [['youtube', 'YouTube'], ['kick', 'Kick']]) if (status[k] && status[k].state !== 'off' && not(k)) off.push(n);
+  if (!off.length) return;
+  const ess = off.includes('Twitch');
+  send('toast', { msg: `Não conectado: ${off.join(', ')}.${ess ? ' A Twitch é essencial (chat, alertas e bot).' : ''} Confira em Configurações.`, kind: 'error' });
+}
 app.whenReady().then(() => {
+  setTimeout(startupCheck, 20000);
   if (!single) return;
   summary.init(app.getPath('userData'));
   setTimeout(() => { if (voiceConf().enabled) voiceEngine('on'); }, 6000);   // comandos de voz ligados: começa a ouvir

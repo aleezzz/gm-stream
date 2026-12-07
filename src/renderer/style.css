@@ -852,3 +852,7 @@ header .pills { gap: 6px; }
 .upd-bar > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .25s; }
 .upd-notes { margin: 0; padding-left: 20px; }
 #upd-dlg { max-width: 560px; }
+
+/* Status do topo: serviço essencial (Twitch) desconectado */
+.pill.down { color: #fff; background: color-mix(in srgb, var(--bad) 22%, var(--btn)); border-color: var(--bad); cursor: pointer; }
+.pill.down::before { background: var(--bad); opacity: 1; box-shadow: 0 0 6px var(--bad); }

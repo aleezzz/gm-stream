@@ -26,13 +26,20 @@ function addTo(container, node, max, top) {
 const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 // ---- Status ----
+// No topo só aparece o que está conectado. A Twitch é essencial: aparece sempre, vermelha quando cai.
+const ESSENTIAL = ['twitch'];
+const ST_NAMES = { twitch: 'Twitch', streamlabs: 'Streamlabs', streamelements: 'StreamElements', spotify: 'Spotify', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok' };
 api.on('status', s => {
-  for (const k of ['twitch', 'streamlabs', 'streamelements', 'spotify', 'youtube', 'kick', 'tiktok']) {
+  for (const k of Object.keys(ST_NAMES)) {
     const p = $('st-' + k);
-    if (!s[k]) continue;
-    if (['youtube', 'kick', 'tiktok'].includes(k)) p.hidden = s[k].state === 'off';
-    p.className = 'pill ' + s[k].state;
-    p.title = s[k].detail || s[k].state;
+    if (!s[k] || !p) continue;
+    const st = s[k].state, on = st === 'connected', trying = st === 'connecting' || st === 'reconnecting';
+    const ess = ESSENTIAL.includes(k);
+    p.hidden = !on && !ess;
+    p.className = 'pill ' + (on ? 'connected' : ess && trying ? 'reconnecting' : ess ? 'down' : st);
+    p.title = on ? (s[k].detail ? `${ST_NAMES[k]}: ${s[k].detail}` : `${ST_NAMES[k]} conectado`)
+      : trying ? `${ST_NAMES[k]}: conectando...` : `${ST_NAMES[k]} desconectada. Clique para abrir as Configurações e conectar.`;
+    p.onclick = ess && !on && !trying ? () => $('open-settings').click() : null;
   }
 });
 api.on('toast', t => toast(t.msg, t.kind));
