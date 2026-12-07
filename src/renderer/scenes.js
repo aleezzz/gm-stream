@@ -113,7 +113,12 @@
     dlg.showModal();
     render();
   }
-  dlg.addEventListener('close', () => { clearTimeout(saveTimer); api.invoke('scenes:save', data).then(load); });
+  {
+    const c = $('sc-live-on');
+    c.checked = linkOn();
+    c.onchange = () => { try { localStorage.setItem('gm.scprev', c.checked ? '1' : '0'); } catch {} drawLinkLive(); };
+  }
+  dlg.addEventListener('close', () => { if (linkLive) { linkLive.remove(); linkLive = null; } clearTimeout(saveTimer); api.invoke('scenes:save', data).then(load); });
   window.addEventListener('resize', () => { if (dlg.open) renderCanvas(); });
   $('sc-close').onclick = () => dlg.close();
 
@@ -234,6 +239,7 @@
     l.x = r.x; l.y = r.y; l.w = r.w; l.h = r.h;
     const c = r.crop || { l: 0, t: 0, r: 0, b: 0 };
     if (window.GMXform.hasCrop(c)) l.crop = { l: +c.l.toFixed(4), t: +c.t.toFixed(4), r: +c.r.toFixed(4), b: +c.b.toFixed(4) }; else delete l.crop;
+    if (l.type === 'web') sendLinks();
     if (!b) return;
     Object.assign(b.style, { left: l.x + '%', top: l.y + '%', width: l.w + '%', height: l.h + '%' });
     const inner = b.querySelector('.lcc'); if (inner) Object.assign(inner.style, window.GMXform.cropStyle(window.GMXform.cropOf(l)));
@@ -323,9 +329,37 @@
     drawSelFrame(); renderLayers(); renderProps();
   }
 
+  // ---- Prévia ao vivo das camadas Link (QR code, alertas, metas...): os widgets de verdade por trás das caixas ----
+  let linkLive = null, linkRaf = 0;
+  function linkOn() { try { return localStorage.getItem('gm.scprev') !== '0'; } catch { return true; } }
+  function linkLayers() {
+    const g = (sel === GLOBAL ? [] : data.globalLayers || []).map(l => ({ l, g: true })), mine = layersOf(sel).map(l => ({ l, g: false }));
+    return [...mine, ...g].filter(({ l }) => l.type === 'web' && l.visible !== false && /^https?:\/\//i.test(l.url || ''))
+      .map(({ l }) => ({ id: l.id, url: l.url, x: l.x, y: l.y, w: l.w, h: l.h, opacity: l.opacity, inner: window.GMXform.cropStyle(window.GMXform.cropOf(l)) }));
+  }
+  function sendLinks() {
+    cancelAnimationFrame(linkRaf);
+    linkRaf = requestAnimationFrame(() => { if (linkLive && linkLive.contentWindow) linkLive.contentWindow.postMessage({ type: 'gm-links-preview', layers: linkLayers() }, '*'); });
+  }
+  function drawLinkLive() {
+    const cv = $('sc-canvas');
+    const want = linkOn() && base && dlg.open && linkLayers().length;
+    if (!want) { if (linkLive) { linkLive.remove(); linkLive = null; } cv.classList.remove('live'); return; }
+    if (!linkLive) {
+      linkLive = el('iframe', 'sc-live');
+      linkLive.setAttribute('tabindex', '-1');
+      linkLive.src = base + '/links-previa';
+      linkLive.onload = () => setTimeout(sendLinks, 200);
+    }
+    if (linkLive.parentNode !== cv) cv.prepend(linkLive);
+    linkLive.style.transform = `scale(${cv.clientWidth / 1920})`;
+    cv.classList.add('live');
+    sendLinks();
+  }
+
   function renderCanvas() {
     const cv = $('sc-canvas');
-    cv.replaceChildren();
+    [...cv.children].forEach(c => { if (c !== linkLive) c.remove(); });
     const k = cv.clientWidth / 1920 || 0.5;
     const draw = (l, i, editable) => {
       const b = el('div', `lbox ${l.type}${editable ? '' : ' ghost'}${editable && l.id === selLayer ? ' sel' : ''}${l.visible === false ? ' off' : ''}${l.locked ? ' locked' : ''}`);
@@ -379,6 +413,7 @@
     if (sel !== GLOBAL) data.globalLayers.forEach((l, i) => draw(l, i, false));
     layersOf(sel).forEach((l, i) => draw(l, i, true));
     drawSelFrame();
+    drawLinkLive();
   }
 
   // ---- Lista de camadas ----
