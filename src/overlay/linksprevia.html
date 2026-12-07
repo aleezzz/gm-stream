@@ -32,6 +32,12 @@
       }
       Object.assign(r.el.style, { left: px(l.x, 1920), top: px(l.y, 1080), width: px(l.w, 1920), height: px(l.h, 1080), opacity: String((l.opacity == null ? 100 : l.opacity) / 100), zIndex: String(i + 1) });
       Object.assign(r.ci.style, l.inner || { left: '0', top: '0', width: '100%', height: '100%' });
+      // "encolher junto": a página no tamanho dela, escalada para caber (igual ao overlay do OBS)
+      const f = r.ci.firstChild, c = l.crop || {}, fw = Math.max(0.05, 1 - (+c.l || 0) - (+c.r || 0)), fh = Math.max(0.05, 1 - (+c.t || 0) - (+c.b || 0));
+      if (l.scale && l.pageW > 0 && l.pageH > 0) {
+        const bw = l.w / 100 * 1920 / fw, bh = l.h / 100 * 1080 / fh;
+        Object.assign(f.style, { width: l.pageW + 'px', height: l.pageH + 'px', transformOrigin: '0 0', transform: `scale(${bw / l.pageW}, ${bh / l.pageH})` });
+      } else f.style.width = f.style.height = f.style.transform = '';
     });
     for (const [id, r] of map) if (!seen.has(id)) { r.el.remove(); map.delete(id); }
   });
