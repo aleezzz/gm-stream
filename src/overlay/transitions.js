@@ -44,13 +44,13 @@
       anims.forEach(a => { try { a.cancel(); } catch {} });
       extra.forEach(e => e.remove());
       newStage.style.visibility = ''; newStage.style.clipPath = '';
-      if (late) {
-        oldStage.style.visibility = 'hidden';
-        try { newStage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); } catch {}
-      }
+      if (late) oldStage.style.visibility = 'hidden';   // aparece na hora, sem esmaecer (esmaecer do preto parecia tela preta)
       Promise.resolve().then(() => { if (api.onDone) api.onDone(); });   // avisa depois que quem chamou já pôs o onDone
     }
-    const api = { finish, onDone: null };
+    // onNear: avisa ~300 ms antes do fim, para o OBS já trazer a câmera junto (ele demora um pouco para aplicar)
+    const api = { finish, onDone: null, onNear: null };
+    const near = at => later(() => { if (api.onNear) api.onNear(); }, Math.max(0, at - 300));
+    if (t.type !== 'stinger' && t.type !== 'cut') near(ms);
     const cover = (els, mid) => { newStage.style.visibility = 'hidden'; later(swap, mid); later(finish, ms + 30); els.forEach(e => { host.appendChild(e); extra.push(e); }); };
     const panel = (bg) => { const d = document.createElement('div'); Object.assign(d.style, { position: 'absolute', inset: '-10% -30%', background: bg, zIndex: 99990, pointerEvents: 'none' }); return d; };
 
@@ -121,9 +121,11 @@
         host.appendChild(v); extra.push(v);
         const go = () => {
           const d = isFinite(v.duration) && v.duration > 0 ? v.duration * 1000 : ms;
-          later(swap, d * t.cut / 100); later(finish, d + 60);
+          later(swap, d * t.cut / 100); near(d);
+          later(finish, late ? Math.max(0, d - 40) : d + 60);   // cena nova: entra colada no fim do vídeo, sem buraco
         };
         v.onloadedmetadata = go;
+        v.onended = () => finish();
         v.onerror = () => { swap(); later(finish, 50); };
         v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });   // sem permissão de som: toca mudo
         later(() => { if (!swapped && !(v.duration > 0)) { swap(); finish(); } }, 3000);   // vídeo não carregou
