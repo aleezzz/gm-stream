@@ -64,17 +64,13 @@ async function apply(obs, active, all, flips) {
     const kids = (await obs.request('GetGroupSceneItemList', { sceneName: g.sourceName }).catch(() => ({ sceneItems: [] }))).sceneItems || [];
     for (const k of kids) if (managed.has(k.sourceName) && k.sceneItemEnabled) problems.push(`"${k.sourceName}" está dentro do grupo "${g.sourceName}" no OBS e fica parada lá. Tire ela do grupo ou esconda essa cópia`);
   }
-  // 1) tira da tela o que não está na cena atual do GM. Não desliga no OBS: só leva para fora da tela.
-  //    Desligada, a webcam e a captura de tela/jogo levam 1 a 2 s para voltar (tela preta ou câmera atrasada);
-  //    fora da tela elas continuam ligadas e voltam na hora.
+  // 1) esconde o que não está na cena atual do GM
   const want = new Map();   // fonte -> camada (a primeira da cena atual que usa a fonte)
   for (const l of active) { const n = src(l); if (n && !want.has(n)) want.set(n, l); }
   for (const name of managed) {
     if (want.has(name)) continue;
     const it = items.find(i => i.sourceName === name);
-    if (!it) continue;
-    await obs.request('SetSceneItemTransform', { sceneName, sceneItemId: it.sceneItemId, sceneItemTransform: { positionX: -3 * W, positionY: -3 * H, alignment: 5 } }).catch(() => {});
-    if (!it.sceneItemEnabled) await obs.request('SetSceneItemEnabled', { sceneName, sceneItemId: it.sceneItemId, sceneItemEnabled: true });
+    if (it && it.sceneItemEnabled) await obs.request('SetSceneItemEnabled', { sceneName, sceneItemId: it.sceneItemId, sceneItemEnabled: false });
   }
   // 2) coloca as da cena atual. A ordem segue o editor: atrás do GM, a camada de cima no editor fica mais perto do GM;
   //    na frente do GM, a de cima no editor fica por cima de tudo.
