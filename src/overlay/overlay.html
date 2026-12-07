@@ -165,6 +165,7 @@
     const tr = window.GMTrans.run(canvas, old, nu, t, () => rep({ trSwap: String(key) }), t.videoUrl || '');
     running = tr;
     // só apaga o que ficou na cena antiga (uma troca rápida pode ter levado a camada para a cena nova)
+    tr.onNear = () => rep({ trNear: String(key) });
     tr.onDone = () => { rep({ trDone: String(key) }); left.forEach(([id, rec]) => { if (layers.get(id) === rec && rec.el.parentNode === old) drop(id, rec); }); old.remove(); if (running === tr) running = null; };
   }
   function setNowPlaying(m) {
