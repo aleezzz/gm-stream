@@ -1,7 +1,8 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
-    { v: '0.66.1', title: 'Correção: logins e senha do OBS sumindo', items: [
+    { v: '0.66.1', title: 'OBS reconecta sozinho e logins não somem mais', items: [
+      'Se o OBS fechar, travar ou o PC voltar da suspensão, o GM percebe e reconecta sozinho em poucos segundos (antes podia ficar desconectado e a câmera parava de mudar de lugar entre as cenas).',
       'Desde a 0.64, ao abrir o GM com uma Ação na tela do tipo "Mostrar uma camada", os logins (Twitch, Spotify, bot...) e a senha do OBS podiam ser apagados. Sem a senha do OBS, a câmera parava de mudar de lugar entre as cenas.',
       'Isso foi corrigido. Depois de atualizar, conecte de novo o que estiver desconectado (Twitch, Spotify, bot e a senha do OBS no painel Controle do OBS). Depois disso eles não somem mais.'
     ] },
