@@ -75,6 +75,13 @@
   .send.on { display: flex; }
   .send input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--tx); font: inherit; }
   .send button { padding: 0 18px; border-radius: 12px; background: var(--ac); color: #04121a; font-weight: 800; }
+  .addbox { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--panel); }
+  .addbox input, .addbox select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--tx); font: inherit; }
+  .addbox button { padding: 12px; border-radius: 12px; background: var(--ac); color: #04121a; font-weight: 800; }
+  .addbox button:disabled { opacity: .5; }
+  .addbox p { margin: 0; }
+  .play { padding: 9px 14px; border-radius: 10px; background: var(--panel2); font-weight: 700; flex: none; }
+  .play.on { background: var(--ac); color: #04121a; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { padding: 10px 14px; border-radius: 99px; background: var(--panel); font-weight: 600; font-size: 14px; }
   .muted { color: var(--mu); font-size: 13px; }
@@ -116,7 +123,14 @@
     </div>
     <div class="vol"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="m-vol" type="range" min="0" max="100" aria-label="Volume"><span id="m-volv">0</span></div>
   </div>
-  <h2>Playlist de fundo</h2><div id="pl"></div>
+  <h2>Adicionar música ou playlist</h2>
+  <div class="addbox">
+    <input id="add-q" placeholder="Cole o link (YouTube ou Spotify) ou escreva o nome" enterkeyhint="go" autocomplete="off">
+    <select id="add-to" aria-label="Onde adicionar"></select>
+    <button id="add-btn">Adicionar</button>
+    <p class="muted">Funciona com música ou playlist inteira, do YouTube ou do Spotify. Playlist inteira vai para uma playlist (nova ou uma sua).</p>
+  </div>
+  <h2>Playlists</h2><div id="pl"></div><div id="pls"></div>
   <h2>Fila do song request</h2><div id="queue"></div>
   <div class="chips"><button class="chip" data-do="musica-limpar" data-ask="Limpar toda a fila de músicas?">Limpar a fila</button></div>
 </section>
@@ -222,8 +236,24 @@
     $('m-ico').setAttribute('d', m.paused || !m.title ? 'M7 5v14l12-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z');
     if (document.activeElement !== $('m-vol')) { $('m-vol').value = m.volume; $('m-volv').textContent = m.volume; }
     const pl = $('pl'); pl.replaceChildren();
-    const pr = H('div', 'row'), pt = H('div', 't'); pt.append(H('b', '', m.playlist && m.playlist.name ? m.playlist.name : 'Nenhuma playlist escolhida'), H('small', '', 'toca quando a fila está vazia'));
+    const pr = H('div', 'row'), pt = H('div', 't'); pt.append(H('b', '', m.playlist && m.playlist.name ? 'Playlist de fundo: ' + m.playlist.name : 'Nenhuma playlist escolhida'), H('small', '', 'toca sozinha quando a fila está vazia'));
     pr.append(pt, sw(m.playlist && m.playlist.autoplay, () => act('playlist-alternar', {}))); pl.appendChild(pr);
+    const pls = $('pls'); pls.replaceChildren();
+    if (!(m.playlists || []).length) pls.appendChild(H('p', 'muted', 'Nenhuma playlist ainda. Adicione um link acima e escolha "Nova playlist".'));
+    (m.playlists || []).forEach(p => {
+      const r = H('div', 'row'), t = H('div', 't'); t.append(H('b', '', p.name), H('small', '', `${p.count} música(s)${p.active ? ' · a escolhida' : ''}`));
+      const b = H('button', 'play' + (p.active && m.playlist && m.playlist.autoplay ? ' on' : ''), p.active && m.playlist && m.playlist.autoplay ? 'Tocando' : '▶ Tocar');
+      b.onclick = () => act('playlist-play', { id: p.id }); r.append(t, b); pls.appendChild(r);
+    });
+    const to = $('add-to'), keep = to.value;
+    if (document.activeElement !== to) {
+      to.replaceChildren();
+      const opt = (v, t) => { const o = H('option', '', t); o.value = v; to.appendChild(o); };
+      opt('fila', 'Tocar: entrar na fila');
+      (m.playlists || []).forEach(p => opt('pl:' + p.id, 'Salvar na playlist: ' + p.name));
+      opt('nova', 'Nova playlist (com o nome do link)');
+      to.value = [...to.options].some(o => o.value === keep) ? keep : 'fila';
+    }
     const q = $('queue'); q.replaceChildren();
     if (!m.queue.length) q.appendChild(H('p', 'empty', 'Fila vazia.'));
     m.queue.forEach((it, i) => { const r = H('div', 'row'), t = H('div', 't'); t.append(H('b', '', (i + 1) + '. ' + it.title), H('small', '', it.user || '')); const x = H('button', 'x', '✕'); x.setAttribute('aria-label', 'Remover'); x.onclick = () => act('musica-remover', { uid: it.uid }); r.append(t, x); q.appendChild(r); });
@@ -260,6 +290,20 @@
     try { S = (await api('state')).data; at = Date.now(); $('conn').classList.add('on'); render(); }
     catch { $('conn').classList.remove('on'); }
   }
+  async function addMusic() {
+    const q = $('add-q').value.trim(), to = $('add-to').value;
+    if (!q) return toast('Cole um link ou escreva o nome.', true);
+    const isList = /spotify\.com\/(intl-[a-z-]+\/)?playlist|youtube\.com\/playlist\?/i.test(q);
+    if (to === 'fila' && isList) return toast('Isso é uma playlist inteira: escolha "Nova playlist" ou uma playlist sua.', true);
+    const b = $('add-btn'); b.disabled = true; b.textContent = 'Adicionando...';
+    try {
+      if (to === 'fila') await act('musica-pedir', { q });
+      else await act('playlist-adicionar', { id: to === 'nova' ? '' : to.slice(3), q });
+      $('add-q').value = '';
+    } finally { b.disabled = false; b.textContent = 'Adicionar'; }
+  }
+  $('add-btn').onclick = addMusic;
+  $('add-q').addEventListener('keydown', e => { if (e.key === 'Enter') addMusic(); });
   $('m-vol').oninput = e => { $('m-volv').textContent = e.target.value; };
   $('m-vol').onchange = e => act('musica-volume', { v: e.target.value });
 
