@@ -38,6 +38,7 @@ function serve(res, file, req) {
   fs.createReadStream(file).pipe(res);
 }
 const port = () => cfg.get().overlayPort || 7777;
+const routes = new Map();   // páginas extras (ex.: retorno do login do Kick)
 const mediaDir = () => path.join(app.getPath('userData'), 'media');
 
 // Servidor local (só acessível neste PC): página do overlay, eventos em tempo real e arquivos de mídia.
@@ -197,6 +198,7 @@ function start(onError, fonts, report) {
       req.on('end', () => { try { onReport(JSON.parse(body)); } catch {} res.statusCode = 204; res.end(); });
       return;
     }
+    if (routes.has(url.pathname)) return routes.get(url.pathname)(req, res, url);
     if (url.pathname.startsWith('/deck/')) {   // Stream Deck: /deck/<senha>/<ação>?parâmetros
       const host = String(req.headers.host || '').replace(/:\d+$/, '');
       if (host !== '127.0.0.1' && host !== 'localhost') return json(res, 403, { ok: false, error: 'Acesso negado.' });
@@ -252,7 +254,7 @@ function broadcast(payload) {
 }
 
 module.exports = {
-  start, broadcast, mediaDir, setDeck,
+  start, broadcast, mediaDir, setDeck, route: (p, fn) => routes.set(p, fn), port,
   count: () => clients.size,
   base: () => `http://127.0.0.1:${port()}`,
   url: () => `http://127.0.0.1:${port()}/overlay`

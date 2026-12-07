@@ -90,7 +90,7 @@ class Triggers extends EventEmitter {
   }
 
   // ---- Disparo ----
-  fire(t, user, input, test) {
+  fire(t, user, input, test, platform) {
     if (!this.ctx.overlay.count()) this.ctx.notify('O OBS não está conectado ao GM Stream agora: a ação aparece quando ele conectar (camadas e cenas) ou fica guardada por 2 minutos (imagem e som).', 'info');
     if (t.action === 'camada') this.showLayer(t);
     else if (t.action === 'cena') this.showScene(t);
@@ -98,7 +98,7 @@ class Triggers extends EventEmitter {
     if (!test) {
       const list = cfg.get().triggers;
       if (list && Array.isArray(list.list)) cfg.set({ triggers: { ...list, list: list.list.map(x => (x.id === t.id ? { ...x, uses: (x.uses || 0) + 1 } : x)) } });
-      if (t.reply) this.ctx.say(t.reply.replace(/\{user\}/g, user).replace(/\{tempo\}/g, String(t.duration)));
+      if (t.reply) this.ctx.say(t.reply.replace(/\{user\}/g, user).replace(/\{tempo\}/g, String(t.duration)), platform);
       this.ctx.log({ kind: 'reward', user, text: `ativou ${t.name}`, message: t.cmd ? '!' + t.cmd : (t.rewardTitle || '') });
     }
   }
@@ -122,12 +122,12 @@ class Triggers extends EventEmitter {
     if (level < PERMS.indexOf(t.perm)) return true;
     const now = Date.now(), staff = level >= 3;   // moderadores e o streamer não esperam
     const wait = t.cooldown * 1000 - (now - (this.last.get(t.id) || 0));
-    if (!staff && wait > 0) { this.ctx.say(`@${m.user} ${t.name} volta em ${Math.ceil(wait / 1000)} s.`); return true; }
+    if (!staff && wait > 0) { this.ctx.say(`@${m.user} ${t.name} volta em ${Math.ceil(wait / 1000)} s.`, m.platform || 'twitch'); return true; }
     const key = t.id + '|' + (m.userId || m.user);
     const uwait = t.userCooldown * 1000 - (now - (this.lastUser.get(key) || 0));
-    if (!staff && uwait > 0) { this.ctx.say(`@${m.user} você pode usar ${prefix}${t.cmd} de novo em ${Math.ceil(uwait / 1000)} s.`); return true; }
+    if (!staff && uwait > 0) { this.ctx.say(`@${m.user} você pode usar ${prefix}${t.cmd} de novo em ${Math.ceil(uwait / 1000)} s.`, m.platform || 'twitch'); return true; }
     this.last.set(t.id, now); this.lastUser.set(key, now);
-    try { this.fire(t, m.user, args.join(' ')); } catch (e) { this.ctx.notify(e.message); }
+    try { this.fire(t, m.user, args.join(' '), false, m.platform || 'twitch'); } catch (e) { this.ctx.notify(e.message); }
     return true;
   }
   // Resgate com pontos do canal. Devolve true se esse resgate é de uma ação.

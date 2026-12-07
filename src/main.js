@@ -170,7 +170,10 @@ twitch.on('chat-clear', () => send('chat-clear'));
 const emotes = require('./emotes');
 emotes.on('ready', (n, problems) => { send('emotes'); if (problems.length) notify('Emotes: ' + problems.join('; ')); });
 twitch.on('status', st => { if (st === 'connected' && twitch.user) emotes.load(twitch.user.id).catch(() => {}); });
-twitch.on('chat', m => { send('chat', m); if (triggers.onChat(m)) return; handleCommand(m); bot.onChat(m); });
+// Chat de qualquer plataforma (Twitch, Kick, YouTube, TikTok): Ações na tela, comandos do GM e do bot.
+// A resposta volta para a mesma plataforma (m.platform; sem plataforma = Twitch).
+function onAnyChat(m) { if (triggers.onChat(m)) return; handleCommand(m); bot.onChat(m); }
+twitch.on('chat', m => { send('chat', m); onAnyChat(m); });
 bot.on('error', m => notify(m));
 bot.on('info', m => notify(m, 'info'));
 bot.on('login-code', code => notify(`Entre na conta do BOT no navegador e autorize. Código: ${code}`, 'info'));
@@ -187,7 +190,7 @@ streamelements.on('problem', m => notify(m));
 const PLATFORMS = { youtube: [ytchat, 'YouTube'], kick: [kick, 'Kick'], tiktok: [tiktok, 'TikTok'] };
 for (const [key, [mod, label]] of Object.entries(PLATFORMS)) {
   mod.on('status', (state, detail) => { status[key] = { state, detail }; pushStatus(); });
-  mod.on('chat', m => send('chat', m));
+  mod.on('chat', m => { send('chat', m); try { onAnyChat(m); } catch (e) { console.error('[chat ' + key + ']', e.message); } });
   mod.on('event', e => send('event', withTime(e)));
   mod.on('error', m => notify(`${label}: ${m.replace(new RegExp('^' + label + ':\\s*'), '')}`));
 }
@@ -273,7 +276,7 @@ async function handleCommand(m) {
   if (!m.text.startsWith(c.srPrefix)) return;
   const [cmd, ...rest] = m.text.slice(c.srPrefix.length).trim().split(/\s+/);
   const mod = m.badges.includes('broadcaster') || m.badges.includes('moderator');
-  const say = t => bot.say(`@${m.user} ${t}`);
+  const say = t => bot.say(`@${m.user} ${t}`, m.platform || 'twitch');
   switch (cmd.toLowerCase()) {
     case 'sr': case 'pedir': case 'songrequest':
       if (!c.srChatEnabled) return;
@@ -305,8 +308,8 @@ async function handleCommand(m) {
 const handle = (name, fn) => ipcMain.handle(name, async (_, ...a) => {
   try { return { ok: true, data: await fn(...a) }; } catch (e) { return { ok: false, error: e.message }; }
 });
-const hidden = ['obsPassword', 'botAccess', 'botRefresh', 'botExpires', 'twitchAccess', 'twitchRefresh', 'twitchExpires', 'spotifyAccess', 'spotifyRefresh', 'spotifyExpires', 'ytClientSecret', 'ytAccess', 'ytRefresh', 'ytExpires'];
-const EDITABLE = ['ess_twitch', 'ess_streamlabs', 'ess_streamelements', 'ess_youtube', 'ess_kick', 'ess_tiktok', 'ess_spotify', 'summaryAutoOpen', 'summaryDiscord', 'srFastMode', 'mediaKeys', 'chatEmotes', 'setupDone', 'viewersShow', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'clipDuration', 'clipHotkey', 'clipAnnounce', 'clipChatCmd', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes', 'chatEmotes', 'srChatEnabled', 'srRewardCost', 'blacklist'];
+const hidden = ['obsPassword', 'botAccess', 'botRefresh', 'botExpires', 'twitchAccess', 'twitchRefresh', 'twitchExpires', 'spotifyAccess', 'spotifyRefresh', 'spotifyExpires', 'ytClientSecret', 'ytAccess', 'ytRefresh', 'ytExpires', 'kickAccess', 'kickRefresh', 'kickExpires'];
+const EDITABLE = ['kickClientId', 'kickClientSecret', 'livePlatforms', 'ess_twitch', 'ess_streamlabs', 'ess_streamelements', 'ess_youtube', 'ess_kick', 'ess_tiktok', 'ess_spotify', 'summaryAutoOpen', 'summaryDiscord', 'srFastMode', 'mediaKeys', 'chatEmotes', 'setupDone', 'viewersShow', 'srLivepix', 'srLivepixMin', 'srDonationOnly', 'livepixClientId', 'livepixClientSecret', 'clipDuration', 'clipHotkey', 'clipAnnounce', 'clipChatCmd', 'twitchClientId', 'spotifyClientId', 'streamlabsToken', 'streamelementsToken', 'youtubeApiKey', 'youtubeLive', 'kickChannel', 'kickChatroomId', 'tiktokUser', 'srProvider', 'srOnly', 'srPrefix', 'srMaxPerUser', 'srMaxMinutes', 'chatEmotes', 'srChatEnabled', 'srRewardCost', 'blacklist'];
 
 handle('cfg:get', () => { const c = { ...cfg.get() }; hidden.forEach(k => delete c[k]); return c; });
 handle('cfg:set', patch => {
@@ -324,6 +327,16 @@ handle('cfg:set', patch => {
   if (ESS.some(k => 'ess_' + k in p)) pushStatus();
   if (['srLivepix', 'livepixClientId', 'livepixClientSecret'].some(k => k in p)) livepix.restart();
 });
+// Login do Kick (para o bot responder no chat do Kick). O retorno do navegador cai no servidor local do GM.
+const kickPage = (ok, msg) => `<!doctype html><meta charset="utf-8"><title>GM Stream</title><body style="font:18px system-ui;background:#17181d;color:#e8e6e1;display:grid;place-items:center;height:90vh"><div style="text-align:center"><h2 style="color:${ok ? '#5fd39a' : '#ee6b6e'}">${ok ? 'Kick conectado!' : 'Não deu certo'}</h2><p>${String(msg).replace(/[<>&]/g, '')}</p><p>Pode fechar esta aba e voltar para o GM Stream.</p></div>`;
+overlay.route('/kick-callback', (req, res, url) => {
+  kick.finishLogin(url).then(name => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(kickPage(true, `Conta: ${name}. O bot do GM já pode responder no chat do Kick.`)); notify(`Kick conectado (${name}). O bot já responde no chat do Kick.`, 'ok'); send('kick-login', kickView()); })
+    .catch(e => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(kickPage(false, e.message)); notify(e.message); });
+});
+const kickView = () => ({ loggedIn: kick.loggedIn(), name: cfg.get().kickUserName || '', redirect: kick.redirectUri(overlay.port()) });
+handle('kick:view', () => kickView());
+handle('kick:login', () => { kick.login(overlay.port()); return kickView(); });
+handle('kick:logout', () => { kick.logout(); return kickView(); });
 handle('platform:reconnect', name => { if (!PLATFORMS[name]) throw new Error('Plataforma desconhecida.'); connectPlatforms([name]); });
 handle('twitch:login', () => twitch.login());
 handle('twitch:logout', () => twitch.logout());
@@ -930,7 +943,7 @@ const DECK = {
 const triggerReserved = () => [...bot.RESERVED, ...Object.keys(bot.CONTROLS), ...((cfg.get().bot || {}).commands || []).map(c => c.name)];
 triggers.init({
   pushScene: () => pushScene(), overlay, mediaUrl, notify,
-  say: t => bot.say(t),
+  say: (t, platform) => bot.say(t, platform),
   log: e => send('event', withTime(e)),
   finish: (r, ok) => Promise.resolve().then(() => twitch.setRedemption(r.rewardId, r.id, ok ? 'FULFILLED' : 'CANCELED')).catch(() => send('redemption', withTime(r)))   // resgate de recompensa criada fora do GM: fica na fila para concluir
 });
@@ -1313,7 +1326,13 @@ handle('studio:video-to-scene', o => {
 let clipBusy = false, lastClip = 0;
 let lastLive = null;
 async function pollLive() {
-  if (!twitch.user) return;
+  if (!twitch.user) {
+    // Sem Twitch: o "Ao vivo" vem do Kick ou do YouTube (atualizados junto com os espectadores, de minuto em minuto)
+    const info = [kick.info, ytchat.info].find(i => i && i.live) || { live: false };
+    if (JSON.stringify(info) === JSON.stringify(lastLive)) return;
+    lastLive = info; send('live', info); bot.onLive(info); summary.onLive(info);
+    return;
+  }
   try { const info = await twitch.isLive(); lastLive = info; send('live', info); bot.onLive(info); summary.onLive(info); viewers.set('twitch', info.live ? info.viewers : null); } catch {}
 }
 const viewers = require('./viewers');
@@ -1322,6 +1341,7 @@ async function pollViewers() {   // YouTube e Kick: de minuto em minuto (poupa a
   try { viewers.set('youtube', await ytchat.viewerCount()); } catch { /* mantém o último número */ }
   try { viewers.set('kick', await kick.viewerCount()); }
   catch (e) { viewers.set('kick', null, e.message || 'indisponível'); }
+  if (!twitch.user) pollLive();
 }
 handle('viewers:get', () => ({ ...viewers.snapshot(), show: cfg.get().viewersShow !== false }));
 const sleepMs = ms => new Promise(r => setTimeout(r, ms));
