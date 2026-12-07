@@ -19,5 +19,6 @@ const out = {
   windows: { arquivo: links.windows, sha256: crypto.createHash('sha256').update(buf).digest('hex'), tamanho: buf.length },
   linux: { appimage: links.appimage, deb: links.deb, pasta: links.pasta }
 };
+fs.copyFileSync(exe, path.join(root, 'dist', 'GMStream-Setup.exe'));   // nome fixo para o Drive: ao subir, "Substituir o arquivo existente" mantém o link
 fs.writeFileSync(path.join(root, 'dist', 'gm-versao.json'), JSON.stringify(out, null, 2));
 console.log('dist/gm-versao.json', v, out.windows.sha256.slice(0, 12));
