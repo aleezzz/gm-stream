@@ -32,6 +32,18 @@
     nf.append(ni, nb);
     nf.onsubmit = async e => { e.preventDefault(); if (!ni.value.trim()) return; const r = await call('pl:create', ni.value.trim()); if (r.ok) { sel = r.data; ni.value = ''; await refresh(); } };
     f1.appendChild(nf);
+    // playlist nova direto de um link (YouTube ou Spotify): já vem com o nome dela
+    const lf2 = el('form', 'row'); const li2 = el('input'); li2.placeholder = 'ou cole o link de uma playlist (YouTube ou Spotify)';
+    const lb2 = el('button', '', 'Importar'); lb2.type = 'submit';
+    lf2.append(li2, lb2);
+    lf2.onsubmit = async e => {
+      e.preventDefault(); const q = li2.value.trim(); if (!q) return;
+      lb2.disabled = true; lb2.textContent = 'Importando...';
+      const r = await call('pl:add-new', q);
+      lb2.disabled = false; lb2.textContent = 'Importar';
+      if (r.ok) { sel = r.data.id; li2.value = ''; toast(r.data.msg, 'ok'); await refresh(); }
+    };
+    f1.appendChild(lf2);
     left.appendChild(f1);
 
     const f2 = el('fieldset'); f2.appendChild(el('legend', '', 'Como a playlist toca'));

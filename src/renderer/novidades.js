@@ -1,6 +1,11 @@
 // Botão "Novidades" no topo: mostra o que chegou em cada atualização. Para uma versão nova, é só acrescentar uma entrada no começo da lista.
 (() => {
   const CHANGELOG = [
+    { v: '0.66', title: 'Playlists pelo celular e por link', items: [
+      'No controle pelo celular (aba Música): lista das suas playlists com o botão "Tocar" para trocar de playlist.',
+      'Também no celular: cole um link do YouTube ou do Spotify (música ou playlist inteira) ou escreva o nome, e escolha se entra na fila, numa playlist sua ou numa playlist nova.',
+      'No GM, em Gerenciar playlists: cole o link de uma playlist do YouTube ou do Spotify e clique em "Importar". Ela vira uma playlist nova já com o nome dela.'
+    ] },
     { v: '0.65.2', title: 'Câmera voltando para o lugar certo', items: [
       'Se a câmera aparecer mais de uma vez na mesma cena do OBS, o GM agora move todas as cópias e esconde as extras. Antes uma cópia podia ficar grande na tela.',
       'O GM confere se o OBS aceitou mudar a posição e o tamanho da câmera e, se não aceitou, tenta de novo e avisa (por exemplo, quando ela está travada com cadeado ou dentro de um grupo no OBS).',
