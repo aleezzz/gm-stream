@@ -263,6 +263,7 @@ As teclas de mídia do teclado (**anterior, pausar/continuar e próxima**) contr
 - **0.56.0:** importar **playlist do Spotify** nas playlists do song request (tocando pelo YouTube ou pelo app do Spotify).
 - **0.57.0:** Alertas por link com seleção igual ao editor de Cenas e **prévia ao vivo** dos alertas no quadro.
 - **0.58.0:** visual novo: tema **Neon Arcade** (padrão), topo com AO VIVO + tempo de live + espectadores, chat e song request redesenhados, cabeçalhos iguais em todos os painéis.
+- **0.66.1:** correção: os segredos (logins, senha do OBS) eram lidos antes do app ficar pronto e podiam ser gravados em branco; agora só são abertos depois e nunca são apagados.
 - **0.66.0:** playlists pelo celular (trocar e adicionar por link/nome) e importar link de playlist do YouTube/Spotify como playlist nova.
 - **0.65.2:** câmera: move todas as cópias da fonte na cena do OBS, confere se o OBS aceitou, avisa sobre grupo/cadeado e mostra o último resultado na camada Câmera.
 - **0.65.1:** trocar de cena no OBS troca a cena do GM ligada (mesmo nome ou a escolhida no editor), e a câmera vai para o lugar certo.
