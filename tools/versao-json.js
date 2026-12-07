@@ -17,7 +17,7 @@ const out = {
   titulo: top.title,
   notas: top.items,
   windows: { arquivo: links.windows, sha256: crypto.createHash('sha256').update(buf).digest('hex'), tamanho: buf.length },
-  linux: { appimage: links.appimage, deb: links.deb }
+  linux: { appimage: links.appimage, deb: links.deb, pasta: links.pasta }
 };
 fs.writeFileSync(path.join(root, 'dist', 'gm-versao.json'), JSON.stringify(out, null, 2));
 console.log('dist/gm-versao.json', v, out.windows.sha256.slice(0, 12));
