@@ -844,3 +844,11 @@ header .pills { gap: 6px; }
 .remote-qr { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin: 10px 0; }
 .remote-qr canvas { border-radius: 10px; background: #fff; image-rendering: pixelated; }
 .remote-qr .stack { flex: 1; min-width: 220px; }
+
+/* Atualização */
+.upd-btn { white-space: nowrap; background: var(--ok); color: #10241a; border-color: var(--ok); font-weight: 600; }
+.upd-btn[hidden] { display: none; }
+.upd-bar { height: 10px; border-radius: 5px; background: var(--line, #333); overflow: hidden; }
+.upd-bar > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .25s; }
+.upd-notes { margin: 0; padding-left: 20px; }
+#upd-dlg { max-width: 560px; }
