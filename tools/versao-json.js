@@ -13,7 +13,7 @@ const exe = path.join(root, 'dist', `GMStream-Setup-${v}.exe`);
 const buf = fs.readFileSync(exe);
 const out = {
   versao: v,
-  data: new Date().toISOString().slice(0, 10),
+  data: new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }),
   titulo: top.title,
   notas: top.items,
   windows: { arquivo: links.windows, sha256: crypto.createHash('sha256').update(buf).digest('hex'), tamanho: buf.length },
